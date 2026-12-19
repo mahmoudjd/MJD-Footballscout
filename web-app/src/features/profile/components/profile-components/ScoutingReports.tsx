@@ -258,58 +258,57 @@ export default function ScoutingReports({ playerId }: ScoutingReportsProps) {
               />
             </CardSection>
 
-          <CardSection title="All reports">
-          {reports.length === 0 ? (
-              <p className="text-sm text-stone-500">No scouting reports yet. Create the first evaluation for this player.</p>
-          ) : (
-            <div className="divide-y divide-stone-200">
-              {reports.map((report) => (
-                <article
-                  key={report._id}
-                  className="py-3.5 first:pt-0 last:pb-0"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Text as="p" weight="bold" className="text-emerald-950 tabular-nums">
-                      Rating {report.rating}/10 • {report.decision.toUpperCase()}
-                    </Text>
-                    <Text as="p" variant="caption" tone="subtle">
-                      Updated {reportDateFormatter.format(new Date(report.updatedAt))}
-                    </Text>
-                  </div>
-                  <Text as="p" className="mt-2 break-words text-stone-600">
-                    {report.notes || "No notes provided."}
-                  </Text>
-                  {report.strengths.length > 0 || report.weaknesses.length > 0 ? (
-                    <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      <Text as="p" variant="caption" tone="muted">
-                        <Text
-                          as="span"
-                          variant="caption"
-                          weight="semibold"
-                          className="text-stone-700"
-                        >
-                          Strengths:
-                        </Text>{" "}
-                        {report.strengths.join(", ") || "-"}
+            <CardSection title="All reports">
+              {reports.length === 0 ? (
+                <p className="text-sm text-stone-500">
+                  No scouting reports yet. Create the first evaluation for this player.
+                </p>
+              ) : (
+                <div className="divide-y divide-stone-200">
+                  {reports.map((report) => (
+                    <article key={report._id} className="py-3.5 first:pt-0 last:pb-0">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <Text as="p" weight="bold" className="text-emerald-950 tabular-nums">
+                          Rating {report.rating}/10 • {report.decision.toUpperCase()}
+                        </Text>
+                        <Text as="p" variant="caption" tone="subtle">
+                          Updated {reportDateFormatter.format(new Date(report.updatedAt))}
+                        </Text>
+                      </div>
+                      <Text as="p" className="mt-2 break-words text-stone-600">
+                        {report.notes || "No notes provided."}
                       </Text>
-                      <Text as="p" variant="caption" tone="muted">
-                        <Text
-                          as="span"
-                          variant="caption"
-                          weight="semibold"
-                          className="text-stone-700"
-                        >
-                          Weaknesses:
-                        </Text>{" "}
-                        {report.weaknesses.join(", ") || "-"}
-                      </Text>
-                    </div>
-                  ) : null}
-                </article>
-              ))}
-            </div>
-          )}
-          </CardSection>
+                      {report.strengths.length > 0 || report.weaknesses.length > 0 ? (
+                        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                          <Text as="p" variant="caption" tone="muted">
+                            <Text
+                              as="span"
+                              variant="caption"
+                              weight="semibold"
+                              className="text-stone-700"
+                            >
+                              Strengths:
+                            </Text>{" "}
+                            {report.strengths.join(", ") || "-"}
+                          </Text>
+                          <Text as="p" variant="caption" tone="muted">
+                            <Text
+                              as="span"
+                              variant="caption"
+                              weight="semibold"
+                              className="text-stone-700"
+                            >
+                              Weaknesses:
+                            </Text>{" "}
+                            {report.weaknesses.join(", ") || "-"}
+                          </Text>
+                        </div>
+                      ) : null}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </CardSection>
           </div>
         </div>
       )}

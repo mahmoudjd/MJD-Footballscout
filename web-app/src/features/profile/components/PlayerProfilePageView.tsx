@@ -21,6 +21,7 @@ import { queryKeys } from "@/lib/react-query/query-keys"
 import { Spinner } from "@/components/common/spinner"
 import { ActionLink } from "@/components/ui/action-link"
 import { CardSection } from "@/components/ui/detail-list"
+import { PageState } from "@/components/ui/page-state"
 import { AddToWatchlistMenu } from "@/features/watchlists/components/add-to-watchlist-menu"
 import { AttributeBars } from "@/features/profile/components/profile-components/attributes"
 import {
@@ -131,21 +132,20 @@ export function PlayerProfilePageView({ playerId }: PlayerProfilePageViewProps) 
 
   if (isUnauthorized) {
     return (
-      <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col items-center justify-center px-4 py-16 text-center">
+      <PageContainer size="wide">
         <LoginRequiredState
           callbackUrl={`/players/${playerId}`}
-          description="Player profiles are available for authenticated users."
-          className="w-full"
+          description="Player profiles are available for signed-in users."
         />
-      </div>
+      </PageContainer>
     )
   }
 
   if (!player || isNotFound) {
     return (
-      <PageContainer size="wide" className="py-10">
-        <StatusState
-          tone="empty"
+      <PageContainer size="wide">
+        <PageState
+          icon={OutlineIcons.UserMinusIcon}
           title="Player not found"
           description="Look for a different name in the database."
           action={

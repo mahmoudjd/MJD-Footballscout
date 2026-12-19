@@ -109,15 +109,32 @@ const Header = () => {
                 href="/search"
                 className="hidden h-[43px] w-[clamp(190px,17vw,265px)] items-center gap-2.5 rounded-full bg-stone-50 px-4 text-[13px] font-medium text-stone-500 transition-colors hover:bg-stone-100 focus-visible:outline-3 focus-visible:outline-[#3888fa] xl:flex"
               >
-                <OutlineIcons.MagnifyingGlassIcon className="h-[19px] w-[19px]" aria-hidden="true" />
+                <OutlineIcons.MagnifyingGlassIcon
+                  className="h-[19px] w-[19px]"
+                  aria-hidden="true"
+                />
                 <span className="flex-1">Search players…</span>
                 <kbd className="font-sans text-[11px] font-medium text-stone-500">⌘ K</kbd>
               </Link>
-              <Link href="/search" aria-label="Search players" className={cn(toolIconClassName, "xl:hidden")}>
-                <OutlineIcons.MagnifyingGlassIcon className="h-[22px] w-[22px]" aria-hidden="true" />
+              <Link
+                href="/search"
+                aria-label="Search players"
+                className={cn(toolIconClassName, "xl:hidden")}
+              >
+                <OutlineIcons.MagnifyingGlassIcon
+                  className="h-[22px] w-[22px]"
+                  aria-hidden="true"
+                />
               </Link>
-              <Link href="/help" aria-label="Help" className={cn(toolIconClassName, "hidden sm:inline-flex")}>
-                <OutlineIcons.QuestionMarkCircleIcon className="h-[22px] w-[22px]" aria-hidden="true" />
+              <Link
+                href="/help"
+                aria-label="Help"
+                className={cn(toolIconClassName, "hidden sm:inline-flex")}
+              >
+                <OutlineIcons.QuestionMarkCircleIcon
+                  className="h-[22px] w-[22px]"
+                  aria-hidden="true"
+                />
               </Link>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

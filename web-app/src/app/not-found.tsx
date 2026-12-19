@@ -1,28 +1,22 @@
+import { OutlineIcons } from "@/components/icons/outline-icons"
 import { ActionLink } from "@/components/ui/action-link"
 import { PageContainer } from "@/components/ui/page-container"
-import { Panel } from "@/components/ui/panel"
-import { StatusState } from "@/components/ui/status-state"
-import { Text } from "@/components/ui/text"
+import { PageState } from "@/components/ui/page-state"
 
 export default function GlobalNotFound() {
   return (
-    <PageContainer size="narrow" spacing="relaxed">
-      <Panel className="space-y-5 text-center">
-        <Text as="p" variant="overline" className="text-emerald-700">
-          Error 404
-        </Text>
-        <Text as="h1" variant="h1" weight="extrabold" className="text-emerald-950">
-          Page Not Found
-        </Text>
-        <StatusState
-          tone="empty"
-          title="This Page Is Unavailable"
-          description="Check the address or return to your scouting workspace."
-        />
-        <ActionLink href="/" size="md" fullWidth={false}>
-          Return Home
-        </ActionLink>
-      </Panel>
+    <PageContainer size="wide">
+      <PageState
+        icon={OutlineIcons.MapIcon}
+        title="Page not found"
+        description="This page may have moved. Check the address or return to the overview."
+        action={
+          <ActionLink href="/" size="md" fullWidth={false}>
+            Back to overview
+            <OutlineIcons.ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
+          </ActionLink>
+        }
+      />
     </PageContainer>
   )
 }

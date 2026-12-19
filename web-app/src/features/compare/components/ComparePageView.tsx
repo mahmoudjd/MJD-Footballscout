@@ -107,7 +107,10 @@ export function ComparePageView() {
   const selectedPreview = selectedPlayers.slice(0, 8)
   const selectedOverflow = Math.max(0, selectedPlayers.length - selectedPreview.length)
 
-  const comparedPlayers = useMemo(() => compareQuery.data?.players ?? [], [compareQuery.data?.players])
+  const comparedPlayers = useMemo(
+    () => compareQuery.data?.players ?? [],
+    [compareQuery.data?.players],
+  )
   const ranking = useMemo(() => compareQuery.data?.ranking ?? [], [compareQuery.data?.ranking])
 
   const rankOrderById = useMemo(

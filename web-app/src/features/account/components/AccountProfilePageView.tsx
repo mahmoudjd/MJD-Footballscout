@@ -7,7 +7,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   CalendarDaysIcon,
   BellAlertIcon,
-  CheckBadgeIcon,
   CheckCircleIcon,
   EnvelopeIcon,
   ExclamationTriangleIcon,
@@ -36,6 +35,7 @@ import { PageContainer } from "@/components/ui/page-container"
 import { Panel } from "@/components/ui/panel"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Text } from "@/components/ui/text"
+import { SectionHeader } from "@/components/ui/section-header"
 import { FormField } from "@/components/ui/form-field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -55,28 +55,16 @@ type AccountIcon = ComponentType<SVGProps<SVGSVGElement>>
 interface AccountFactProps {
   label: string
   value: string
-  icon: AccountIcon
+  icon?: AccountIcon
 }
 
-function AccountFact({ label, value, icon: Icon }: AccountFactProps) {
+function AccountFact({ label, value }: AccountFactProps) {
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-stone-200 bg-white/80 p-3.5">
-      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
-        <Icon className="h-4.5 w-4.5" aria-hidden="true" />
-      </span>
-      <div className="min-w-0">
-        <Text as="p" variant="overline" className="text-stone-500">
-          {label}
-        </Text>
-        <Text
-          as="p"
-          weight="bold"
-          className="mt-0.5 truncate text-emerald-950 capitalize"
-          title={value}
-        >
-          {value}
-        </Text>
-      </div>
+    <div className="flex min-w-0 items-baseline justify-between gap-4 border-b border-stone-200 py-3.5 first:pt-0 last:border-0 last:pb-0">
+      <span className="shrink-0 text-sm text-stone-500">{label}</span>
+      <b className="min-w-0 truncate text-sm text-emerald-950 capitalize" title={value}>
+        {value}
+      </b>
     </div>
   )
 }
@@ -84,43 +72,22 @@ function AccountFact({ label, value, icon: Icon }: AccountFactProps) {
 function SectionIntro({
   title,
   description,
-  icon: Icon,
   tone = "default",
 }: {
   title: string
   description: string
-  icon: AccountIcon
+  icon?: AccountIcon
   tone?: "default" | "danger"
 }) {
   const danger = tone === "danger"
   return (
-    <div className="flex items-start gap-3">
-      <span
-        className={cn(
-          "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border",
-          danger
-            ? "border-red-200 bg-red-100 text-red-700"
-            : "border-emerald-200 bg-emerald-100 text-emerald-800",
-        )}
-      >
-        <Icon className="h-5 w-5" aria-hidden="true" />
-      </span>
-      <div className="min-w-0">
-        <Text
-          as="h2"
-          variant="h3"
-          weight="bold"
-          className={danger ? "text-red-900" : "text-emerald-950"}
-        >
-          {title}
-        </Text>
-        <Text
-          as="p"
-          className={cn("mt-1 max-w-2xl", danger ? "text-red-900/65" : "text-stone-500")}
-        >
-          {description}
-        </Text>
-      </div>
+    <div className="min-w-0">
+      <Text as="h2" variant="h2" className={danger ? "text-[#9e2433]" : undefined}>
+        {title}
+      </Text>
+      <Text as="p" variant="body" tone="muted" className="mt-2 max-w-2xl">
+        {description}
+      </Text>
     </div>
   )
 }
@@ -375,82 +342,17 @@ export function AccountProfilePageView() {
 
   return (
     <PageContainer size="wide" className="space-y-5">
-      <section className="relative overflow-hidden rounded-xl border border-white/10 bg-emerald-700 p-5 text-white sm:p-7 lg:p-8">
-        <div
-          className="pointer-events-none absolute -top-28 -right-16 h-72 w-72 rounded-full bg-lime-300/12"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -bottom-36 -left-20 h-64 w-64 rounded-full border border-white/8 bg-white/5"
-          aria-hidden="true"
-        />
-        <div className="relative grid gap-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center">
-          <div className="relative mx-auto lg:mx-0">
-            <div className="inline-flex h-24 w-24 items-center justify-center rounded-xl border border-lime-200/30 bg-lime-300/15 text-4xl font-extrabold text-lime-100 backdrop-blur-sm sm:h-28 sm:w-28">
-              {displayName.charAt(0).toUpperCase() || "A"}
-            </div>
-            <span
-              className="absolute -right-1 -bottom-1 h-6 w-6 rounded-full border-4 border-emerald-900 bg-lime-300"
-              aria-label="Account active"
-            />
-          </div>
-
-          <div className="min-w-0 text-center lg:text-left">
-            <Text as="p" variant="overline" weight="bold" className="text-lime-200">
-              Your Account Center
-            </Text>
-            <Text as="h1" variant="h1" weight="extrabold" className="mt-2 break-words text-white">
-              {displayName}
-            </Text>
-            <Text as="p" className="mt-2 break-all text-emerald-50/70">
-              {profile?.email || session.user.email}
-            </Text>
-            <div className="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-lime-100">
-                <CheckBadgeIcon className="h-4 w-4" aria-hidden="true" /> Active
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-white/80">
-                <ShieldCheckIcon className="h-4 w-4" aria-hidden="true" /> {providerLabel}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-white/80 capitalize">
-                <IdentificationIcon className="h-4 w-4" aria-hidden="true" />{" "}
-                {profile?.role || session.user.role}
-              </span>
-            </div>
-          </div>
-
-          <div className="hidden max-w-60 rounded-xl border border-white/12 bg-black/10 p-4 backdrop-blur-sm lg:block">
-            <Text as="p" variant="overline" className="text-lime-200/80">
-              Account Status
-            </Text>
-            <Text as="p" weight="bold" className="mt-2 text-white">
-              Protected & Active
-            </Text>
-            <Text as="p" variant="caption" className="mt-1 text-white/60">
-              Manage your identity and security from one place.
-            </Text>
-          </div>
-        </div>
-      </section>
+      <SectionHeader
+        title="Profile & security"
+        description={`${displayName} · ${profile?.email || session.user.email}`}
+      />
 
       <Tabs defaultValue={activeTab} onValueChange={changeTab}>
-        <div className="sticky top-17 z-30 rounded-xl border border-stone-200 bg-[#f5f7f6]/92 p-1.5 backdrop-blur-lg sm:top-20">
-          <TabsList className="grid w-full grid-cols-3 gap-1.5 border-0 bg-transparent p-0">
-            <TabsTrigger value="overview" className="gap-2 rounded-xl">
-              <UserCircleIcon className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Profile Overview</span>
-              <span className="sm:hidden">Profile</span>
-            </TabsTrigger>
-            <TabsTrigger value="security" className="gap-2 rounded-xl">
-              <ShieldCheckIcon className="h-4 w-4" aria-hidden="true" /> Security
-            </TabsTrigger>
-            <TabsTrigger value="danger" className="gap-2 rounded-xl data-[state=active]:bg-red-700">
-              <TrashIcon className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Deactivate Account</span>
-              <span className="sm:hidden">Account</span>
-            </TabsTrigger>
-          </TabsList>
-        </div>
+        <TabsList aria-label="Account sections">
+          <TabsTrigger value="overview">My account</TabsTrigger>
+          <TabsTrigger value="security">Security</TabsTrigger>
+          <TabsTrigger value="danger">Danger zone</TabsTrigger>
+        </TabsList>
 
         <TabsContent value="overview">
           <Panel className="overflow-hidden p-0">

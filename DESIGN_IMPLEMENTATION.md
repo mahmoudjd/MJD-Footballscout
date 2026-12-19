@@ -37,23 +37,19 @@ The UI is written against Tailwind's `emerald`, `lime` and `stone` scales. Remap
 
 | Route | Templates (`docs/web-design-v2/…`) | Status |
 | --- | --- | --- |
-| `/` | `guest.html`, `index.html` | in progress |
-| `/search` | `search.html`, `limit.html` | open |
-| `/players` | `players.html`, `admin.html`, `empty.html` | in progress |
-| `/players/[playerId]` | `player.html`, `attributes.html`, `career.html`, `similar.html`, `scouting.html`, `history.html`, `player-not-found.html` | open |
-| `/compare` | `compare.html`, `results.html` | open |
-| `/watchlists` | `watchlists.html`, `watchlist-new.html`, `watchlist-edit.html` | open |
-| `/shadow-team` | `shadow-team.html`, `squad-new.html` | open |
-| `/recruitment` | `recruitment.html`, `candidate.html`, `templates.html`, `replacements.html`, `alerts.html`, `fit.html` | open |
-| `/help` | `help.html`, `help-faq.html`, `help-news.html` | open |
-| `/profile` | `profile.html`, `security.html`, `mfa-setup.html`, `mfa-active.html`, `danger.html` | open |
-| `/login` | `login.html`, `mfa.html` | open |
-| `/signup` | `signup.html`, `registered.html` | open |
-| `/forgot-password` | `forgot-password.html`, `reset-sent.html` | open |
-| `/reset-password` | `reset-password.html`, `expired.html` | open |
-| `/verify-email` | `verify-email.html`, `unverified.html` | open |
-| `/privacy`, `/terms`, `/cookies`, `/impressum`, `/delete-account` | same names | open |
-| Global states | `loading.html`, `error.html`, `not-found.html`, `login-required.html` | open |
+| `/` | `guest.html`, `index.html` | done (guest hero; signed-in radar row, figures, rankings, workspace) |
+| `/search` | `search.html`, `limit.html` | done (form, result rows; limit/notice states use StatusState) |
+| `/players` | `players.html`, `admin.html`, `empty.html` | done |
+| `/players/[playerId]` | `player.html`, `attributes.html`, `career.html`, `similar.html`, `scouting.html`, `history.html`, `player-not-found.html` | done (tabs stay client-side, URL unchanged) |
+| `/compare` | `compare.html`, `results.html` | done (picks in players table, leaders in score colours) |
+| `/watchlists` | `watchlists.html`, `watchlist-new.html`, `watchlist-edit.html` | done (new/edit inline instead of separate pages: no new routes) |
+| `/shadow-team` | `shadow-team.html`, `squad-new.html` | done (pitch, slots, tags) |
+| `/recruitment` | `recruitment.html`, `candidate.html`, `templates.html`, `replacements.html`, `alerts.html`, `fit.html` | done (stats card, add form, pipeline columns; tools panel restyled by tokens) |
+| `/help` | `help.html`, `help-faq.html`, `help-news.html` | done (anchor tabs keep `#faq` deep links) |
+| `/profile` | `profile.html`, `security.html`, `mfa-setup.html`, `mfa-active.html`, `danger.html` | done (heading, underline tabs, flat sections) |
+| `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/verify-email` | `login.html` … `unverified.html` | done (shared AuthCard = `.authbox`) |
+| `/privacy`, `/terms`, `/cookies`, `/impressum`, `/delete-account` | same names | done (legal tabs + `.legal` card, nested `<main>` removed) |
+| Global states | `loading.html`, `error.html`, `not-found.html`, `login-required.html` | done (`PageState`) |
 
 ## Progress
 
@@ -62,8 +58,10 @@ The UI is written against Tailwind's `emerald`, `lime` and `stone` scales. Remap
 - [x] Header (brand mark, text nav with green underline, search field + ⌘K, help, avatar), mobile tab bar, footer
 - [x] Panel, Button, Chip/tag, Tabs (underline), Input, Textarea, Select, Dialog, Dropdown, StatusState, StatTile, SectionHeader (flat), Text display variants
 - [x] App-wide sweep: card gradients → flat, card shadows removed, radii 12 px
-- [ ] Pages (see mapping)
-- [ ] QA
+- [x] Pages (see mapping)
+- [x] Typecheck, lint, Prettier on changed files
+- [ ] Production build (blocked in the agent sandbox, see Tests)
+- [ ] Browser QA with real data (needs local backend)
 
 ## Design decisions
 
@@ -100,10 +98,27 @@ Scope: `server/src`, `web-app/src`. Static read; runtime, deployed headers and d
 
 Checked without finding: ownership filters on watchlists, squads, recruitment and report edit/delete; JWT algorithm pinning, token type, auth version and refresh rotation; bcrypt hashing; random token generation; rate limits on auth routes; Zod validation before Mongo queries; image host allowlist; baseline security headers. Git history contains a removed `server/.env` with a local MongoDB address only (no credentials).
 
+## Changed and new components
+
+New: `components/ui/detail-list.tsx` (DetailList, CardSection), `components/ui/stats-card.tsx`, `components/ui/page-state.tsx`, `components/layout/legal-tabs.tsx`, `features/watchlists/components/add-to-watchlist-menu.tsx`, `features/profile/components/profile-components/skill-radar.tsx`, `lib/safe-callback-url.ts`, home `radar-row`, `player-rankings`, `workspace-overview`.
+Reworked: header, mobile tab bar, footer, all `components/ui/*` primitives, PlayersTable/PlayerTableRow (optional extra column), profile header/info/tabs, compare selection, watchlists, squad pitch, recruitment, account, help, auth card, legal layout, 404, error, login-required.
+
 ## Tests
 
-Pending.
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` (web-app) | pass |
+| `npm run lint` (web-app) | pass, 0 warnings |
+| Prettier on changed files | pass (7 untouched files were already unformatted on `main`) |
+| `npx tsc --noEmit` (server) | pass |
+| `npm test` (server) | 62/63 pass; the failing test needs a local port (`listen EPERM` in the sandbox), unrelated to the change |
+| `safeCallbackUrl` self-check | pass (relative paths kept; `https://`, `//`, `/\`, `javascript:` rejected) |
+| `npm run build` (web-app) | not run to completion: `next/font` cannot reach Google Fonts from the sandbox (fails for the existing Archivo font too). Run locally. |
+| Browser, desktop 1440 px and mobile ~490 px | guest home, login, privacy, help, 404, players (API down → error state) render as in the templates |
 
 ## Open points
 
-- Local verification with real data needs MongoDB and `server/.env.development.local` (see `LOCAL_DEVELOPMENT.md`).
+- Run `npm run build` locally (network needed for `next/font/google`).
+- Browser QA with real data needs MongoDB and `server/.env.development.local` (see `LOCAL_DEVELOPMENT.md`): dashboard, profile tabs, compare, watchlists, squad builder, recruitment.
+- Unused files that can be deleted (no importers left; deletion was not possible in the agent sandbox): `web-app/src/components/common/image-background.tsx`, `web-app/src/components/ui/player-spotlight-list.tsx`, `web-app/src/features/profile/components/profile-components/ProfileInfoItem.tsx`.
+- Security findings A06-001, A08-001, A01-002, A02-001 need product decisions or a native-app update (see table above).

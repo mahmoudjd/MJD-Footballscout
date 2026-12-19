@@ -31,7 +31,10 @@ export default function Transfers({ transfers }: { transfers: TransferType[] }) 
             value: (
               <>
                 <span className="block">{transfer.team || "-"}</span>
-                <span className="block text-xs font-normal text-stone-500 tabular-nums" title={fullValue}>
+                <span
+                  className="block text-xs font-normal text-stone-500 tabular-nums"
+                  title={fullValue}
+                >
                   {display}
                 </span>
               </>

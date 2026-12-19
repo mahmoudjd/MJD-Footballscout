@@ -27,7 +27,12 @@ export default function SimilarPlayers({ playerId }: { playerId: string }) {
           title="Similar players could not be loaded"
           description="Check the connection and try the comparison again."
         />
-        <Button type="button" onClick={() => void refetch()} disabled={isFetching} variant="outline">
+        <Button
+          type="button"
+          onClick={() => void refetch()}
+          disabled={isFetching}
+          variant="outline"
+        >
           {isFetching ? "Retrying…" : "Try again"}
         </Button>
       </div>

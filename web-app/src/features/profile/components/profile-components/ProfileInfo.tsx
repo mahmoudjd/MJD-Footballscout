@@ -40,7 +40,12 @@ const ProfileInfo = ({ player }: { player: PlayerType }) => {
       "Website",
       // Only http(s) links are rendered as links: stored data must never become a javascript: URL.
       website && isHttpUrl(website) ? (
-        <a href={website} target="_blank" rel="noopener noreferrer" className="text-emerald-700 underline-offset-2 hover:underline">
+        <a
+          href={website}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-emerald-700 underline-offset-2 hover:underline"
+        >
           {website.replace(/^https?:\/\//i, "")}
         </a>
       ) : (
@@ -51,7 +56,8 @@ const ProfileInfo = ({ player }: { player: PlayerType }) => {
 
   const items = rows
     .filter(([, value]) => {
-      const normalized = typeof value === "string" || typeof value === "number" ? String(value).trim() : "x"
+      const normalized =
+        typeof value === "string" || typeof value === "number" ? String(value).trim() : "x"
       return normalized !== "" && normalized !== "-" && normalized !== "–" && normalized !== "null"
     })
     .map(([label, value]) => ({ key: label, label, value }))

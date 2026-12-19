@@ -39,11 +39,7 @@ export function StatusState({
 
   return (
     <div
-      className={cn(
-        "rounded-xl border p-4 sm:p-5",
-        toneStyles[tone],
-        className,
-      )}
+      className={cn("rounded-xl border p-4 sm:p-5", toneStyles[tone], className)}
       role={tone === "error" ? "alert" : "status"}
       aria-live="polite"
     >

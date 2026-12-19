@@ -3,7 +3,7 @@ import { parseCompactCurrency } from "@/features/players/lib/player-filtering"
 
 const CURRENCY_CODES_BY_SYMBOL = {
   "€": "EUR",
-  "$": "USD",
+  $: "USD",
   "£": "GBP",
   "¥": "JPY",
 } as const
