@@ -58,11 +58,13 @@ interface AccountFactProps {
   icon?: AccountIcon
 }
 
+const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
+
 function AccountFact({ label, value }: AccountFactProps) {
   return (
     <div className="flex min-w-0 items-baseline justify-between gap-4 border-b border-stone-200 py-3.5 first:pt-0 last:border-0 last:pb-0">
       <span className="shrink-0 text-sm text-stone-500">{label}</span>
-      <b className="min-w-0 truncate text-sm text-emerald-950 capitalize" title={value}>
+      <b className="min-w-0 truncate text-sm text-emerald-950" title={value}>
         {value}
       </b>
     </div>
@@ -455,7 +457,7 @@ export function AccountProfilePageView() {
                 <div className="mt-5 space-y-3">
                   <AccountFact
                     label="Role"
-                    value={profile?.role || session.user.role}
+                    value={capitalize(profile?.role || session.user.role || "")}
                     icon={IdentificationIcon}
                   />
                   <AccountFact label="Sign-In" value={providerLabel} icon={LockClosedIcon} />

@@ -115,10 +115,14 @@ Reworked: header, mobile tab bar, footer, all `components/ui/*` primitives, Play
 | `safeCallbackUrl` self-check | pass (relative paths kept; `https://`, `//`, `/\`, `javascript:` rejected) |
 | `npm run build` (web-app) | not run to completion: `next/font` cannot reach Google Fonts from the sandbox (fails for the existing Archivo font too). Run locally. |
 | Browser, desktop 1440 px and mobile ~490 px | guest home, login, privacy, help, 404, players (API down → error state) render as in the templates |
+| Local stack (MongoDB + server `dev:local` + web `dev:local`) | signup, local email verification, login with `callbackUrl` redirect, dashboard, watchlists (board created), squad builder, recruitment, profile render with real API responses, desktop and 375 px |
+| Web scraper (`SCRAPERS_ENABLED=true`, local only) | pipeline runs and fails safely (empty result, UI empty state), but both sources block the server: BeSoccer HTTP 403, Playmakerstats Cloudflare challenge. Not bypassed. |
+
+Fixed during local QA: account email no longer title-cased (`capitalize` now applies to the role only); Squad builder and Recruitment tab titles no longer repeat the site suffix.
 
 ## Open points
 
 - Run `npm run build` locally (network needed for `next/font/google`).
-- Browser QA with real data needs MongoDB and `server/.env.development.local` (see `LOCAL_DEVELOPMENT.md`): dashboard, profile tabs, compare, watchlists, squad builder, recruitment.
+- Player data: the local database has no players and both scraper sources block requests. Set `API_FOOTBALL_KEY` in `server/.env.development.local` (licensed source) to import players and test profile tabs, compare and similarity. Browser QA with player data needs MongoDB and `server/.env.development.local` (see `LOCAL_DEVELOPMENT.md`): dashboard, profile tabs, compare, watchlists, squad builder, recruitment.
 - Unused files that can be deleted (no importers left; deletion was not possible in the agent sandbox): `web-app/src/components/common/image-background.tsx`, `web-app/src/components/ui/player-spotlight-list.tsx`, `web-app/src/features/profile/components/profile-components/ProfileInfoItem.tsx`.
 - Security findings A06-001, A08-001, A01-002, A02-001 need product decisions or a native-app update (see table above).
