@@ -36,7 +36,7 @@ export function FormField({
           {error}
         </p>
       ) : hint ? (
-        <p id={`${htmlFor}-hint`} className="text-sm text-emerald-950/60">
+        <p id={`${htmlFor}-hint`} className="text-sm text-stone-500">
           {hint}
         </p>
       ) : null}

@@ -30,7 +30,7 @@ export function LegalLayout({
         </Link>
       </nav>
 
-      <header className="mb-8 border-b border-emerald-950/10 pb-6">
+      <header className="mb-8 border-b border-stone-200 pb-6">
         <h1 className="text-3xl font-black tracking-tight text-emerald-950">{title}</h1>
         <p className="mt-2 text-sm text-stone-500">Last updated: {updated}</p>
         {intro ? <p className="mt-4 text-base leading-relaxed text-stone-700">{intro}</p> : null}
@@ -49,7 +49,7 @@ export function LegalLayout({
         {children}
       </div>
 
-      <footer className="mt-12 border-t border-emerald-950/10 pt-6 text-sm text-stone-500">
+      <footer className="mt-12 border-t border-stone-200 pt-6 text-sm text-stone-500">
         <p>
           Questions? Contact{" "}
           <a href={`mailto:${LEGAL.contactEmail}`} className="font-semibold text-emerald-800 underline">

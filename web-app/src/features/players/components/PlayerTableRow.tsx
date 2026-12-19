@@ -1,6 +1,6 @@
 "use client"
 
-import { memo, useCallback } from "react"
+import { memo, useCallback, type ReactNode } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -39,13 +39,14 @@ interface PlayerTableRowProps {
   isLoggedIn: boolean
   isAdmin?: boolean
   rank?: number
+  extra?: ReactNode
 }
 
 const cell =
   "border-b border-stone-200 px-2 py-2.5 text-[13px] font-medium whitespace-nowrap sm:text-sm"
 
 const PlayerTableRow = memo(
-  ({ player, onRequestDelete, isLoggedIn, isAdmin = false, rank }: PlayerTableRowProps) => {
+  ({ player, onRequestDelete, isLoggedIn, isAdmin = false, rank, extra }: PlayerTableRowProps) => {
     const onDelete = useCallback(() => {
       onRequestDelete?.(player._id)
     }, [onRequestDelete, player._id])
@@ -91,6 +92,7 @@ const PlayerTableRow = memo(
             {formatElo(player.elo)}
           </span>
         </td>
+        {extra !== undefined ? <td className={cell}>{extra}</td> : null}
         <td className={`${cell} hidden tabular-nums md:table-cell`}>
           {formatMarketValue(player.value, player.currency)}
         </td>

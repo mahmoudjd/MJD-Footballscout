@@ -92,7 +92,7 @@ export function ForgotPasswordPageView() {
           )}
         </Button>
       </form>
-      <p className="mt-5 text-center text-sm text-emerald-950/65">
+      <p className="mt-5 text-center text-sm text-stone-500">
         Remember your password?{" "}
         <Link
           href="/login"

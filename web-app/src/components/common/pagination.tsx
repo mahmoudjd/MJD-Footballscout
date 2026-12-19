@@ -47,7 +47,7 @@ const Pagination = ({ currentPage, totalPages, renderElementsOfPage }: Props) =>
 
       {visiblePages().map((page, idx) =>
         page === "…" ? (
-          <Text key={idx} as="span" className="px-2 text-emerald-950/45" aria-hidden="true">
+          <Text key={idx} as="span" className="px-2 text-stone-500" aria-hidden="true">
             …
           </Text>
         ) : (

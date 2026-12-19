@@ -143,7 +143,7 @@ export function SignupPageView() {
             className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950"
           >
             <p className="font-bold">Check your inbox</p>
-            <p className="mt-1 text-emerald-950/70">{registration.message}</p>
+            <p className="mt-1 text-stone-600">{registration.message}</p>
           </div>
           {registration.verificationUrl ? (
             <a
@@ -266,7 +266,7 @@ export function SignupPageView() {
           variant="outline"
           size="md"
           fullWidth
-          className="border-emerald-950/15 bg-white"
+          className="border-stone-200 bg-white"
         >
           <Image
             src="/google-logo.png"
@@ -275,12 +275,12 @@ export function SignupPageView() {
             className="mr-2 h-5 w-5"
             alt="Google logo"
           />
-          <span className="font-semibold text-emerald-950/75">Continue with Google</span>
+          <span className="font-semibold text-stone-600">Continue with Google</span>
         </Button>
       )}
 
       <footer className="mt-5 flex w-full justify-center">
-        <p className="text-sm text-emerald-950/65">
+        <p className="text-sm text-stone-500">
           Already have an account?{" "}
           <Link
             href="/login"

@@ -58,7 +58,7 @@ export default function CookiePolicyPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-emerald-950/15 text-emerald-950">
+              <tr className="border-b border-stone-200 text-emerald-950">
                 <th className="py-2 pr-4 font-semibold">Name</th>
                 <th className="py-2 pr-4 font-semibold">Type</th>
                 <th className="py-2 pr-4 font-semibold">Purpose</th>
@@ -67,7 +67,7 @@ export default function CookiePolicyPage() {
             </thead>
             <tbody>
               {ENTRIES.map((entry) => (
-                <tr key={entry.name} className="border-b border-emerald-950/10 align-top">
+                <tr key={entry.name} className="border-b border-stone-200 align-top">
                   <td className="py-2 pr-4 font-mono text-xs">{entry.name}</td>
                   <td className="py-2 pr-4">{entry.type}</td>
                   <td className="py-2 pr-4">{entry.purpose}</td>

@@ -60,12 +60,12 @@ interface AccountFactProps {
 
 function AccountFact({ label, value, icon: Icon }: AccountFactProps) {
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-emerald-950/8 bg-white/80 p-3.5">
+    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-stone-200 bg-white/80 p-3.5">
       <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
         <Icon className="h-4.5 w-4.5" aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <Text as="p" variant="overline" className="text-emerald-950/45">
+        <Text as="p" variant="overline" className="text-stone-500">
           {label}
         </Text>
         <Text
@@ -116,7 +116,7 @@ function SectionIntro({
         </Text>
         <Text
           as="p"
-          className={cn("mt-1 max-w-2xl", danger ? "text-red-900/65" : "text-emerald-950/60")}
+          className={cn("mt-1 max-w-2xl", danger ? "text-red-900/65" : "text-stone-500")}
         >
           {description}
         </Text>
@@ -127,13 +127,13 @@ function SectionIntro({
 
 function SecurityPoint({ title, description }: { title: string; description: string }) {
   return (
-    <li className="flex gap-3 rounded-xl border border-emerald-950/8 bg-white/75 p-3.5">
+    <li className="flex gap-3 rounded-xl border border-stone-200 bg-white/75 p-3.5">
       <CheckCircleIcon className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
       <div className="min-w-0">
         <Text as="p" weight="bold" className="text-emerald-950">
           {title}
         </Text>
-        <Text as="p" variant="caption" className="mt-1 text-emerald-950/60">
+        <Text as="p" variant="caption" className="mt-1 text-stone-500">
           {description}
         </Text>
       </div>
@@ -172,7 +172,7 @@ function PasswordStrength({ password }: { password: string }) {
           />
         ))}
       </div>
-      <Text as="p" variant="caption" className="text-emerald-950/55">
+      <Text as="p" variant="caption" className="text-stone-500">
         Password strength: <span className="font-bold text-emerald-800">{label}</span>
       </Text>
     </div>
@@ -434,7 +434,7 @@ export function AccountProfilePageView() {
       </section>
 
       <Tabs defaultValue={activeTab} onValueChange={changeTab}>
-        <div className="sticky top-17 z-30 rounded-xl border border-emerald-950/8 bg-[#f5f7f6]/92 p-1.5 backdrop-blur-lg sm:top-20">
+        <div className="sticky top-17 z-30 rounded-xl border border-stone-200 bg-[#f5f7f6]/92 p-1.5 backdrop-blur-lg sm:top-20">
           <TabsList className="grid w-full grid-cols-3 gap-1.5 border-0 bg-transparent p-0">
             <TabsTrigger value="overview" className="gap-2 rounded-xl">
               <UserCircleIcon className="h-4 w-4" aria-hidden="true" />
@@ -531,7 +531,7 @@ export function AccountProfilePageView() {
                           Discard Changes
                         </Button>
                       ) : (
-                        <Text as="p" variant="caption" className="px-2 text-emerald-950/50">
+                        <Text as="p" variant="caption" className="px-2 text-stone-500">
                           Your profile is up to date.
                         </Text>
                       )}
@@ -541,13 +541,13 @@ export function AccountProfilePageView() {
               </div>
 
               <aside
-                className="border-t border-emerald-950/8 bg-emerald-50 p-4 sm:p-6 lg:border-t-0 lg:border-l lg:p-7"
+                className="border-t border-stone-200 bg-emerald-50 p-4 sm:p-6 lg:border-t-0 lg:border-l lg:p-7"
                 aria-label="Account snapshot"
               >
                 <Text as="h2" variant="title" weight="bold" className="text-emerald-950">
                   Account Snapshot
                 </Text>
-                <Text as="p" variant="caption" className="mt-1 text-emerald-950/55">
+                <Text as="p" variant="caption" className="mt-1 text-stone-500">
                   Your membership and sign-in details.
                 </Text>
                 <div className="mt-5 space-y-3">
@@ -586,7 +586,7 @@ export function AccountProfilePageView() {
                   <Text as="p" weight="bold" className="text-emerald-950">
                     Save your recovery codes now
                   </Text>
-                  <Text as="p" variant="caption" className="text-emerald-950/65">
+                  <Text as="p" variant="caption" className="text-stone-500">
                     Each code works once. They will not be shown again.
                   </Text>
                   <div className="grid grid-cols-2 gap-2 font-mono text-sm">
@@ -753,7 +753,7 @@ export function AccountProfilePageView() {
                 description="Control important account and security alerts."
                 icon={BellAlertIcon}
               />
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-950/10 bg-emerald-50/45 p-4">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-stone-200 bg-emerald-50/45 p-4">
                 <Input
                   type="checkbox"
                   className="mt-1 h-5 min-h-0 w-5 rounded-sm p-0 accent-emerald-700 shadow-none"
@@ -767,13 +767,13 @@ export function AccountProfilePageView() {
                   <Text as="span" weight="bold">
                     Account and security emails
                   </Text>
-                  <Text as="span" variant="caption" className="mt-1 block text-emerald-950/60">
+                  <Text as="span" variant="caption" className="mt-1 block text-stone-500">
                     Receive alerts for password changes, MFA changes and other security-sensitive
                     actions.
                   </Text>
                 </span>
               </label>
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-950/10 bg-emerald-50/45 p-4">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-stone-200 bg-emerald-50/45 p-4">
                 <Input
                   type="checkbox"
                   className="mt-1 h-5 min-h-0 w-5 rounded-sm p-0 accent-emerald-700 shadow-none"
@@ -787,19 +787,19 @@ export function AccountProfilePageView() {
                   <Text as="span" weight="bold">
                     Getting-started emails
                   </Text>
-                  <Text as="span" variant="caption" className="mt-1 block text-emerald-950/60">
+                  <Text as="span" variant="caption" className="mt-1 block text-stone-500">
                     Receive two short guides about watchlists and recruitment planning.
                   </Text>
                 </span>
               </label>
-              <div className="rounded-xl border border-emerald-950/8 bg-white p-4">
-                <Text as="p" variant="overline" className="text-emerald-950/45">
+              <div className="rounded-xl border border-stone-200 bg-white p-4">
+                <Text as="p" variant="overline" className="text-stone-500">
                   Email status
                 </Text>
                 <Text as="p" weight="bold" className="mt-1 text-emerald-950">
                   {profile?.emailVerified ? "Verified" : "Verification required"}
                 </Text>
-                <Text as="p" variant="caption" className="mt-1 break-all text-emerald-950/60">
+                <Text as="p" variant="caption" className="mt-1 break-all text-stone-500">
                   {profile?.email}
                 </Text>
               </div>
@@ -909,7 +909,7 @@ export function AccountProfilePageView() {
               </div>
 
               <aside
-                className="border-t border-emerald-950/8 bg-emerald-50 p-4 sm:p-6 lg:border-t-0 lg:border-l lg:p-7"
+                className="border-t border-stone-200 bg-emerald-50 p-4 sm:p-6 lg:border-t-0 lg:border-l lg:p-7"
                 aria-label="Security guidance"
               >
                 <Text as="h2" variant="title" weight="bold" className="text-emerald-950">

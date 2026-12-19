@@ -12,7 +12,7 @@ export function AuthCard({ title, description, className, children }: AuthCardPr
   return (
     <section
       className={cn(
-        "relative mx-auto my-8 w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-xl border border-emerald-950/10 bg-white p-5 pt-7 sm:my-12 sm:p-8 sm:pt-10",
+        "relative mx-auto my-8 w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-xl border border-stone-200 bg-white p-5 pt-7 sm:my-12 sm:p-8 sm:pt-10",
         className,
       )}
     >
@@ -29,7 +29,7 @@ export function AuthCard({ title, description, className, children }: AuthCardPr
         >
           {title}
         </Text>
-        <Text as="p" variant="body" className="mt-2 text-emerald-950/65">
+        <Text as="p" variant="body" className="mt-2 text-stone-500">
           {description}
         </Text>
       </header>

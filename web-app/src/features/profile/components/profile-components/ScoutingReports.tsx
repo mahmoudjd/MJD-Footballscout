@@ -3,7 +3,8 @@
 import { FormEvent, useEffect, useMemo, useState } from "react"
 import { useSession } from "next-auth/react"
 import { useQueryClient } from "@tanstack/react-query"
-import { Panel } from "@/components/ui/panel"
+import { CardSection, DetailList } from "@/components/ui/detail-list"
+import { OutlineIcons } from "@/components/icons/outline-icons"
 import { StatusState } from "@/components/ui/status-state"
 import { usePlayerReportsQuery } from "@/features/players/hooks/usePlayerReportsQuery"
 import { useUpsertPlayerReportMutation } from "@/features/players/hooks/useUpsertPlayerReportMutation"
@@ -17,7 +18,6 @@ import { Textarea } from "@/components/ui/textarea"
 import { queryKeys } from "@/lib/react-query/query-keys"
 import { FormField } from "@/components/ui/form-field"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
-import { StatTile } from "@/components/ui/stat-tile"
 
 const reportDateFormatter = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium",
@@ -122,31 +122,13 @@ export default function ScoutingReports({ playerId }: ScoutingReportsProps) {
 
   return (
     <section className="space-y-4">
-      <Text as="h2" variant="h3" weight="bold" className="text-emerald-950">
-        Scouting Reports
-      </Text>
-
       {reportsQuery.isLoading ? (
-        <Panel>
-          <StatusState tone="loading" title="Loading scouting reports" />
-        </Panel>
+        <StatusState tone="loading" title="Loading scouting reports" />
       ) : reportsQuery.isError ? (
-        <Panel>
-          <StatusState tone="error" title="Scouting reports unavailable" />
-        </Panel>
+        <StatusState tone="error" title="Scouting reports unavailable" />
       ) : (
-        <>
-          <Panel tone="soft" className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-            <StatTile label="Reports" value={reportsQuery.data?.summary.totalReports || 0} />
-            <StatTile label="Avg Rating" value={reportsQuery.data?.summary.averageRating ?? "-"} />
-            <StatTile label="Sign" value={reportsQuery.data?.summary.decisions.sign || 0} />
-            <StatTile label="Reject" value={reportsQuery.data?.summary.decisions.reject || 0} />
-          </Panel>
-
-          <Panel>
-            <Text as="h3" variant="title" weight="bold" className="mb-4 text-emerald-950">
-              Your Evaluation
-            </Text>
+        <div className="grid gap-[26px] lg:grid-cols-[minmax(0,1.9fr)_minmax(312px,1fr)]">
+          <CardSection title="Scouting report">
             <form className="space-y-4" onSubmit={handleSubmit} noValidate>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <FormField label="Rating" htmlFor="report-rating" error={ratingError} required>
@@ -163,7 +145,6 @@ export default function ScoutingReports({ playerId }: ScoutingReportsProps) {
                     }}
                     placeholder="Example: 8…"
                     inputMode="numeric"
-                    inputSize="sm"
                     autoComplete="off"
                     aria-invalid={Boolean(ratingError)}
                     aria-describedby={ratingError ? "report-rating-error" : undefined}
@@ -203,7 +184,6 @@ export default function ScoutingReports({ playerId }: ScoutingReportsProps) {
                     setForm((current) => ({ ...current, strengths: event.target.value }))
                   }
                   placeholder="Example: Pace, positioning…"
-                  inputSize="sm"
                   autoComplete="off"
                 />
               </FormField>
@@ -220,7 +200,6 @@ export default function ScoutingReports({ playerId }: ScoutingReportsProps) {
                     setForm((current) => ({ ...current, weaknesses: event.target.value }))
                   }
                   placeholder="Example: Aerial duels…"
-                  inputSize="sm"
                   autoComplete="off"
                 />
               </FormField>
@@ -233,45 +212,61 @@ export default function ScoutingReports({ playerId }: ScoutingReportsProps) {
                     setForm((current) => ({ ...current, notes: event.target.value }))
                   }
                   placeholder="Add your scouting observations…"
-                  textareaSize="sm"
                   className="h-28"
                   autoComplete="off"
                 />
               </FormField>
-              <div className="flex flex-wrap items-center gap-2">
-                <Button type="submit" variant="primary" size="md" disabled={isMutating}>
-                  {upsertMutation.isPending ? "Saving…" : "Save Report"}
-                </Button>
+              <div className="flex flex-wrap-reverse items-center justify-between gap-2">
                 {ownReport ? (
                   <Button
                     type="button"
                     onClick={() => setDeleteDialogOpen(true)}
                     variant="outline"
-                    size="md"
-                    className="border-red-200 text-red-700 hover:bg-red-50"
+                    className="text-[#b42230] hover:bg-[#fff5f6]"
                     disabled={isMutating}
                   >
-                    {deleteMutation.isPending ? "Deleting…" : "Delete My Report"}
+                    <OutlineIcons.TrashIcon className="h-4 w-4" aria-hidden="true" />
+                    {deleteMutation.isPending ? "Deleting…" : "Delete report"}
                   </Button>
-                ) : null}
+                ) : (
+                  <span />
+                )}
+                <Button type="submit" variant="primary" disabled={isMutating}>
+                  <OutlineIcons.CheckIcon className="h-4 w-4" aria-hidden="true" />
+                  {upsertMutation.isPending ? "Saving…" : "Save report"}
+                </Button>
               </div>
             </form>
-          </Panel>
+          </CardSection>
 
-          {reports.length === 0 ? (
-            <Panel>
-              <StatusState
-                tone="empty"
-                title="No scouting reports yet"
-                description="Create the first evaluation for this player."
+          <div className="space-y-[26px]">
+            <CardSection title="Report summary">
+              <DetailList
+                items={[
+                  { label: "Reports", value: reportsQuery.data?.summary.totalReports || 0 },
+                  {
+                    label: "Average rating",
+                    value:
+                      reportsQuery.data?.summary.averageRating != null
+                        ? `${reportsQuery.data.summary.averageRating} / 10`
+                        : "-",
+                  },
+                  { label: "Watch", value: reportsQuery.data?.summary.decisions.watch || 0 },
+                  { label: "Sign", value: reportsQuery.data?.summary.decisions.sign || 0 },
+                  { label: "Reject", value: reportsQuery.data?.summary.decisions.reject || 0 },
+                ]}
               />
-            </Panel>
+            </CardSection>
+
+          <CardSection title="All reports">
+          {reports.length === 0 ? (
+              <p className="text-sm text-stone-500">No scouting reports yet. Create the first evaluation for this player.</p>
           ) : (
-            <Panel className="space-y-3">
+            <div className="divide-y divide-stone-200">
               {reports.map((report) => (
                 <article
                   key={report._id}
-                  className="rounded-xl border border-emerald-950/8 bg-white p-4"
+                  className="py-3.5 first:pt-0 last:pb-0"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Text as="p" weight="bold" className="text-emerald-950 tabular-nums">
@@ -281,7 +276,7 @@ export default function ScoutingReports({ playerId }: ScoutingReportsProps) {
                       Updated {reportDateFormatter.format(new Date(report.updatedAt))}
                     </Text>
                   </div>
-                  <Text as="p" className="mt-2 break-words text-emerald-950/75">
+                  <Text as="p" className="mt-2 break-words text-stone-600">
                     {report.notes || "No notes provided."}
                   </Text>
                   {report.strengths.length > 0 || report.weaknesses.length > 0 ? (
@@ -312,17 +307,19 @@ export default function ScoutingReports({ playerId }: ScoutingReportsProps) {
                   ) : null}
                 </article>
               ))}
-            </Panel>
+            </div>
           )}
-        </>
+          </CardSection>
+          </div>
+        </div>
       )}
 
       <ConfirmDialog
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
-        title="Delete Scouting Report?"
+        title="Delete scouting report?"
         description="This permanently removes your evaluation for this player."
-        confirmLabel="Delete Report"
+        confirmLabel="Delete report"
         onConfirm={() => {
           if (!ownReport) return
           deleteMutation.mutate(

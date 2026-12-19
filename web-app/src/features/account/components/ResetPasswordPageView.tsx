@@ -123,7 +123,7 @@ export function ResetPasswordPageView() {
           </Button>
         </form>
       )}
-      <p className="mt-5 text-center text-sm text-emerald-950/65">
+      <p className="mt-5 text-center text-sm text-stone-500">
         Need another link?{" "}
         <Link
           href="/forgot-password"
