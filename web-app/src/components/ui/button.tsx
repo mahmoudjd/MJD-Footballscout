@@ -5,27 +5,27 @@ type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger"
 type ButtonSize = "xs" | "sm" | "md" | "lg" | "icon" | "icon-sm"
 
 const baseClassName =
-  "inline-flex touch-manipulation items-center justify-center gap-2 rounded-full border border-transparent font-bold tracking-[0.01em] [-webkit-tap-highlight-color:transparent] transition-[background-color,border-color,color,box-shadow,transform] duration-200 focus-visible:ring-2 focus-visible:ring-lime-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 motion-safe:active:scale-[0.98]"
+  "inline-flex touch-manipulation items-center justify-center gap-2 rounded-[9px] border border-transparent font-semibold leading-tight [-webkit-tap-highlight-color:transparent] transition-colors duration-150 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3888fa] disabled:pointer-events-none disabled:opacity-50"
+
+/* docs/web-design-v2 only has: .btn.dark (filled green), .btn (outlined white),
+   .btn.red (red text), .btn.danger (filled red). secondary == primary there. */
+const filledGreen = "bg-emerald-700 text-white hover:bg-emerald-800"
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary:
-    "border-emerald-950 bg-emerald-950 text-white shadow-[0_10px_24px_-14px_rgba(20,27,66,0.8)] hover:-translate-y-0.5 hover:border-emerald-900 hover:bg-emerald-900 hover:shadow-[0_16px_30px_-16px_rgba(20,27,66,0.72)]",
-  secondary:
-    "border-lime-300 bg-lime-300 text-emerald-950 shadow-[0_10px_24px_-14px_rgba(101,163,13,0.7)] hover:-translate-y-0.5 hover:border-lime-200 hover:bg-lime-200 hover:shadow-[0_16px_30px_-16px_rgba(101,163,13,0.62)]",
-  outline:
-    "border-emerald-950/14 bg-white text-emerald-950 shadow-[0_8px_20px_-17px_rgba(10,15,41,0.4)] hover:-translate-y-0.5 hover:border-emerald-900/25 hover:bg-emerald-50/70 hover:shadow-[0_14px_26px_-18px_rgba(10,15,41,0.36)]",
-  ghost: "text-stone-700 hover:bg-emerald-50 hover:text-emerald-950",
-  danger:
-    "border-red-600 bg-red-600 text-white shadow-[0_10px_22px_-14px_rgba(153,27,27,0.62)] hover:-translate-y-0.5 hover:border-red-500 hover:bg-red-500",
+  primary: filledGreen,
+  secondary: filledGreen,
+  outline: "border-stone-300 bg-white text-emerald-950 hover:bg-emerald-50",
+  ghost: "text-stone-500 hover:bg-emerald-50 hover:text-emerald-950",
+  danger: "bg-[#bd2032] text-white hover:bg-[#941526]",
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
   xs: "min-h-8 px-3 py-1.5 text-xs",
-  sm: "min-h-10 px-3.5 py-2 text-xs",
-  md: "min-h-11 px-4 py-2.5 text-sm",
-  lg: "min-h-12 px-5 py-3 text-sm sm:text-base",
-  icon: "h-11 w-11 p-0",
-  "icon-sm": "h-10 w-10 p-0",
+  sm: "min-h-10 px-3.5 py-2 text-[13px]",
+  md: "min-h-[42px] px-4 py-2.5 text-sm",
+  lg: "min-h-11 px-5 py-3 text-sm sm:text-base",
+  icon: "h-10 w-10 rounded-lg p-0",
+  "icon-sm": "h-9 w-9 rounded-lg p-0",
 }
 
 interface ButtonVariantProps {

@@ -14,15 +14,15 @@ type TabsTriggerProps = ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> &
 type TabsContentProps = ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
 
 const listToneClasses: Record<NonNullable<TabsListProps["tone"]>, string> = {
-  default: "border-emerald-950/10 bg-emerald-950/[0.04]",
+  default: "border-stone-200",
   glass: "border-white/30 bg-white/12 text-white backdrop-blur-md",
 }
 
 const triggerToneClasses: Record<NonNullable<TabsTriggerProps["tone"]>, string> = {
   default:
-    "text-stone-600 hover:bg-white/70 hover:text-emerald-950 data-[state=active]:bg-emerald-950 data-[state=active]:text-white data-[state=active]:shadow-sm",
+    "border-transparent text-stone-500 hover:border-emerald-600 hover:text-emerald-700 data-[state=active]:border-emerald-600 data-[state=active]:text-emerald-700",
   glass:
-    "text-stone-200 hover:text-white data-[state=active]:bg-white/20 data-[state=active]:text-white data-[state=active]:shadow-none",
+    "border-transparent text-stone-200 hover:text-white data-[state=active]:border-white data-[state=active]:text-white",
 }
 
 export function Tabs({ className, ...props }: TabsProps) {
@@ -33,7 +33,7 @@ export function TabsList({ className, tone = "default", ...props }: TabsListProp
   return (
     <TabsPrimitive.List
       className={cn(
-        "inline-flex items-center rounded-xl border p-1",
+        "flex items-end gap-6 overflow-x-auto border-b sm:gap-7",
         listToneClasses[tone],
         className,
       )}
@@ -46,7 +46,7 @@ export function TabsTrigger({ className, tone = "default", ...props }: TabsTrigg
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex min-h-10 touch-manipulation items-center justify-center rounded-lg px-3 py-2 text-sm font-semibold tracking-[0.01em] transition-[background-color,color,box-shadow] focus-visible:ring-2 focus-visible:ring-lime-500/60 focus-visible:outline-none",
+        "-mb-px inline-flex min-h-11 shrink-0 touch-manipulation items-center justify-center gap-2 border-b-[3px] px-0 pt-3 pb-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-3 focus-visible:outline-[#3888fa]",
         triggerToneClasses[tone],
         className,
       )}

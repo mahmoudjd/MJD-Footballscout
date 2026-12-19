@@ -1,21 +1,21 @@
 "use client"
 
 import { usePlayerStatsQuery } from "@/features/players/hooks/usePlayerStatsQuery"
+import { usePlayerHighlightsQuery } from "@/features/players/hooks/usePlayerHighlightsQuery"
 import { Panel } from "@/components/ui/panel"
 import { StatusState } from "@/components/ui/status-state"
-import { StatTile } from "@/components/ui/stat-tile"
 import { RankedList } from "@/components/ui/ranked-list"
-import { usePlayerHighlightsQuery } from "@/features/players/hooks/usePlayerHighlightsQuery"
-import { PlayerSpotlightList } from "@/components/ui/player-spotlight-list"
 import { HomeInsightsSkeleton } from "@/components/ui/skeleton"
+import { PlayerRankings } from "@/features/home/components/player-rankings"
 
+/** Database figures, rankings and distributions from the live API (docs/web-design-v2 `.stats`). */
 export function HomeStats() {
   const statsQuery = usePlayerStatsQuery()
   const highlightsQuery = usePlayerHighlightsQuery()
 
   if (statsQuery.isLoading || highlightsQuery.isLoading) {
     return (
-      <Panel className="w-full">
+      <Panel>
         <HomeInsightsSkeleton />
       </Panel>
     )
@@ -23,73 +23,62 @@ export function HomeStats() {
 
   if (statsQuery.isError || highlightsQuery.isError || !statsQuery.data || !highlightsQuery.data) {
     return (
-      <Panel className="w-full">
-        <StatusState
-          tone="error"
-          title="Insights unavailable"
-          description="The backend data feed is currently not reachable."
-        />
-      </Panel>
+      <StatusState
+        tone="error"
+        title="Insights unavailable"
+        description="The player database is not reachable right now."
+        action={undefined}
+      />
     )
   }
 
   const stats = statsQuery.data
-  const highlights = highlightsQuery.data
-  const latestUpdate = stats.latestUpdate
-    ? new Date(stats.latestUpdate).toLocaleString()
-    : "Not available"
+  const figures = [
+    { label: "Total players", value: stats.totalPlayers.toLocaleString() },
+    { label: "Average age", value: stats.averageAge },
+    { label: "Average ELO", value: stats.averageElo },
+  ]
 
   return (
-    <div className="w-full space-y-5">
-      <div className="flex justify-end">
-        <span className="rounded-full border border-emerald-900/10 bg-white px-3 py-1.5 text-xs font-semibold text-stone-500 shadow-sm">
-          Last sync: {latestUpdate}
-        </span>
+    <div className="space-y-[26px]">
+      <div className="grid grid-cols-1 gap-x-8 gap-y-4 rounded-xl bg-[#f2f7f4] px-[26px] py-[22px] sm:grid-cols-3">
+        {figures.map((figure) => (
+          <div key={figure.label}>
+            <small className="block text-[13px] text-stone-500">{figure.label}</small>
+            <strong className="font-display mt-1 block text-[40px] leading-none font-bold tracking-[-0.016em] text-emerald-950 tabular-nums">
+              {figure.value}
+            </strong>
+          </div>
+        ))}
       </div>
 
-      <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatTile label="Total Players" value={stats.totalPlayers} />
-        <StatTile label="Average Age" value={stats.averageAge} />
-        <StatTile label="Average ELO" value={stats.averageElo} />
-      </div>
-
-      <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
-        <RankedList
-          title="Top Positions"
-          emptyText="No position data available."
-          items={stats.positions.slice(0, 4).map((entry) => ({
-            key: entry.position,
-            label: entry.position,
-            value: entry.count,
-          }))}
-        />
-        <RankedList
-          title="Top Countries"
-          emptyText="No country data available."
-          items={stats.topCountries.map((entry) => ({
-            key: entry.country,
-            label: entry.country,
-            value: entry.count,
-          }))}
-        />
-      </div>
-
-      <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-3">
-        <PlayerSpotlightList
-          title="Top ELO Players"
-          players={highlights.topEloPlayers}
-          emptyText="No player rankings available."
-        />
-        <PlayerSpotlightList
-          title="Young Talents"
-          players={highlights.youngTalents}
-          emptyText="No young talents found."
-        />
-        <PlayerSpotlightList
-          title="Market Leaders"
-          players={highlights.marketLeaders}
-          emptyText="No market value data available."
-        />
+      <div className="grid gap-[26px] lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <PlayerRankings highlights={highlightsQuery.data} />
+        <Panel className="space-y-6">
+          <RankedList
+            title="Top positions"
+            emptyText="No position data available."
+            items={stats.positions.slice(0, 5).map((entry) => ({
+              key: entry.position,
+              label: entry.position,
+              value: entry.count,
+            }))}
+          />
+          <RankedList
+            title="Top countries"
+            emptyText="No country data available."
+            items={stats.topCountries.slice(0, 5).map((entry) => ({
+              key: entry.country,
+              label: entry.country,
+              value: entry.count,
+            }))}
+          />
+          {stats.latestUpdate ? (
+            <p className="text-xs text-stone-500">
+              Last sync {new Date(stats.latestUpdate).toLocaleString()}
+            </p>
+          ) : null}
+        </Panel>
       </div>
     </div>
   )

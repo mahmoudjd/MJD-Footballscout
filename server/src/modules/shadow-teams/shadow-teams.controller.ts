@@ -2,6 +2,7 @@ import {ObjectId} from "mongodb";
 import {AppContext} from "../../context/types";
 import {normalizePosition} from "../../scraper/position";
 import {parseCompactCurrency} from "../players/players.controller";
+import {PLAYER_LIST_PROJECTION} from "../players/player.model";
 import {calculatePlayerSimilarity, PlayerSimilarityInput} from "../players/player-similarity";
 import {ApiError} from "../../middleware/customErrors";
 import {analyzeShadowTeam, ShadowTeamAnalyticsPlayer} from "./shadow-team-analytics";
@@ -97,7 +98,7 @@ export async function listShadowTeams(context: AppContext, userId: string) {
 export async function getShadowTeam(context: AppContext, teamId: string, userId: string) {
     const team = await ensureShadowTeam(context, teamId, userId);
     const slots = getFormationSlots(team.formation);
-    const allPlayers = await context.players.find().toArray();
+    const allPlayers = await context.players.find({}, {projection: PLAYER_LIST_PROJECTION}).toArray();
     const playersById = new Map(allPlayers.map((player) => [String(player._id), player]));
     const assignedPlayerIds = Array.from(new Set(team.assignments.flatMap((assignment) => assignment.playerIds)));
     const assignedPlayers = assignedPlayerIds.map((playerId) => playersById.get(playerId)).filter(Boolean);

@@ -120,7 +120,7 @@ function FitResults({
         <Link
           key={player._id}
           href={`/players/${player._id}`}
-          className="rounded-2xl border border-emerald-950/10 bg-white p-3 transition-[border-color,background-color] hover:border-lime-400 hover:bg-lime-50 focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:outline-none"
+          className="rounded-xl border border-emerald-950/10 bg-white p-3 transition-[border-color,background-color] hover:border-lime-400 hover:bg-lime-50 focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:outline-none"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="truncate font-bold text-emerald-950">{player.name}</span>
@@ -266,7 +266,7 @@ function TemplatesPanel({
       </Text>
       <form
         onSubmit={create}
-        className="mt-5 grid items-end gap-3 rounded-2xl border border-emerald-950/8 bg-emerald-50/35 p-3 sm:grid-cols-[1fr_14rem_auto] sm:p-4"
+        className="mt-5 grid items-end gap-3 rounded-xl border border-emerald-950/8 bg-emerald-50/35 p-3 sm:grid-cols-[1fr_14rem_auto] sm:p-4"
       >
         <label className="text-sm font-semibold">
           Template Name
@@ -298,7 +298,7 @@ function TemplatesPanel({
         {templates.map((template) => (
           <article
             key={template.id}
-            className="rounded-2xl border border-emerald-950/10 bg-emerald-50/40 p-4"
+            className="rounded-xl border border-emerald-950/10 bg-emerald-50/40 p-4"
           >
             <div className="flex justify-between gap-3">
               <div>
@@ -412,7 +412,7 @@ function ReplacementPanel({
       </Text>
       <form
         onSubmit={create}
-        className="mt-5 grid items-end gap-3 rounded-2xl border border-emerald-950/8 bg-emerald-50/35 p-3 sm:grid-cols-[1fr_14rem_auto] sm:p-4"
+        className="mt-5 grid items-end gap-3 rounded-xl border border-emerald-950/8 bg-emerald-50/35 p-3 sm:grid-cols-[1fr_14rem_auto] sm:p-4"
       >
         <div className="space-y-1.5">
           <label htmlFor="replacement-player" className="block text-sm font-semibold">
@@ -445,7 +445,7 @@ function ReplacementPanel({
       </form>
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         {plans.map((plan) => (
-          <article key={plan.id} className="rounded-2xl border border-emerald-950/10 p-4">
+          <article key={plan.id} className="rounded-xl border border-emerald-950/10 p-4">
             <div className="flex justify-between">
               <div>
                 <Text as="h3" variant="title" weight="bold">
@@ -530,7 +530,7 @@ function SearchesPanel({
       </Text>
       <form
         onSubmit={create}
-        className="mt-5 grid items-end gap-3 rounded-2xl border border-emerald-950/8 bg-emerald-50/35 p-3 sm:p-4 md:grid-cols-4 xl:grid-cols-[1fr_12rem_9rem_9rem_auto]"
+        className="mt-5 grid items-end gap-3 rounded-xl border border-emerald-950/8 bg-emerald-50/35 p-3 sm:p-4 md:grid-cols-4 xl:grid-cols-[1fr_12rem_9rem_9rem_auto]"
       >
         <label className="text-sm font-semibold">
           Search Name
@@ -570,7 +570,7 @@ function SearchesPanel({
           const count = players.filter((player) => matchesSearch(player, search)).length
           const delta = count - search.lastMatchCount
           return (
-            <article key={search.id} className="rounded-2xl border border-emerald-950/10 p-4">
+            <article key={search.id} className="rounded-xl border border-emerald-950/10 p-4">
               <div className="flex items-start justify-between">
                 <div>
                   <Text as="h3" variant="title" weight="bold">
@@ -658,7 +658,7 @@ function FitPanel({
       </Text>
       <form
         onSubmit={create}
-        className="mt-5 flex flex-col gap-3 rounded-2xl border border-emerald-950/8 bg-emerald-50/35 p-3 sm:flex-row sm:items-end sm:p-4"
+        className="mt-5 flex flex-col gap-3 rounded-xl border border-emerald-950/8 bg-emerald-50/35 p-3 sm:flex-row sm:items-end sm:p-4"
       >
         <label className="flex-1 text-sm font-semibold">
           Profile Name

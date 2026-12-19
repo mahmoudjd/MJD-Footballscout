@@ -83,7 +83,7 @@ export function FeatureGuide({
                 <TabsContent key={section.id} value={section.id}>
                   <div
                     className={cn(
-                      "rounded-2xl border border-emerald-950/10 bg-linear-to-br from-emerald-50/60 to-white p-4",
+                      "rounded-xl border border-emerald-950/10 bg-emerald-50 p-4",
                     )}
                   >
                     <Text as="p" tone="muted">

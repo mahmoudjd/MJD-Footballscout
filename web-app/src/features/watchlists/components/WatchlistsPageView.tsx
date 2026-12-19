@@ -352,7 +352,7 @@ export function WatchlistsPageView() {
               </div>
 
               <form
-                className="space-y-3 rounded-2xl border border-emerald-950/8 bg-emerald-50/35 p-4"
+                className="space-y-3 rounded-xl border border-emerald-950/8 bg-emerald-50/35 p-4"
                 onSubmit={handleUpdateWatchlist}
               >
                 <Text as="p" weight="semibold" className="text-stone-800">

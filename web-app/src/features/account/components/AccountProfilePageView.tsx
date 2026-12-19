@@ -60,7 +60,7 @@ interface AccountFactProps {
 
 function AccountFact({ label, value, icon: Icon }: AccountFactProps) {
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-emerald-950/8 bg-white/80 p-3.5 shadow-[0_14px_28px_-25px_rgba(10,15,41,0.5)]">
+    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-emerald-950/8 bg-white/80 p-3.5">
       <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
         <Icon className="h-4.5 w-4.5" aria-hidden="true" />
       </span>
@@ -97,7 +97,7 @@ function SectionIntro({
     <div className="flex items-start gap-3">
       <span
         className={cn(
-          "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border",
+          "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border",
           danger
             ? "border-red-200 bg-red-100 text-red-700"
             : "border-emerald-200 bg-emerald-100 text-emerald-800",
@@ -127,7 +127,7 @@ function SectionIntro({
 
 function SecurityPoint({ title, description }: { title: string; description: string }) {
   return (
-    <li className="flex gap-3 rounded-2xl border border-emerald-950/8 bg-white/75 p-3.5">
+    <li className="flex gap-3 rounded-xl border border-emerald-950/8 bg-white/75 p-3.5">
       <CheckCircleIcon className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
       <div className="min-w-0">
         <Text as="p" weight="bold" className="text-emerald-950">
@@ -375,7 +375,7 @@ export function AccountProfilePageView() {
 
   return (
     <PageContainer size="wide" className="space-y-5">
-      <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-linear-to-br from-emerald-950 via-emerald-900 to-emerald-700 p-5 text-white shadow-[0_30px_70px_-34px_rgba(20,27,66,0.72)] sm:p-7 lg:p-8">
+      <section className="relative overflow-hidden rounded-xl border border-white/10 bg-emerald-700 p-5 text-white sm:p-7 lg:p-8">
         <div
           className="pointer-events-none absolute -top-28 -right-16 h-72 w-72 rounded-full bg-lime-300/12"
           aria-hidden="true"
@@ -386,7 +386,7 @@ export function AccountProfilePageView() {
         />
         <div className="relative grid gap-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center">
           <div className="relative mx-auto lg:mx-0">
-            <div className="inline-flex h-24 w-24 items-center justify-center rounded-3xl border border-lime-200/30 bg-lime-300/15 text-4xl font-extrabold text-lime-100 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.7)] backdrop-blur-sm sm:h-28 sm:w-28">
+            <div className="inline-flex h-24 w-24 items-center justify-center rounded-xl border border-lime-200/30 bg-lime-300/15 text-4xl font-extrabold text-lime-100 backdrop-blur-sm sm:h-28 sm:w-28">
               {displayName.charAt(0).toUpperCase() || "A"}
             </div>
             <span
@@ -419,7 +419,7 @@ export function AccountProfilePageView() {
             </div>
           </div>
 
-          <div className="hidden max-w-60 rounded-2xl border border-white/12 bg-black/10 p-4 backdrop-blur-sm lg:block">
+          <div className="hidden max-w-60 rounded-xl border border-white/12 bg-black/10 p-4 backdrop-blur-sm lg:block">
             <Text as="p" variant="overline" className="text-lime-200/80">
               Account Status
             </Text>
@@ -434,7 +434,7 @@ export function AccountProfilePageView() {
       </section>
 
       <Tabs defaultValue={activeTab} onValueChange={changeTab}>
-        <div className="sticky top-17 z-30 rounded-2xl border border-emerald-950/8 bg-[#f4f6fb]/92 p-1.5 shadow-[0_18px_36px_-30px_rgba(10,15,41,0.55)] backdrop-blur-lg sm:top-20">
+        <div className="sticky top-17 z-30 rounded-xl border border-emerald-950/8 bg-[#f5f7f6]/92 p-1.5 backdrop-blur-lg sm:top-20">
           <TabsList className="grid w-full grid-cols-3 gap-1.5 border-0 bg-transparent p-0">
             <TabsTrigger value="overview" className="gap-2 rounded-xl">
               <UserCircleIcon className="h-4 w-4" aria-hidden="true" />
@@ -541,7 +541,7 @@ export function AccountProfilePageView() {
               </div>
 
               <aside
-                className="border-t border-emerald-950/8 bg-linear-to-br from-emerald-50/70 to-lime-50/45 p-4 sm:p-6 lg:border-t-0 lg:border-l lg:p-7"
+                className="border-t border-emerald-950/8 bg-emerald-50 p-4 sm:p-6 lg:border-t-0 lg:border-l lg:p-7"
                 aria-label="Account snapshot"
               >
                 <Text as="h2" variant="title" weight="bold" className="text-emerald-950">
@@ -582,7 +582,7 @@ export function AccountProfilePageView() {
                   description="Configure two-step verification in your Google Account. Your MJD sign-in inherits that protection."
                 />
               ) : mfaRecoveryCodes.length > 0 ? (
-                <div className="space-y-4 rounded-2xl border border-lime-300 bg-lime-50 p-4">
+                <div className="space-y-4 rounded-xl border border-lime-300 bg-lime-50 p-4">
                   <Text as="p" weight="bold" className="text-emerald-950">
                     Save your recovery codes now
                   </Text>
@@ -660,7 +660,7 @@ export function AccountProfilePageView() {
                 </div>
               ) : mfaSetup ? (
                 <div className="space-y-4">
-                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
                     <Text as="p" weight="bold">
                       Add the setup key to your authenticator app
                     </Text>
@@ -740,7 +740,7 @@ export function AccountProfilePageView() {
               {mfaError ? (
                 <p
                   role="alert"
-                  className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+                  className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
                 >
                   {mfaError}
                 </p>
@@ -753,7 +753,7 @@ export function AccountProfilePageView() {
                 description="Control important account and security alerts."
                 icon={BellAlertIcon}
               />
-              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-emerald-950/10 bg-emerald-50/45 p-4">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-950/10 bg-emerald-50/45 p-4">
                 <Input
                   type="checkbox"
                   className="mt-1 h-5 min-h-0 w-5 rounded-sm p-0 accent-emerald-700 shadow-none"
@@ -773,7 +773,7 @@ export function AccountProfilePageView() {
                   </Text>
                 </span>
               </label>
-              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-emerald-950/10 bg-emerald-50/45 p-4">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-950/10 bg-emerald-50/45 p-4">
                 <Input
                   type="checkbox"
                   className="mt-1 h-5 min-h-0 w-5 rounded-sm p-0 accent-emerald-700 shadow-none"
@@ -792,7 +792,7 @@ export function AccountProfilePageView() {
                   </Text>
                 </span>
               </label>
-              <div className="rounded-2xl border border-emerald-950/8 bg-white p-4">
+              <div className="rounded-xl border border-emerald-950/8 bg-white p-4">
                 <Text as="p" variant="overline" className="text-emerald-950/45">
                   Email status
                 </Text>
@@ -887,7 +887,7 @@ export function AccountProfilePageView() {
                       <p
                         id="password-form-error"
                         role="alert"
-                        className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+                        className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
                       >
                         {passwordError}
                       </p>
@@ -909,7 +909,7 @@ export function AccountProfilePageView() {
               </div>
 
               <aside
-                className="border-t border-emerald-950/8 bg-linear-to-br from-emerald-50/70 to-white p-4 sm:p-6 lg:border-t-0 lg:border-l lg:p-7"
+                className="border-t border-emerald-950/8 bg-emerald-50 p-4 sm:p-6 lg:border-t-0 lg:border-l lg:p-7"
                 aria-label="Security guidance"
               >
                 <Text as="h2" variant="title" weight="bold" className="text-emerald-950">
@@ -983,7 +983,7 @@ export function AccountProfilePageView() {
                     <p
                       id="deactivation-error"
                       role="alert"
-                      className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+                      className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
                     >
                       {deactivationError}
                     </p>
@@ -1000,10 +1000,10 @@ export function AccountProfilePageView() {
               </div>
 
               <aside
-                className="border-t border-red-200 bg-linear-to-br from-red-50 to-white p-4 sm:p-6 lg:border-t-0 lg:border-l lg:p-7"
+                className="border-t border-red-200 bg-[#fff5f6] p-4 sm:p-6 lg:border-t-0 lg:border-l lg:p-7"
                 aria-label="Deactivation information"
               >
-                <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-red-100 text-red-700">
+                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-red-100 text-red-700">
                   <ExclamationTriangleIcon className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <Text as="h2" variant="title" weight="bold" className="mt-4 text-red-900">

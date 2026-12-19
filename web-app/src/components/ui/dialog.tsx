@@ -31,10 +31,10 @@ const contentSizeClasses: Record<NonNullable<DialogContentProps["size"]>, string
 export function DialogContent({ className, children, size = "md", ...props }: DialogContentProps) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-emerald-950/55 backdrop-blur-[3px] transition-opacity data-[state=closed]:opacity-0 data-[state=open]:opacity-100" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-[#10182a]/40 transition-opacity data-[state=closed]:opacity-0 data-[state=open]:opacity-100" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed top-1/2 left-1/2 z-[90] max-h-[85vh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-3xl border border-emerald-950/10 bg-white p-6 shadow-[0_36px_80px_-32px_rgba(10,15,41,0.56)] focus-visible:outline-none",
+          "fixed top-1/2 left-1/2 z-[90] max-h-[85vh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-xl border border-stone-200 bg-white p-[23px] shadow-[0_24px_60px_-30px_rgba(20,26,25,0.45)] focus-visible:outline-none",
           contentSizeClasses[size],
           className,
         )}
@@ -65,7 +65,7 @@ export function DialogTitle({ className, ...props }: DialogTitleProps) {
   return (
     <DialogPrimitive.Title
       className={cn(
-        "text-xl font-bold tracking-[-0.025em] text-balance text-emerald-950",
+        "font-display text-[26px] leading-none font-bold tracking-[-0.016em] text-balance text-emerald-950 uppercase",
         className,
       )}
       {...props}

@@ -1,45 +1,37 @@
 import Link from "next/link"
-import { Text } from "@/components/ui/text"
 import { appShellWidthClassName } from "@/components/ui/page-container"
 import { cn } from "@/lib/cn"
 
 const footerLinks = [
-  { href: "/players", label: "Players" },
-  { href: "/search", label: "Search" },
-  { href: "/shadow-team", label: "Squad Builder" },
-  { href: "/compare", label: "Compare" },
-  { href: "/watchlists", label: "Watchlists" },
   { href: "/help", label: "Help" },
-  { href: "/help#whats-new", label: "What’s New" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
+  { href: "/cookies", label: "Cookies" },
   { href: "/impressum", label: "Impressum" },
+  { href: "/delete-account", label: "Delete account" },
 ]
 
+/** docs/web-design-v2: one quiet line of links under a hairline. */
 export function Footer() {
   return (
-    <footer className="hidden w-full border-t border-emerald-950/10 bg-[#f7f8fc] md:block">
-      <div
-        className={cn(
-          "mx-auto flex min-h-20 w-full items-center justify-between gap-6 px-4 py-4 text-xs text-stone-500 sm:px-6 sm:text-sm lg:px-8",
-          appShellWidthClassName,
-        )}
-      >
-        <Text as="p" variant="caption" tone="muted" className="sm:text-sm">
-          &copy; {new Date().getFullYear()} MJD Football Scout
-        </Text>
-        <nav aria-label="Footer navigation" className="flex items-center gap-1">
-          {footerLinks.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-lg px-2.5 py-2 text-xs font-semibold text-emerald-950/60 transition-colors hover:bg-emerald-50 hover:text-emerald-900 focus-visible:ring-2 focus-visible:ring-lime-500 focus-visible:outline-none"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-      </div>
+    <footer
+      className={cn(
+        "mx-auto flex w-full flex-wrap items-center gap-x-[18px] gap-y-3 border-t border-stone-200 px-4 pt-[30px] pb-28 text-xs font-medium text-stone-500 sm:px-6 lg:px-8 lg:pb-[30px]",
+        appShellWidthClassName,
+      )}
+    >
+      <p className="w-full sm:mr-auto sm:w-auto">&copy; {new Date().getFullYear()} MJD Football Scout</p>
+      <nav aria-label="Footer" className="contents">
+        {footerLinks.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </footer>
   )
 }

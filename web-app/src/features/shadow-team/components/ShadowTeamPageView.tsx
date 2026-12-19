@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useSession } from "next-auth/react"
+import { useDebounce } from "@/lib/hooks/useDebounce"
 import { OutlineIcons } from "@/components/icons/outline-icons"
 import { Button } from "@/components/ui/button"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
@@ -59,7 +60,7 @@ function assignmentFor(assignments: ShadowTeamAssignmentType[], slotId: string) 
 
 function MetricCard({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <div className="rounded-2xl border border-emerald-950/8 bg-white/85 p-4 shadow-[0_16px_28px_-26px_rgba(10,15,41,0.5)]">
+    <div className="rounded-xl border border-emerald-950/8 bg-white/85 p-4">
       <Text as="p" variant="caption" tone="muted" className="font-semibold tracking-wide uppercase">
         {label}
       </Text>
@@ -92,9 +93,9 @@ function PitchSlot({
       aria-pressed={selected}
       aria-label={`${slot.label}: ${primary ? playerLabel(primary) : "empty"}`}
       className={cn(
-        "absolute z-10 flex w-[5.4rem] -translate-x-1/2 -translate-y-1/2 touch-manipulation flex-col items-center rounded-2xl border px-1.5 py-1.5 text-center shadow-lg transition-[background-color,border-color,color,box-shadow,transform] focus-visible:ring-3 focus-visible:ring-lime-300 focus-visible:outline-none sm:w-[6.5rem] sm:px-2 sm:py-2",
+        "absolute z-10 flex w-[5.4rem] -translate-x-1/2 -translate-y-1/2 touch-manipulation flex-col items-center rounded-xl border px-1.5 py-1.5 text-center transition-[background-color,border-color,color,box-shadow,transform] focus-visible:ring-3 focus-visible:ring-lime-300 focus-visible:outline-none sm:w-[6.5rem] sm:px-2 sm:py-2",
         selected
-          ? "scale-105 border-lime-300 bg-emerald-950 text-white shadow-[0_16px_30px_-16px_rgba(20,27,66,0.9)]"
+          ? "scale-105 border-lime-300 bg-emerald-950 text-white"
           : primary
             ? "border-white/70 bg-white/95 text-emerald-950 hover:border-lime-300 hover:bg-lime-50"
             : "border-dashed border-white/70 bg-emerald-950/72 text-white hover:bg-emerald-950/88",
@@ -180,9 +181,10 @@ export function ShadowTeamPageView() {
         playersById.get(playerId) ?? detail?.players.find((player) => player._id === playerId),
     )
     .filter((player): player is PlayerReferenceType => Boolean(player))
+  const debouncedPlayerSearch = useDebounce(playerSearch, 250)
   const matchingPlayers = useMemo(() => {
     if (!selectedSlot) return []
-    const query = playerSearch.trim().toLocaleLowerCase()
+    const query = debouncedPlayerSearch.trim().toLocaleLowerCase()
     return (playersQuery.data ?? [])
       .filter((player) => player.position === selectedSlot.positionGroup)
       .filter((player) => !selectedIds.includes(player._id))
@@ -195,7 +197,7 @@ export function ShadowTeamPageView() {
       )
       .sort((a, b) => (b.elo || 0) - (a.elo || 0))
       .slice(0, 20)
-  }, [playerSearch, playersQuery.data, selectedIds, selectedSlot])
+  }, [debouncedPlayerSearch, playersQuery.data, selectedIds, selectedSlot])
   const selectedAlternatives =
     detail?.alternatives.find((item) => item.slotId === selectedSlotId)?.players ?? []
 
@@ -356,9 +358,9 @@ export function ShadowTeamPageView() {
                   onClick={() => setSelectedTeamId(team._id)}
                   aria-pressed={team._id === selectedTeamId}
                   className={cn(
-                    "w-full rounded-2xl border p-3 text-left transition-[background-color,border-color,color,box-shadow] focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:outline-none",
+                    "w-full rounded-xl border p-3 text-left transition-[background-color,border-color,color,box-shadow] focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:outline-none",
                     team._id === selectedTeamId
-                      ? "border-emerald-900 bg-emerald-950 text-white shadow-md"
+                      ? "border-emerald-900 bg-emerald-950 text-white"
                       : "border-emerald-950/10 bg-white text-emerald-950 hover:border-emerald-700/25 hover:bg-emerald-50",
                   )}
                 >
@@ -494,7 +496,7 @@ export function ShadowTeamPageView() {
                       {detail.formation}
                     </span>
                   </div>
-                  <div className="relative aspect-[3/4] min-h-[34rem] overflow-hidden rounded-[2rem] border-4 border-white bg-emerald-700 shadow-inner sm:aspect-[4/3] sm:min-h-[38rem]">
+                  <div className="relative aspect-[3/4] min-h-[34rem] overflow-hidden rounded-[2rem] border-4 border-white bg-emerald-700 sm:aspect-[4/3] sm:min-h-[38rem]">
                     <div
                       className="absolute inset-4 rounded-[1.5rem] border-2 border-white/55"
                       aria-hidden="true"
@@ -564,7 +566,7 @@ export function ShadowTeamPageView() {
                           selectedPlayers.map((player, index) => (
                             <div
                               key={player._id}
-                              className="flex items-center gap-3 rounded-2xl border border-emerald-950/10 bg-white p-3"
+                              className="flex items-center gap-3 rounded-xl border border-emerald-950/10 bg-white p-3"
                             >
                               <div className="min-w-0 flex-1">
                                 <Text as="p" variant="body" weight="bold" className="truncate">
@@ -675,7 +677,7 @@ export function ShadowTeamPageView() {
                           {selectedAlternatives.map((item) => (
                             <div
                               key={item.player._id}
-                              className="rounded-2xl border border-lime-200 bg-lime-50/60 p-3"
+                              className="rounded-xl border border-lime-200 bg-lime-50/60 p-3"
                             >
                               <div className="flex items-start gap-3">
                                 <div className="min-w-0 flex-1">
