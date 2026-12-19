@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111622" />
+    <title>Create board · MJD Football Scout</title>
+    <link rel="stylesheet" href="assets/design.css" />
+    <script defer src="assets/ui.js"></script>
+  </head>
+  <body data-page="watchlists" class="app">
+    <a class="skip" href="#content">Skip to content</a>
+    <main id="content">
+      <div class="heading">
+        <div class="row">
+          <div><h1>Watchlists</h1></div>
+        </div>
+      </div>
+      <div class="sidebar">
+        <section class="card">
+          <div class="row">
+            <h2>My boards</h2>
+            <a href="watchlist-new.html" class="textlink"
+              >New<i data-icon="ArrowRight" aria-hidden="true"></i
+            ></a>
+          </div>
+          <div class="list">
+            <a href="watchlists.html?list=0" class="row board" data-board="0"
+              >Summer targets<span class="tag">5</span></a
+            ><a href="watchlists.html?list=1" class="row board" data-board="1"
+              >U21 prospects<span class="tag">4</span></a
+            ><a href="watchlists.html?list=2" class="row board" data-board="2"
+              >Left wingers<span class="tag">3</span></a
+            >
+          </div>
+        </section>
+        <section class="card">
+          <div class="row"><h2>New board</h2></div>
+          <div class="stack">
+            <label>Board name<input name="board-name" type="text" value="" autocomplete="off" /></label
+            ><label>Description<textarea rows="3"></textarea></label>
+            <div class="row">
+              <a href="watchlists.html" class="btn">Cancel</a
+              ><button type="button" class="btn dark" data-action="save-board">
+                <i data-icon="Check" aria-hidden="true"></i>Create board
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

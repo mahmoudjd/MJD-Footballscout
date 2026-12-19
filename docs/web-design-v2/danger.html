@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Danger zone · MJD Football Scout</title>
+    <link rel="stylesheet" href="assets/design.css" />
+    <script defer src="assets/ui.js"></script>
+  </head>
+  <body data-page="profile" class="app">
+    <a class="skip" href="#content">Skip to content</a>
+    <main id="content">
+      <div class="heading">
+        <div class="row">
+          <div><h1>Profile & security</h1></div>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="Sections">
+        <a href="profile.html">My account</a><a href="security.html">Security</a
+        ><a href="danger.html" aria-current="page">Danger zone</a>
+      </nav>
+      <div class="split">
+        <section class="card">
+          <div class="row"><h2>Deactivate account</h2></div>
+          <div class="stack">
+            <p>
+              You will lose access to your scouting workspace. Review the deletion information before
+              continuing.
+            </p>
+            <label
+              >Current password<input
+                name="current-password"
+                type="password"
+                value=""
+                placeholder="••••••••"
+                autocomplete="off" /></label
+            ><label>Reason (optional)<textarea rows="3"></textarea></label
+            ><button type="button" class="btn danger" data-action="deactivate">
+              <i data-icon="ExclamationTriangle" aria-hidden="true"></i>Deactivate account
+            </button>
+          </div>
+        </section>
+        <section class="card">
+          <div class="row"><h2>Account information</h2></div>
+          <a href="delete-account.html" class="textlink"
+            >Deletion details<i data-icon="ArrowRight" aria-hidden="true"></i
+          ></a>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

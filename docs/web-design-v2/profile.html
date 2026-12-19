@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>My account · MJD Football Scout</title>
+    <link rel="stylesheet" href="assets/design.css" />
+    <script defer src="assets/ui.js"></script>
+  </head>
+  <body data-page="profile" class="app">
+    <a class="skip" href="#content">Skip to content</a>
+    <main id="content">
+      <div class="heading">
+        <div class="row">
+          <div><h1>Profile & security</h1></div>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="Sections">
+        <a href="profile.html" aria-current="page">My account</a><a href="security.html">Security</a
+        ><a href="danger.html">Danger zone</a>
+      </nav>
+      <div class="split">
+        <section class="card">
+          <div class="row"><h2>Personal information</h2></div>
+          <div class="stack">
+            <label
+              >Display name<input
+                name="display-name"
+                type="text"
+                value="Alex Morgan"
+                autocomplete="off" /></label
+            ><label
+              >Email address<input
+                name="email-address"
+                type="email"
+                value="alex@example.com"
+                autocomplete="off" /></label
+            ><button type="button" class="btn dark" data-action="preview">
+              <i data-icon="Check" aria-hidden="true"></i>Save changes
+            </button>
+          </div>
+        </section>
+        <section class="card">
+          <div class="row"><h2>Account details</h2></div>
+          <div class="list">
+            <div class="row"><span class="muted">Role</span><b>User</b></div>
+            <div class="row"><span class="muted">Sign-in</span><b>Email</b></div>
+            <div class="row"><span class="muted">Member since</span><b>Jul 2026</b></div>
+            <div class="row"><span class="muted">Email</span><b>Verified</b></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
