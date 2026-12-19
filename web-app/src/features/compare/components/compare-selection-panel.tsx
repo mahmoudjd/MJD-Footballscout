@@ -1,13 +1,12 @@
-import Image from "next/image"
 import type { PlayerType } from "@/lib/types/type"
 import { StatusState } from "@/components/ui/status-state"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/cn"
 import { Text } from "@/components/ui/text"
 import { Input } from "@/components/ui/input"
 import { Chip } from "@/components/ui/chip"
-import { getPlayerImageSrc } from "@/lib/player-image"
+import { OutlineIcons } from "@/components/icons/outline-icons"
+import PlayersTable from "@/features/players/components/PlayersTable"
 
 type CompareSelectionPanelProps = {
   selectedIds: string[]
@@ -69,7 +68,6 @@ export function CompareSelectionPanel({
                 disabled={isPlayersLoading || allPlayersCount < 2}
                 variant="outline"
                 size="sm"
-                className="border-stone-300 text-stone-700 hover:bg-stone-100"
               >
                 Compare all players ({allPlayersCount})
               </Button>
@@ -103,11 +101,10 @@ export function CompareSelectionPanel({
           placeholder="Search by name, club, country, or position…"
           autoComplete="off"
           spellCheck={false}
-          inputSize="sm"
         />
       </div>
 
-      <div className="rounded-xl border border-stone-200 bg-stone-50/90 p-3">
+      <div className="rounded-[9px] border border-stone-200 bg-[#f5f7f6] p-3">
         {selectedIds.length === 0 ? (
           <Text as="p" tone="muted">
             No players selected.
@@ -115,7 +112,7 @@ export function CompareSelectionPanel({
         ) : (
           <div className="flex flex-wrap items-center gap-2">
             {selectedPreview.map((player) => (
-              <Chip key={player._id} tone="amber" className="bg-amber-100/80 text-amber-800">
+              <Chip key={player._id} tone="success">
                 {player.name}
               </Chip>
             ))}
@@ -129,7 +126,7 @@ export function CompareSelectionPanel({
 
       {!isPlayersLoading && !isPlayersError && (
         <>
-          <div className="max-h-[62vh] overflow-y-auto rounded-xl border border-stone-200">
+          <div className="max-h-[62vh] overflow-y-auto">
             {visibleCandidates.length === 0 ? (
               <div className="p-4">
                 <StatusState
@@ -139,43 +136,34 @@ export function CompareSelectionPanel({
                 />
               </div>
             ) : (
-              <ul className="divide-y divide-stone-200">
-                {visibleCandidates.map((player) => {
-                  const selected = selectedSet.has(player._id)
-                  return (
-                    <li key={player._id} className="flex items-center gap-3 px-3 py-3">
-                      <Image
-                        src={getPlayerImageSrc(player.image)}
-                        alt={player.name}
-                        width={40}
-                        height={40}
-                        className="h-10 w-10 rounded-full object-cover"
-                        sizes="40px"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <Text as="p" weight="semibold" className="truncate text-stone-900">
-                          {player.name}
-                        </Text>
-                        <Text as="p" variant="caption" tone="muted" className="truncate">
-                          {player.currentClub || "-"} • {player.country} • ELO {player.elo}
-                        </Text>
-                      </div>
+              <PlayersTable
+                players={visibleCandidates}
+                isLoggedIn
+                label="Players to compare"
+                extraColumn={{
+                  header: "Pick",
+                  render: (player) => {
+                    const selected = selectedSet.has(player._id)
+                    return (
                       <Button
                         type="button"
                         onClick={() => onTogglePlayer(player._id)}
                         variant={selected ? "primary" : "outline"}
                         size="xs"
-                        className={cn(
-                          "rounded-md",
-                          !selected && "border-stone-300 text-stone-700 hover:bg-stone-100",
-                        )}
+                        aria-pressed={selected}
+                        aria-label={`${selected ? "Remove" : "Add"} ${player.name} ${selected ? "from" : "to"} the comparison`}
                       >
+                        {selected ? (
+                          <OutlineIcons.CheckIcon className="h-4 w-4" aria-hidden="true" />
+                        ) : (
+                          <OutlineIcons.PlusIcon className="h-4 w-4" aria-hidden="true" />
+                        )}
                         {selected ? "Selected" : "Add"}
                       </Button>
-                    </li>
-                  )
-                })}
-              </ul>
+                    )
+                  },
+                }}
+              />
             )}
           </div>
           {hasMoreCandidates && (

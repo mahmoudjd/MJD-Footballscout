@@ -15,7 +15,7 @@ import { useReorderWatchlistPlayersMutation } from "@/features/watchlists/hooks/
 import { Panel } from "@/components/ui/panel"
 import { SectionHeader } from "@/components/ui/section-header"
 import { StatusState } from "@/components/ui/status-state"
-import { PlayerSummaryCard } from "@/components/ui/player-summary-card"
+import PlayersTable from "@/features/players/components/PlayersTable"
 import { useToast } from "@/lib/hooks/useToast"
 import { PageContainer } from "@/components/ui/page-container"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
@@ -23,6 +23,7 @@ import { WatchlistDetailsSkeleton, WatchlistsPanelSkeleton } from "@/components/
 import { Select } from "@/components/ui/select"
 import { FeatureGuide } from "@/components/ui/feature-guide"
 import { Button } from "@/components/ui/button"
+import { OutlineIcons } from "@/components/icons/outline-icons"
 import { cn } from "@/lib/cn"
 import { Text } from "@/components/ui/text"
 import { Input } from "@/components/ui/input"
@@ -217,7 +218,7 @@ export function WatchlistsPageView() {
     return (
       <PageContainer size="default">
         <SectionHeader
-          title="Watchlist Boards"
+          title="Watchlists"
           description="Create multiple scouting boards and track players by strategy."
           icon="HeartIcon"
         />
@@ -233,7 +234,7 @@ export function WatchlistsPageView() {
   return (
     <PageContainer className="space-y-6" size="wide">
       <SectionHeader
-        title="Watchlist Boards"
+        title="Watchlists"
         description="Build custom boards, add players and reorder priorities."
         icon="HeartIcon"
         badge={`${watchlists.length} boards`}
@@ -248,13 +249,44 @@ export function WatchlistsPageView() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Panel tone="soft" className="space-y-3 lg:col-span-1">
-          <Text as="h2" variant="title" weight="semibold" className="text-emerald-950">
-            Your watchlists
+      <div className="grid grid-cols-1 gap-[26px] lg:grid-cols-[minmax(260px,330px)_minmax(0,1fr)]">
+        <Panel className="space-y-5 self-start">
+          <Text as="h2" variant="h2">
+            My boards
           </Text>
 
-          <form className="space-y-2" onSubmit={handleCreateWatchlist}>
+          {watchlistsQuery.isLoading && <WatchlistsPanelSkeleton rows={4} />}
+          {watchlistsQuery.isError && (
+            <StatusState tone="error" title="Failed to load watchlists" />
+          )}
+
+          <div className="divide-y divide-stone-200">
+            {watchlists.map((watchlist) => {
+              const isActive = selectedWatchlistId === watchlist._id
+              return (
+                <button
+                  key={watchlist._id}
+                  type="button"
+                  onClick={() => setSelectedWatchlistId(watchlist._id)}
+                  aria-current={isActive ? "true" : undefined}
+                  className={cn(
+                    "flex min-h-11 w-full items-center justify-between gap-3 py-3 text-left text-sm first:pt-0 focus-visible:outline-3 focus-visible:outline-[#3888fa]",
+                    isActive ? "font-bold text-[#05684e]" : "font-medium text-emerald-950 hover:text-emerald-700",
+                  )}
+                >
+                  <span className="min-w-0 truncate">{watchlist.name}</span>
+                  <span className="inline-flex shrink-0 rounded-md bg-[#eef4f1] px-2 py-0.5 text-xs font-semibold text-[#485550] tabular-nums">
+                    {watchlist.playerCount || 0}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          <form className="space-y-3 border-t border-stone-200 pt-5" onSubmit={handleCreateWatchlist}>
+            <Text as="h3" variant="h3">
+              New board
+            </Text>
             <FormField label="Watchlist Name" htmlFor="new-watchlist-name" required>
               <Input
                 id="new-watchlist-name"
@@ -263,7 +295,6 @@ export function WatchlistsPageView() {
                 onChange={(event) => setNewName(event.target.value)}
                 placeholder="e.g. Summer Targets…"
                 autoComplete="off"
-                inputSize="sm"
                 required
               />
             </FormField>
@@ -279,48 +310,18 @@ export function WatchlistsPageView() {
                 onChange={(event) => setNewDescription(event.target.value)}
                 placeholder="e.g. High-priority midfield targets…"
                 autoComplete="off"
-                textareaSize="sm"
                 className="h-20"
               />
             </FormField>
-            <Button type="submit" variant="primary" size="sm" fullWidth disabled={!canCreate}>
-              Create watchlist
+            <Button type="submit" variant="primary" fullWidth disabled={!canCreate}>
+              <OutlineIcons.PlusIcon className="h-4 w-4" aria-hidden="true" />
+              Create board
             </Button>
           </form>
 
-          {watchlistsQuery.isLoading && <WatchlistsPanelSkeleton rows={4} />}
-          {watchlistsQuery.isError && (
-            <StatusState tone="error" title="Failed to load watchlists" />
-          )}
-
-          <div className="space-y-2">
-            {watchlists.map((watchlist) => (
-              <Button
-                key={watchlist._id}
-                type="button"
-                onClick={() => setSelectedWatchlistId(watchlist._id)}
-                variant={selectedWatchlistId === watchlist._id ? "secondary" : "outline"}
-                size="sm"
-                fullWidth
-                className={cn(
-                  "justify-start rounded-xl border px-3 py-2.5 text-left",
-                  selectedWatchlistId === watchlist._id
-                    ? "border-stone-900 bg-stone-900 text-stone-50 shadow-sm hover:bg-stone-800"
-                    : "border-stone-200 bg-white text-stone-900 hover:bg-stone-50",
-                )}
-              >
-                <Text as="p" weight="semibold" className="text-current">
-                  {watchlist.name}
-                </Text>
-                <Text as="p" variant="caption" tone="inherit" className="opacity-80">
-                  {watchlist.playerCount || 0} players
-                </Text>
-              </Button>
-            ))}
-          </div>
         </Panel>
 
-        <Panel className="space-y-4 lg:col-span-2">
+        <Panel className="min-w-0 space-y-5">
           {!hasSelection ? (
             <StatusState tone="empty" title="No watchlist selected" />
           ) : watchlistDetailsQuery.isLoading ? (
@@ -331,7 +332,7 @@ export function WatchlistsPageView() {
             <>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <Text as="h2" variant="title" weight="semibold" className="text-emerald-950">
+                  <Text as="h2" variant="h2">
                     {selectedWatchlist.name}
                   </Text>
                   <Text as="p" variant="body" tone="muted">
@@ -343,21 +344,23 @@ export function WatchlistsPageView() {
                   type="button"
                   onClick={() => setIsDeleteDialogOpen(true)}
                   variant="outline"
-                  size="sm"
-                  className="border-red-200 text-red-700 hover:bg-red-50"
+                  className="text-[#b42230] hover:bg-[#fff5f6]"
                   disabled={deleteWatchlistMutation.isPending}
                 >
-                  Delete
+                  <OutlineIcons.TrashIcon className="h-4 w-4" aria-hidden="true" />
+                  Delete board
                 </Button>
               </div>
 
-              <form
-                className="space-y-3 rounded-xl border border-emerald-950/8 bg-emerald-50/35 p-4"
-                onSubmit={handleUpdateWatchlist}
-              >
-                <Text as="p" weight="semibold" className="text-stone-800">
-                  Edit watchlist
-                </Text>
+              <details className="group rounded-[9px] border border-stone-200 open:pb-4">
+                <summary className="flex min-h-11 cursor-pointer items-center justify-between px-4 text-sm font-semibold text-emerald-700 marker:content-none">
+                  Edit board
+                  <OutlineIcons.ChevronRightIcon
+                    className="h-4 w-4 transition-transform group-open:rotate-90"
+                    aria-hidden="true"
+                  />
+                </summary>
+              <form className="space-y-3 px-4" onSubmit={handleUpdateWatchlist}>
                 <FormField label="Watchlist Name" htmlFor="edit-watchlist-name" required>
                   <Input
                     id="edit-watchlist-name"
@@ -365,7 +368,6 @@ export function WatchlistsPageView() {
                     value={editName}
                     onChange={(event) => setEditName(event.target.value)}
                     autoComplete="off"
-                    inputSize="sm"
                     required
                   />
                 </FormField>
@@ -376,19 +378,17 @@ export function WatchlistsPageView() {
                     value={editDescription}
                     onChange={(event) => setEditDescription(event.target.value)}
                     autoComplete="off"
-                    textareaSize="sm"
                     className="h-20"
                   />
                 </FormField>
-                <Button type="submit" variant="secondary" size="sm" disabled={!canUpdate}>
+                <Button type="submit" variant="primary" disabled={!canUpdate}>
                   Save changes
                 </Button>
               </form>
+              </details>
 
-              <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5">
-                <Text as="p" weight="semibold" className="mb-2 text-stone-800">
-                  Add player
-                </Text>
+              <div>
+                <label className="mb-2 block text-sm font-semibold">Add player</label>
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                   <div className="w-full">
                     <Select
@@ -402,13 +402,13 @@ export function WatchlistsPageView() {
                   <Button
                     type="button"
                     onClick={handleAddPlayer}
-                    variant="primary"
-                    size="md"
+                    variant="outline"
                     fullWidth
                     className="sm:w-auto"
                     disabled={!canAddPlayer}
                   >
-                    Add
+                    <OutlineIcons.PlusIcon className="h-4 w-4" aria-hidden="true" />
+                    Add player
                   </Button>
                 </div>
               </div>
@@ -420,47 +420,53 @@ export function WatchlistsPageView() {
                   description="Add players to start tracking priorities."
                 />
               ) : (
-                <div className="space-y-3">
-                  {selectedWatchlist.players.map((player, index) => (
-                    <PlayerSummaryCard
-                      key={player._id}
-                      player={player}
-                      compact
-                      actions={
-                        <div className="flex flex-wrap items-center justify-end gap-1">
-                          <Button
-                            type="button"
-                            onClick={() => movePlayer(index, -1)}
-                            disabled={index === 0}
-                            variant="outline"
-                            size="xs"
-                            className="rounded-lg px-2 py-1 text-stone-700 hover:bg-stone-100"
-                          >
-                            Up
-                          </Button>
-                          <Button
-                            type="button"
-                            onClick={() => movePlayer(index, 1)}
-                            disabled={index === selectedWatchlist.players.length - 1}
-                            variant="outline"
-                            size="xs"
-                            className="rounded-lg px-2 py-1 text-stone-700 hover:bg-stone-100"
-                          >
-                            Down
-                          </Button>
-                          <Button
-                            type="button"
-                            onClick={() => handleRemovePlayer(player._id)}
-                            variant="outline"
-                            size="xs"
-                            className="rounded-lg border-red-200 px-2 py-1 text-red-700 hover:bg-red-50"
-                          >
-                            Remove
-                          </Button>
-                        </div>
-                      }
-                    />
-                  ))}
+                <div className="-mx-2 sm:-mx-3">
+                  <PlayersTable
+                    players={selectedWatchlist.players}
+                    isLoggedIn
+                    label={`Players on ${selectedWatchlist.name}`}
+                    extraColumn={{
+                      header: "Order",
+                      render: (player) => {
+                        const index = selectedWatchlist.players.findIndex((p) => p._id === player._id)
+                        const name = player.name
+                        return (
+                          <div className="flex items-center gap-0.5">
+                            <Button
+                              type="button"
+                              onClick={() => movePlayer(index, -1)}
+                              disabled={index === 0}
+                              variant="ghost"
+                              size="icon-sm"
+                              aria-label={`Move ${name} up`}
+                            >
+                              <OutlineIcons.ArrowUpIcon className="h-4 w-4" aria-hidden="true" />
+                            </Button>
+                            <Button
+                              type="button"
+                              onClick={() => movePlayer(index, 1)}
+                              disabled={index === selectedWatchlist.players.length - 1}
+                              variant="ghost"
+                              size="icon-sm"
+                              aria-label={`Move ${name} down`}
+                            >
+                              <OutlineIcons.ArrowDownIcon className="h-4 w-4" aria-hidden="true" />
+                            </Button>
+                            <Button
+                              type="button"
+                              onClick={() => handleRemovePlayer(player._id)}
+                              variant="ghost"
+                              size="icon-sm"
+                              className="text-[#b42230] hover:bg-[#fff5f6] hover:text-[#b42230]"
+                              aria-label={`Remove ${name} from ${selectedWatchlist.name}`}
+                            >
+                              <OutlineIcons.XMarkIcon className="h-4 w-4" aria-hidden="true" />
+                            </Button>
+                          </div>
+                        )
+                      },
+                    }}
+                  />
                 </div>
               )}
             </>

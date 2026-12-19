@@ -54,7 +54,7 @@ export function HelpPageView() {
             <Link
               key={item.href}
               href={item.href}
-              className="group flex min-w-0 touch-manipulation items-start gap-3 rounded-xl border border-emerald-950/10 bg-white p-4 transition-[border-color,box-shadow,transform] hover:border-emerald-700/25 focus-visible:ring-2 focus-visible:ring-lime-500 focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transform-none"
+              className="group flex min-w-0 touch-manipulation items-start gap-3 rounded-xl border border-stone-200 bg-white p-4 transition-[border-color,box-shadow,transform] hover:border-emerald-700/25 focus-visible:ring-2 focus-visible:ring-lime-500 focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transform-none"
             >
               <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 transition-colors group-hover:bg-lime-200">
                 <Icon className="h-5 w-5" aria-hidden="true" />
@@ -66,7 +66,7 @@ export function HelpPageView() {
                 <Text
                   as="span"
                   variant="caption"
-                  className="mt-1 block text-pretty text-emerald-950/60"
+                  className="mt-1 block text-pretty text-stone-500"
                 >
                   {item.description}
                 </Text>
@@ -91,7 +91,7 @@ export function HelpPageView() {
           >
             Getting Started
           </Text>
-          <Text as="p" className="mt-1 max-w-3xl text-pretty text-emerald-950/60">
+          <Text as="p" className="mt-1 max-w-3xl text-pretty text-stone-500">
             Move from discovery to a structured shortlist in 4 simple steps.
           </Text>
         </div>
@@ -117,7 +117,7 @@ export function HelpPageView() {
                 >
                   {step.title}
                 </Text>
-                <Text as="p" className="mt-2 flex-1 text-pretty text-emerald-950/65">
+                <Text as="p" className="mt-2 flex-1 text-pretty text-stone-500">
                   {step.description}
                 </Text>
                 <ActionLink
@@ -146,7 +146,7 @@ export function HelpPageView() {
           >
             Frequently Asked Questions
           </Text>
-          <Text as="p" className="mt-1 max-w-3xl text-pretty text-emerald-950/60">
+          <Text as="p" className="mt-1 max-w-3xl text-pretty text-stone-500">
             Practical answers for player data, scouting workflows and account security.
           </Text>
         </div>
@@ -163,7 +163,7 @@ export function HelpPageView() {
                 >
                   {group.title}
                 </Text>
-                <Text as="p" variant="caption" className="mt-1 text-pretty text-emerald-950/55">
+                <Text as="p" variant="caption" className="mt-1 text-pretty text-stone-500">
                   {group.description}
                 </Text>
               </div>
@@ -173,7 +173,7 @@ export function HelpPageView() {
                   <details
                     key={item.id}
                     id={item.id}
-                    className="group scroll-mt-28 rounded-xl border border-emerald-950/10 bg-emerald-50/35 open:bg-white open:"
+                    className="group scroll-mt-28 rounded-xl border border-stone-200 bg-emerald-50/35 open:bg-white open:"
                   >
                     <summary className="flex min-h-12 cursor-pointer touch-manipulation list-none items-center justify-between gap-3 rounded-xl px-4 py-3 font-bold text-emerald-950 transition-colors hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-lime-500 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
                       <span className="min-w-0 text-pretty">{item.question}</span>
@@ -182,12 +182,12 @@ export function HelpPageView() {
                         aria-hidden="true"
                       />
                     </summary>
-                    <div className="border-t border-emerald-950/8 px-4 py-4">
-                      <Text as="p" className="text-pretty text-emerald-950/70">
+                    <div className="border-t border-stone-200 px-4 py-4">
+                      <Text as="p" className="text-pretty text-stone-600">
                         {item.answer}
                       </Text>
                       {item.tips?.length ? (
-                        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-emerald-950/65">
+                        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-stone-500">
                           {item.tips.map((tip) => (
                             <li key={tip}>{tip}</li>
                           ))}
@@ -213,7 +213,7 @@ export function HelpPageView() {
           >
             What’s New
           </Text>
-          <Text as="p" className="mt-1 max-w-3xl text-pretty text-emerald-950/60">
+          <Text as="p" className="mt-1 max-w-3xl text-pretty text-stone-500">
             A transparent record of new features and meaningful product improvements.
           </Text>
         </div>
@@ -235,7 +235,7 @@ export function HelpPageView() {
                       </Chip>
                       <time
                         dateTime={release.date}
-                        className="mt-2 block text-sm font-semibold text-emerald-950/55 tabular-nums"
+                        className="mt-2 block text-sm font-semibold text-stone-500 tabular-nums"
                       >
                         {releaseDateFormatter.format(releaseDate)}
                       </time>
@@ -251,10 +251,10 @@ export function HelpPageView() {
                     >
                       {release.title}
                     </Text>
-                    <Text as="p" className="mt-1 text-pretty text-emerald-950/65">
+                    <Text as="p" className="mt-1 text-pretty text-stone-500">
                       {release.summary}
                     </Text>
-                    <ul className="mt-3 grid gap-2 text-sm text-emerald-950/70 sm:grid-cols-2">
+                    <ul className="mt-3 grid gap-2 text-sm text-stone-600 sm:grid-cols-2">
                       {release.highlights.map((highlight) => (
                         <li key={highlight} className="flex min-w-0 items-start gap-2">
                           <span

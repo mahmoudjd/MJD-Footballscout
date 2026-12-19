@@ -15,7 +15,7 @@ import { Panel } from "@/components/ui/panel"
 import { SectionHeader } from "@/components/ui/section-header"
 import { Select } from "@/components/ui/select"
 import { StatusState } from "@/components/ui/status-state"
-import { StatTile } from "@/components/ui/stat-tile"
+import { StatsCard } from "@/components/ui/stats-card"
 import { Text } from "@/components/ui/text"
 import { Textarea } from "@/components/ui/textarea"
 import { usePlayersQuery } from "@/features/players/hooks/usePlayersQuery"
@@ -108,7 +108,7 @@ function PipelineCard({
   const deadline = formatDeadline(candidate.deadline)
   const detailsChanged = assignee !== candidate.assignee || notes !== candidate.notes
   return (
-    <article className="group overflow-hidden rounded-xl border border-emerald-950/10 bg-white transition-[border-color,box-shadow,transform] hover:border-emerald-800/20 motion-reduce:transform-none">
+    <article className="group overflow-hidden rounded-xl border border-stone-200 bg-white transition-[border-color,box-shadow,transform] hover:border-emerald-800/20 motion-reduce:transform-none">
       <div className="p-3.5">
         <div className="flex min-w-0 items-start gap-3">
           {player ? (
@@ -117,7 +117,7 @@ function PipelineCard({
               alt=""
               width={44}
               height={44}
-              className="h-11 w-11 shrink-0 rounded-xl border border-emerald-950/10 bg-emerald-50 object-cover"
+              className="h-11 w-11 shrink-0 rounded-xl border border-stone-200 bg-emerald-50 object-cover"
               sizes="44px"
             />
           ) : (
@@ -129,7 +129,7 @@ function PipelineCard({
             {player ? (
               <Link
                 href={`/players/${player._id}`}
-                className="block truncate font-bold text-emerald-950 hover:text-emerald-700 hover:underline focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:outline-none"
+                className="block truncate font-bold text-emerald-950 hover:text-emerald-700 hover:underline focus-visible:outline-3 focus-visible:outline-[#3888fa]"
               >
                 {player.name}
               </Link>
@@ -143,7 +143,7 @@ function PipelineCard({
               {player?.currentClub || player?.country || "No club"}
             </Text>
           </div>
-          <span className="shrink-0 rounded-lg bg-emerald-950 px-2 py-1 text-[11px] font-extrabold text-white tabular-nums">
+          <span className="shrink-0 rounded-[5px] bg-[#e3f6eb] px-2 py-1 text-[12px] font-bold text-[#00673e] tabular-nums">
             {player?.elo || "—"}
             <span className="ml-1 text-[9px] font-semibold text-emerald-100">ELO</span>
           </span>
@@ -216,7 +216,7 @@ function PipelineCard({
           </Text>
         ) : null}
 
-        <div className="mt-3 flex items-center justify-between gap-2 border-t border-emerald-950/8 pt-3">
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-stone-200 pt-3">
           <Button
             size="xs"
             variant="ghost"
@@ -233,7 +233,7 @@ function PipelineCard({
       </div>
 
       {isEditing ? (
-        <div className="grid gap-3 border-t border-emerald-950/8 bg-emerald-50/40 p-3.5">
+        <div className="grid gap-3 border-t border-stone-200 bg-emerald-50/40 p-3.5">
           <label className="space-y-1 text-xs font-semibold text-emerald-950">
             Assignee
             <Input
@@ -374,7 +374,7 @@ export function RecruitmentWorkspacePageView() {
     return (
       <PageContainer className="space-y-4">
         <SectionHeader
-          title="Recruitment Workspace"
+          title="Recruitment"
           description="Manage candidates from discovery to negotiation."
           icon="RocketLaunchIcon"
         />
@@ -385,59 +385,53 @@ export function RecruitmentWorkspacePageView() {
   return (
     <PageContainer size="wide" className="space-y-6">
       <SectionHeader
-        title="Recruitment Workspace"
+        title="Recruitment"
         description="A single decision workspace for scouting ownership, deadlines and candidate progression."
         icon="RocketLaunchIcon"
         badge={`${candidates.length} candidates`}
         right={
           <>
             <Link href="/players" className={buttonVariants({ variant: "outline", size: "sm" })}>
-              Browse Players
+              Browse players
             </Link>
             <Link
               href="/shadow-team"
               className={buttonVariants({ variant: "primary", size: "sm" })}
             >
-              Open Squad Builder
+              Open squad builder
             </Link>
           </>
         }
       />
 
-      <section
-        aria-label="Recruitment overview"
-        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-      >
-        <StatTile label="Active Pipeline" value={pipelineMetrics.active} />
-        <StatTile label="Decision Ready" value={pipelineMetrics.decisionReady} />
-        <StatTile label="Critical Priority" value={pipelineMetrics.critical} />
-        <StatTile label="Due or Overdue" value={pipelineMetrics.dueSoon} />
-      </section>
+      <StatsCard
+        label="Recruitment overview"
+        items={[
+          { label: "Active pipeline", value: pipelineMetrics.active },
+          { label: "Decision ready", value: pipelineMetrics.decisionReady },
+          { label: "Critical priority", value: pipelineMetrics.critical },
+          { label: "Due or overdue", value: pipelineMetrics.dueSoon },
+        ]}
+      />
 
-      <Panel
-        tone="soft"
-        className="overflow-hidden border-emerald-900/15 bg-emerald-700 text-white"
-      >
+      <Panel>
         <div className="grid gap-5 xl:grid-cols-[18rem_minmax(0,1fr)] xl:items-end">
           <div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-lime-300 text-emerald-950 shadow-emerald-950/20">
-              <OutlineIcons.UserGroupIcon className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <Text as="h2" variant="h2" weight="extrabold" tone="inherit" className="mt-3">
-              Add a Recruitment Target
+            <Text as="h2" variant="h2">
+              Add candidate
             </Text>
-            <Text as="p" variant="body" tone="inherit" className="mt-1 text-emerald-100/80">
+            <Text as="p" variant="body" tone="muted" className="mt-2">
               Start in discovery, set urgency and assign ownership from the candidate card.
             </Text>
           </div>
           <form
             onSubmit={handleCreate}
-            className="grid gap-3 rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur-sm lg:grid-cols-[minmax(0,1fr)_12rem_auto] lg:items-end"
+            className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_12rem_auto] lg:items-end"
           >
             <div className="space-y-1.5">
               <label
                 htmlFor="recruitment-player"
-                className="block text-sm font-semibold text-white"
+                className="block text-sm font-semibold text-emerald-950"
               >
                 Add Player
               </label>
@@ -448,13 +442,12 @@ export function RecruitmentWorkspacePageView() {
                 options={availablePlayerOptions}
                 placeholder="Choose a player…"
                 ariaLabel="Add player"
-                tone="glass"
               />
             </div>
             <div className="space-y-1.5">
               <label
                 htmlFor="recruitment-priority"
-                className="block text-sm font-semibold text-white"
+                className="block text-sm font-semibold text-emerald-950"
               >
                 Priority
               </label>
@@ -464,15 +457,11 @@ export function RecruitmentWorkspacePageView() {
                 onValueChange={(value) => setPriority(value as RecruitmentPriorityType)}
                 options={priorityOptions}
                 ariaLabel="Priority"
-                tone="glass"
               />
             </div>
-            <Button
-              type="submit"
-              variant="secondary"
-              disabled={!playerId || mutations.create.isPending}
-            >
-              {mutations.create.isPending ? "Adding Target…" : "Add Target"}
+            <Button type="submit" disabled={!playerId || mutations.create.isPending}>
+              <OutlineIcons.PlusIcon className="h-4 w-4" aria-hidden="true" />
+              {mutations.create.isPending ? "Adding candidate…" : "Add candidate"}
             </Button>
           </form>
         </div>
@@ -506,7 +495,7 @@ export function RecruitmentWorkspacePageView() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <Text id="pipeline-title" as="h2" variant="h2" weight="extrabold">
-                Candidate Pipeline
+                Pipeline
               </Text>
               <Text as="p" variant="body" tone="muted" className="mt-1">
                 Update the stage directly on each card. Scroll horizontally to review the full flow.
@@ -530,16 +519,19 @@ export function RecruitmentWorkspacePageView() {
                     key={stage.value}
                     aria-labelledby={`stage-${stage.value}`}
                     className={cn(
-                      "min-w-0 rounded-xl border border-emerald-950/8 bg-emerald-50/35 p-3",
-                      stage.value === "rejected" && "bg-stone-100/70",
+                      "min-w-0 rounded-xl border border-stone-200 bg-white p-[18px]",
+                      stage.value === "rejected" && "bg-[#f5f7f6]",
                     )}
                   >
-                    <div className="mb-3 border-b border-emerald-950/8 px-1 pb-3">
+                    <div className="mb-4">
                       <div className="flex items-center justify-between gap-2">
-                        <Text id={`stage-${stage.value}`} as="h3" variant="title" weight="bold">
+                        <h3
+                          id={`stage-${stage.value}`}
+                          className="font-display text-[22px] leading-none font-bold uppercase"
+                        >
                           {stage.label}
-                        </Text>
-                        <span className="flex h-7 min-w-7 items-center justify-center rounded-lg bg-white px-2 text-xs font-extrabold text-emerald-900 tabular-nums shadow-sm">
+                        </h3>
+                        <span className="inline-flex rounded-md bg-[#eef4f1] px-2 py-1 text-xs font-semibold text-[#485550] tabular-nums">
                           {stageCandidates.length}
                         </span>
                       </div>
@@ -567,9 +559,9 @@ export function RecruitmentWorkspacePageView() {
                           as="p"
                           variant="caption"
                           tone="muted"
-                          className="rounded-xl border border-dashed border-emerald-950/15 bg-white/60 p-4 text-center"
+                          className="rounded-[9px] border border-dashed border-stone-200 p-4 text-center"
                         >
-                          No Candidates
+                          No candidates
                         </Text>
                       ) : null}
                     </div>
@@ -584,7 +576,7 @@ export function RecruitmentWorkspacePageView() {
       <section aria-labelledby="intelligence-title" className="space-y-3">
         <div>
           <Text id="intelligence-title" as="h2" variant="h2" weight="extrabold">
-            Recruitment Intelligence
+            Recruitment tools
           </Text>
           <Text as="p" variant="body" tone="muted" className="mt-1 max-w-3xl">
             Build reusable scouting standards, replacement scenarios, alerts and club-specific fit
@@ -597,9 +589,9 @@ export function RecruitmentWorkspacePageView() {
       <ConfirmDialog
         open={Boolean(candidateToDelete)}
         onOpenChange={(open) => !open && setCandidateToDelete(null)}
-        title="Remove Candidate?"
+        title="Remove candidate?"
         description={`${candidateToDelete?.player?.name || "This player"} will be removed from the recruitment pipeline.`}
-        confirmLabel="Remove Candidate"
+        confirmLabel="Remove candidate"
         isConfirming={mutations.remove.isPending}
         onConfirm={() =>
           candidateToDelete &&

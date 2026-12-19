@@ -10,7 +10,7 @@ interface InfoItemProps {
 }
 
 const baseClassName =
-  "group min-w-0 flex items-start gap-3 rounded-xl border border-emerald-950/8 bg-white p-4"
+  "group min-w-0 flex items-start gap-3 rounded-xl border border-stone-200 bg-white p-4"
 
 const ProfileInfoItem = ({ icon, label, value, href }: InfoItemProps) => {
   const content = (
@@ -21,7 +21,7 @@ const ProfileInfoItem = ({ icon, label, value, href }: InfoItemProps) => {
         </span>
       </div>
       <div className="min-w-0">
-        <Text as="p" variant="overline" weight="bold" className="text-emerald-950/50">
+        <Text as="p" variant="overline" weight="bold" className="text-stone-500">
           {label}
         </Text>
         <Text as="p" variant="body" weight="semibold" className="mt-1 break-words text-emerald-950">

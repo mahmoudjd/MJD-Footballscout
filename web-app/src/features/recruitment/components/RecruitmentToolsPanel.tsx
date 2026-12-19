@@ -120,11 +120,11 @@ function FitResults({
         <Link
           key={player._id}
           href={`/players/${player._id}`}
-          className="rounded-xl border border-emerald-950/10 bg-white p-3 transition-[border-color,background-color] hover:border-lime-400 hover:bg-lime-50 focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:outline-none"
+          className="rounded-xl border border-stone-200 bg-white p-3 transition-[border-color,background-color] hover:border-emerald-600 hover:bg-[#ebf6f0] focus-visible:outline-3 focus-visible:outline-[#3888fa]"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="truncate font-bold text-emerald-950">{player.name}</span>
-            <span className="rounded-full bg-emerald-950 px-2 py-1 text-xs font-extrabold text-white tabular-nums">
+            <span className="inline-flex rounded-[5px] bg-[#e3f6eb] px-2 py-1 text-[13px] font-bold text-[#00673e] tabular-nums">
               {score}%
             </span>
           </div>
@@ -183,7 +183,7 @@ export function RecruitmentToolsPanel({
   return (
     <Panel spacing="none" className="overflow-hidden">
       <Tabs value={tab} onValueChange={(value) => setTab(value as ToolTab)}>
-        <div className="border-b border-emerald-950/8 bg-emerald-950/[0.025] p-3 sm:p-4">
+        <div className="border-b border-stone-200 bg-[#f5f7f6] p-3 sm:p-4">
           <TabsList
             className="flex w-full gap-1 overflow-x-auto bg-white/80 shadow-sm xl:grid xl:grid-cols-4"
             aria-label="Recruitment intelligence tools"
@@ -266,7 +266,7 @@ function TemplatesPanel({
       </Text>
       <form
         onSubmit={create}
-        className="mt-5 grid items-end gap-3 rounded-xl border border-emerald-950/8 bg-emerald-50/35 p-3 sm:grid-cols-[1fr_14rem_auto] sm:p-4"
+        className="mt-5 grid items-end gap-3 rounded-xl border border-stone-200 bg-emerald-50/35 p-3 sm:grid-cols-[1fr_14rem_auto] sm:p-4"
       >
         <label className="text-sm font-semibold">
           Template Name
@@ -298,7 +298,7 @@ function TemplatesPanel({
         {templates.map((template) => (
           <article
             key={template.id}
-            className="rounded-xl border border-emerald-950/10 bg-emerald-50/40 p-4"
+            className="rounded-xl border border-stone-200 bg-emerald-50/40 p-4"
           >
             <div className="flex justify-between gap-3">
               <div>
@@ -412,7 +412,7 @@ function ReplacementPanel({
       </Text>
       <form
         onSubmit={create}
-        className="mt-5 grid items-end gap-3 rounded-xl border border-emerald-950/8 bg-emerald-50/35 p-3 sm:grid-cols-[1fr_14rem_auto] sm:p-4"
+        className="mt-5 grid items-end gap-3 rounded-xl border border-stone-200 bg-emerald-50/35 p-3 sm:grid-cols-[1fr_14rem_auto] sm:p-4"
       >
         <div className="space-y-1.5">
           <label htmlFor="replacement-player" className="block text-sm font-semibold">
@@ -445,7 +445,7 @@ function ReplacementPanel({
       </form>
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         {plans.map((plan) => (
-          <article key={plan.id} className="rounded-xl border border-emerald-950/10 p-4">
+          <article key={plan.id} className="rounded-xl border border-stone-200 p-4">
             <div className="flex justify-between">
               <div>
                 <Text as="h3" variant="title" weight="bold">
@@ -473,7 +473,7 @@ function ReplacementPanel({
                   <Link
                     key={targetId}
                     href={`/players/${targetId}`}
-                    className="flex justify-between rounded-xl bg-emerald-50 p-2 text-sm font-semibold hover:bg-lime-50"
+                    className="flex justify-between rounded-xl bg-emerald-50 p-2 text-sm font-semibold hover:bg-[#ebf6f0]"
                   >
                     <span>{player.name}</span>
                     <span className="tabular-nums">ELO {player.elo}</span>
@@ -530,7 +530,7 @@ function SearchesPanel({
       </Text>
       <form
         onSubmit={create}
-        className="mt-5 grid items-end gap-3 rounded-xl border border-emerald-950/8 bg-emerald-50/35 p-3 sm:p-4 md:grid-cols-4 xl:grid-cols-[1fr_12rem_9rem_9rem_auto]"
+        className="mt-5 grid items-end gap-3 rounded-xl border border-stone-200 bg-emerald-50/35 p-3 sm:p-4 md:grid-cols-4 xl:grid-cols-[1fr_12rem_9rem_9rem_auto]"
       >
         <label className="text-sm font-semibold">
           Search Name
@@ -570,7 +570,7 @@ function SearchesPanel({
           const count = players.filter((player) => matchesSearch(player, search)).length
           const delta = count - search.lastMatchCount
           return (
-            <article key={search.id} className="rounded-xl border border-emerald-950/10 p-4">
+            <article key={search.id} className="rounded-xl border border-stone-200 p-4">
               <div className="flex items-start justify-between">
                 <div>
                   <Text as="h3" variant="title" weight="bold">
@@ -584,7 +584,7 @@ function SearchesPanel({
                 <span
                   className={cn(
                     "rounded-full px-2 py-1 text-xs font-bold",
-                    delta > 0 ? "bg-lime-200 text-emerald-950" : "bg-stone-100 text-stone-600",
+                    delta > 0 ? "bg-[#e3f6eb] text-[#00673e]" : "bg-stone-100 text-stone-600",
                   )}
                 >
                   {delta > 0 ? `+${delta} new` : `${count} matches`}
@@ -658,7 +658,7 @@ function FitPanel({
       </Text>
       <form
         onSubmit={create}
-        className="mt-5 flex flex-col gap-3 rounded-xl border border-emerald-950/8 bg-emerald-50/35 p-3 sm:flex-row sm:items-end sm:p-4"
+        className="mt-5 flex flex-col gap-3 rounded-xl border border-stone-200 bg-emerald-50/35 p-3 sm:flex-row sm:items-end sm:p-4"
       >
         <label className="flex-1 text-sm font-semibold">
           Profile Name

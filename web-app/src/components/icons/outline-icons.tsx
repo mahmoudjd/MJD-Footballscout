@@ -43,6 +43,10 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ArrowRightIcon,
+  CheckIcon,
+  ArrowDownIcon,
+  PlusIcon,
+  UserMinusIcon,
 } from "@heroicons/react/24/outline"
 export const OutlineIcons = {
   BeakerIcon: BeakerIcon,
@@ -89,4 +93,8 @@ export const OutlineIcons = {
   ChevronLeftIcon: ChevronLeftIcon,
   ChevronRightIcon: ChevronRightIcon,
   ArrowRightIcon: ArrowRightIcon,
+  CheckIcon: CheckIcon,
+  ArrowDownIcon: ArrowDownIcon,
+  PlusIcon: PlusIcon,
+  UserMinusIcon: UserMinusIcon,
 }

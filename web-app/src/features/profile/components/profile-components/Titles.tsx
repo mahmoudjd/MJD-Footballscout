@@ -1,38 +1,17 @@
-import { SolidIcons } from "@/components/icons/solid-icons"
-import { TitleType } from "@/lib/types/type"
-import { Text } from "@/components/ui/text"
+import { CardSection, DetailList } from "@/components/ui/detail-list"
+import type { TitleType } from "@/lib/types/type"
 
-interface Props {
-  titles: Array<TitleType>
-}
-
-export default function Titles({ titles }: Props) {
+/** Titles and awards share the shape { name, number }; number is the count from the source. */
+export default function Titles({ titles, heading = "Titles" }: { titles: TitleType[]; heading?: string }) {
   return (
-    <section className="space-y-3">
-      <Text as="h2" variant="h3" weight="bold" className="text-emerald-950">
-        Titles
-      </Text>
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {titles.map((title, idx) => (
-          <div
-            key={`${title.name}-${title.number}-${idx}`}
-            className="flex items-center gap-3 rounded-xl border border-emerald-950/8 bg-white p-4 transition-[border-color,box-shadow,transform] hover:border-emerald-700/20 motion-reduce:transform-none motion-reduce:transition-none"
-          >
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lime-200/70 text-emerald-900">
-              <SolidIcons.TrophyIcon className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
-              <Text as="span" weight="semibold" className="min-w-0 break-words text-emerald-950">
-                {title.name}
-              </Text>
-              <span className="shrink-0 rounded-full border border-lime-300/70 bg-lime-100 px-2.5 py-1 text-xs font-bold text-emerald-900 tabular-nums">
-                {title.number}
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
+    <CardSection title={heading}>
+      <DetailList
+        items={titles.map((title, index) => ({
+          key: `${title.name}-${index}`,
+          label: title.number,
+          value: title.name,
+        }))}
+      />
+    </CardSection>
   )
 }

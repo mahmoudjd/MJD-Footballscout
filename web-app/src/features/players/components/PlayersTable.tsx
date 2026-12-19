@@ -1,6 +1,6 @@
 "use client"
 
-import { memo } from "react"
+import { memo, type ReactNode } from "react"
 import PlayerTableRow, { type PlayerRowData } from "./PlayerTableRow"
 import { Text } from "@/components/ui/text"
 
@@ -12,6 +12,8 @@ interface PlayersTableProps {
   /** Prefix rows with their 1-based rank (home rankings). */
   ranked?: boolean
   label?: string
+  /** One extra column after ELO, e.g. the similarity match on profiles. */
+  extraColumn?: { header: string; render: (player: PlayerRowData) => ReactNode }
 }
 
 export const tableHeadCellClassName =
@@ -26,6 +28,7 @@ const PlayersTable = memo(
     isAdmin,
     ranked = false,
     label = "Players",
+    extraColumn,
   }: PlayersTableProps) => {
     if (players.length === 0) {
       return (
@@ -63,6 +66,11 @@ const PlayersTable = memo(
               <th scope="col" className={tableHeadCellClassName}>
                 ELO
               </th>
+              {extraColumn ? (
+                <th scope="col" className={tableHeadCellClassName}>
+                  {extraColumn.header}
+                </th>
+              ) : null}
               <th scope="col" className={`${tableHeadCellClassName} hidden md:table-cell`}>
                 Value
               </th>
@@ -80,6 +88,7 @@ const PlayersTable = memo(
                 onRequestDelete={onRequestDelete}
                 isLoggedIn={isLoggedIn}
                 isAdmin={isAdmin}
+                extra={extraColumn ? extraColumn.render(player) : undefined}
               />
             ))}
           </tbody>
