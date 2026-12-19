@@ -1,3 +1,4 @@
+import {profileDetails, resolveSavedPlayers, saveCataloguePlayer, searchCatalogue} from "./catalogue-search";
 import {PLAYER_LIST_PROJECTION, PlayerTypeSchemaWithoutID} from "./player.model";
 import {AppContext} from "../../context/types";
 import {ObjectId} from "mongodb";
@@ -5,6 +6,8 @@ import {extractPlayerData} from "../../scraper/scrapingData";
 import {convert, isPlayerMatch, normalizeDate, normalizeName} from "../../scraper/utils";
 import logger from "../../logger/logger";
 import {ApiError} from "../../middleware/customErrors";
+import {getCatalogue} from "../../scraper/transfermarkt";
+import {playerWebsite} from "../../scraper/player-website";
 import {normalizePosition} from "../../scraper/position";
 
 function normalizePositionForStats(position: string | undefined) {
@@ -191,7 +194,7 @@ export async function getPlayerById(context: AppContext, id: string) {
             logger.warn(`Player not found with ID: ${id}`);
             return null;
         }
-        return {...player, position: normalizePosition(player.position)};
+        return {...player, website: playerWebsite(player.website), ...await profileDetails(player), position: normalizePosition(player.position)};
     } catch (error: any) {
         if (error instanceof ApiError) {
             throw error;
@@ -202,11 +205,12 @@ export async function getPlayerById(context: AppContext, id: string) {
 }
 
 export async function createPlayer(context: AppContext, player: any) {
+    if (player?.transfermarktId !== undefined) return saveCataloguePlayer(context, player.transfermarktId);
     try {
         logger.debug(`Creating player with name: ${player?.name}`);
         player.timestamp = new Date();
 
-        const safeData = PlayerTypeSchemaWithoutID.safeParse(player);
+        const safeData = PlayerTypeSchemaWithoutID.safeParse({...player, performance: undefined, playerElo: undefined});
         if (!safeData.success) {
             throw new Error(`Failed to parse player data: ${JSON.stringify(safeData.error.issues, null, 2)}`);
         }
@@ -275,6 +279,15 @@ export async function updatePlayerFromWebSites(context: AppContext, playerId: st
         if (!oldPlayer) {
             logger.warn(`Player not found with ID: ${playerId}`);
             throw new Error("Player not found");
+        }
+        const details = await profileDetails(oldPlayer, true);
+        if (details) {
+            if (!Object.keys(details).length) return oldPlayer;
+            const updated = await context.players.findOneAndUpdate(
+                {_id: oldPlayer._id}, {$set: details}, {returnDocument: "after"},
+            );
+            if (updated) await persistPlayerHistoryIfChanged(context, oldPlayer, updated);
+            return updated;
         }
         logger.info(`Converted Born date ${normalizeDate(oldPlayer.born)}`)
         logger.info(`Updating player: ${oldPlayer.fullName}`);
@@ -366,54 +379,19 @@ export function mergePlayerData(oldPlayer: any, newPlayer: any): any {
         }
     }
 
+    merged.website = playerWebsite(merged.website);
     merged.position = normalizePosition(merged.position);
 
     return merged;
 }
 
 export async function searchPlayers(context: AppContext, name: string) {
-    try {
-        logger.info(`Searching players with name: ${name}`);
-        const players = await extractPlayerData(name);
-        if (players.length === 0) {
-            logger.warn(`No players found for search: ${name}`);
-            return []
-        }
+    const hits = await searchCatalogue(context, name);
+    if (hits.length) return hits;
 
-        // One lookup for all results instead of one findOne per result (N+1).
-        const fullNames = players.map((p) => p?.fullName).filter((value): value is string => Boolean(value));
-        const existingPlayers = await context.players
-            .find({fullName: {$in: fullNames}}, {projection: {_id: 1, fullName: 1}})
-            .toArray();
-        const existingByFullName = new Map(existingPlayers.map((player) => [player.fullName, player]));
-
-        const savedPlayers = [];
-        for (const p of players) {
-            const existingPlayer = p?.fullName ? existingByFullName.get(p.fullName) : undefined;
-
-            if (!existingPlayer) {
-                const safeData = PlayerTypeSchemaWithoutID.safeParse(p);
-                if (!safeData.success) {
-                    throw new Error(`Failed to parse player data: ${safeData.error.message}`);
-                }
-                //const result = await context.players.insertOne(safeData.data);
-                // const insertedPlayer = await context.players.findOne({_id: result.insertedId});
-                savedPlayers.push({
-                    ...safeData.data,
-                });
-                logger.info(`Inserted new player in search results: ${safeData.data.fullName}`);
-            } else {
-                const result = await updatePlayerFromWebSites(context, existingPlayer?._id?.toString()!);
-                savedPlayers.push(result);
-                logger.info(`Updated existing player: ${existingPlayer?.fullName}`);
-            }
-        }
-
-        return savedPlayers;
-    } catch (error: any) {
-        logger.error(`Failed to search players: ${error.stack || error.message}`);
-        throw new Error("Failed to search players");
-    }
+    // Keep the existing providers as a fallback. Searching never refreshes or writes a profile.
+    const players = await extractPlayerData(name);
+    return resolveSavedPlayers(context, players.map(player => PlayerTypeSchemaWithoutID.parse(player)));
 }
 
 export async function getPlayers(context: AppContext) {
@@ -427,8 +405,10 @@ export async function getPlayers(context: AppContext) {
             logger.warn("No players found");
             return [];
         }
+        const catalogue = players.some(p => p.transfermarktId) ? await getCatalogue() : undefined;
         return players.map((player) => ({
             ...player,
+            website: playerWebsite(player.website) || (player.transfermarktId && catalogue?.website(player.transfermarktId)) || "",
             position: normalizePosition(player.position),
         }));
     } catch (error: any) {
@@ -471,12 +451,12 @@ export async function getPlayersStats(context: AppContext) {
         const countryCount = new Map<string, number>();
 
         for (const player of players) {
-            if (typeof player.age === "number" && Number.isFinite(player.age)) {
+            if (Number.isFinite(player.age) && player.age > 0) {
                 ageSum += player.age;
                 ageCount += 1;
             }
 
-            if (typeof player.elo === "number" && Number.isFinite(player.elo)) {
+            if (Number.isFinite(player.elo) && player.elo > 0) {
                 eloSum += player.elo;
                 eloCount += 1;
             }
@@ -545,7 +525,7 @@ export async function getPlayersHighlights(context: AppContext) {
 
         const topEloPlayers = byEloDesc.slice(0, 5).map(toHighlightPlayer);
         const youngTalents = byEloDesc
-            .filter((p) => typeof p.age === "number" && p.age <= 23)
+            .filter((p) => p.age > 0 && p.age <= 23)
             .slice(0, 5)
             .map(toHighlightPlayer);
         const marketLeaders = byMarketValueDesc.slice(0, 5).map(toHighlightPlayer);
