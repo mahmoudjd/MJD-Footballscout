@@ -21,7 +21,7 @@ const spacingClasses: Record<NonNullable<PanelProps["spacing"]>, string> = {
 }
 
 /** Cards use a single radius across the app — see docs/web-design-v2. */
-const panelRadiusClassName = "rounded-xl"
+const panelRadiusClassName = "min-w-0 rounded-xl"
 
 export function Panel({ children, className, tone = "default", spacing = "default" }: PanelProps) {
   return (

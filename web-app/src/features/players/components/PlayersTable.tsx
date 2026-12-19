@@ -13,7 +13,7 @@ interface PlayersTableProps {
   ranked?: boolean
   label?: string
   /** One extra column after ELO, e.g. the similarity match on profiles. */
-  extraColumn?: { header: string; render: (player: PlayerRowData) => ReactNode }
+  extraColumn?: { wide?: boolean; header: string; render: (player: PlayerRowData) => ReactNode }
 }
 
 export const tableHeadCellClassName =
@@ -39,44 +39,61 @@ const PlayersTable = memo(
     }
 
     return (
-      <div className="overflow-x-auto px-2 pb-1 sm:px-3">
-        <table className="w-full border-collapse text-sm" aria-label={label}>
+      <div className="@container min-w-0 overflow-x-auto pb-1 sm:px-3">
+        <table
+          className="w-full table-fixed border-collapse text-sm @2xl:table-auto"
+          aria-label={label}
+        >
           <caption className="sr-only">
             Player directory with club, country, position, age, ELO, market value, and actions.
           </caption>
           <thead>
             <tr>
               {ranked ? (
-                <th scope="col" className={tableHeadCellClassName}>
+                <th scope="col" className={`${tableHeadCellClassName} hidden @2xl:table-cell`}>
                   #
                 </th>
               ) : null}
               <th scope="col" className={tableHeadCellClassName}>
                 Player
               </th>
-              <th scope="col" className={`${tableHeadCellClassName} hidden md:table-cell`}>
+              <th scope="col" className={`${tableHeadCellClassName} hidden @2xl:table-cell`}>
                 Country
               </th>
-              <th scope="col" className={tableHeadCellClassName}>
+              <th
+                scope="col"
+                className={`${tableHeadCellClassName} hidden w-28 @[490px]:table-cell`}
+              >
                 Pos
               </th>
-              <th scope="col" className={`${tableHeadCellClassName} hidden sm:table-cell`}>
+              <th
+                scope="col"
+                className={`${tableHeadCellClassName} hidden w-14 @[550px]:table-cell`}
+              >
                 Age
               </th>
-              <th scope="col" className={tableHeadCellClassName}>
+              <th scope="col" className={`${tableHeadCellClassName} w-[54px]`}>
                 ELO
               </th>
               {extraColumn ? (
-                <th scope="col" className={tableHeadCellClassName}>
+                <th
+                  scope="col"
+                  className={`${tableHeadCellClassName} ${extraColumn.wide ? "w-[128px]" : "w-[68px]"} @2xl:w-auto`}
+                >
                   {extraColumn.header}
                 </th>
               ) : null}
-              <th scope="col" className={`${tableHeadCellClassName} hidden md:table-cell`}>
+              <th scope="col" className={`${tableHeadCellClassName} hidden @2xl:table-cell`}>
                 Value
               </th>
-              <th scope="col" className={`${tableHeadCellClassName} text-right`}>
-                <span className="sr-only">Actions</span>
-              </th>
+              {!extraColumn || (isAdmin && onRequestDelete) ? (
+                <th
+                  scope="col"
+                  className={`${tableHeadCellClassName} ${isAdmin && onRequestDelete ? "w-[90px]" : "w-12"} text-right`}
+                >
+                  <span className="sr-only">Actions</span>
+                </th>
+              ) : null}
             </tr>
           </thead>
           <tbody>

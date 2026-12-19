@@ -1,3 +1,4 @@
+import { IndicatorNote } from "@/features/players/components/player-performance"
 import { CardSection } from "@/components/ui/detail-list"
 import type { AttributeType } from "@/lib/types/type"
 import {
@@ -33,13 +34,24 @@ export function AttributeBars({ attributes }: { attributes: AttributeType[] }) {
   )
 }
 
-export default function Attributes({ attributes }: { attributes: AttributeType[] }) {
+export default function Attributes({
+  attributes,
+  matchIndicators,
+}: {
+  attributes: AttributeType[]
+  matchIndicators: boolean
+}) {
   return (
     <div className="grid gap-[26px] lg:grid-cols-2">
-      <CardSection title="Technical attributes">
+      <CardSection title={matchIndicators ? "Match indicators" : "Technical attributes"}>
         <AttributeBars attributes={attributes} />
+        {matchIndicators && (
+          <div className="mt-4">
+            <IndicatorNote />
+          </div>
+        )}
       </CardSection>
-      <CardSection title="Skill profile">
+      <CardSection title={matchIndicators ? "Match profile" : "Skill profile"}>
         <SkillRadar attributes={scoreAttributes(attributes)} />
       </CardSection>
     </div>

@@ -6,6 +6,12 @@ export const metadata: Metadata = {
   description: "Organize scouting targets into focused watchlist boards.",
 }
 
-export default function WatchlistsPage() {
-  return <WatchlistsPageView />
+export default async function WatchlistsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ list?: string | string[] }>
+}) {
+  const { list } = await searchParams
+  const initialList = typeof list === "string" ? list : ""
+  return <WatchlistsPageView key={initialList} initialList={initialList} />
 }

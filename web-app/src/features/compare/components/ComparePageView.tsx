@@ -10,7 +10,7 @@ import { PageContainer } from "@/components/ui/page-container"
 import { SectionHeader } from "@/components/ui/section-header"
 import { Panel } from "@/components/ui/panel"
 import { StatusState } from "@/components/ui/status-state"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FeatureGuide } from "@/components/ui/feature-guide"
 import { LoginRequiredState } from "@/components/ui/login-required-state"
 import {
@@ -25,11 +25,11 @@ import {
 import { CompareSelectionPanel } from "@/features/compare/components/compare-selection-panel"
 import { CompareResultsPanel } from "@/features/compare/components/compare-results-panel"
 
-type MobileTab = "selection" | "results"
+type ComparisonTab = "selection" | "results"
 
 const compareHeader = {
   title: "Player Comparison",
-  description: "Select players on the left and keep results visible on the right.",
+  description: "Select two or more players to compare their key figures.",
   icon: "ArrowsRightLeftIcon",
 } as const
 
@@ -44,7 +44,7 @@ export function ComparePageView() {
   const [appliedScope, setAppliedScope] = useState<"selection" | "all">("selection")
   const [candidateLimit, setCandidateLimit] = useState(INITIAL_CANDIDATE_LIMIT)
   const [resultLimit, setResultLimit] = useState(INITIAL_RESULT_LIMIT)
-  const [mobileTab, setMobileTab] = useState<MobileTab>("selection")
+  const [comparisonTab, setComparisonTab] = useState<ComparisonTab>("selection")
 
   const playersQuery = usePlayersQuery(isLoggedIn)
   const compareQuery = usePlayerComparisonQuery(
@@ -55,6 +55,7 @@ export function ComparePageView() {
   useEffect(() => {
     const idsFromUrl = parseIds(searchParams.get("ids"))
     if (idsFromUrl.length > 0) {
+      setComparisonTab(idsFromUrl.length >= 2 ? "results" : "selection")
       setSelectedIds(idsFromUrl)
       setAppliedIds(idsFromUrl)
       setAppliedScope("selection")
@@ -153,7 +154,7 @@ export function ComparePageView() {
     if (selectedIds.length < 2) return
     setAppliedIds(selectedIds)
     setAppliedScope("selection")
-    setMobileTab("results")
+    setComparisonTab("results")
   }
 
   const compareAllPlayers = () => {
@@ -162,7 +163,7 @@ export function ComparePageView() {
     setSelectedIds(allIds)
     setAppliedIds([])
     setAppliedScope("all")
-    setMobileTab("results")
+    setComparisonTab("results")
   }
 
   const clearSelection = () => {
@@ -187,6 +188,7 @@ export function ComparePageView() {
       <PageContainer className="space-y-6" size="wide">
         <SectionHeader {...compareHeader} />
         <LoginRequiredState
+          level="h2"
           callbackUrl="/compare"
           description="Comparison is available for authenticated users."
         />
@@ -198,7 +200,7 @@ export function ComparePageView() {
     <PageContainer className="space-y-6" size="wide">
       <SectionHeader
         title="Player Comparison"
-        description="Compare one selection or all available players. Results stay visible while you edit selection."
+        description="Compare one selection or all available players. Return to Selection to edit your shortlist."
         icon="ArrowsRightLeftIcon"
         badge={`${selectedIds.length} selected`}
         right={
@@ -213,63 +215,59 @@ export function ComparePageView() {
       />
 
       <Tabs
-        value={mobileTab}
-        onValueChange={(value) => setMobileTab(value as MobileTab)}
-        className="xl:hidden"
+        value={comparisonTab}
+        onValueChange={(value) => setComparisonTab(value as ComparisonTab)}
+        className="min-w-0"
       >
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList aria-label="Player comparison" className="grid w-full grid-cols-2">
           <TabsTrigger value="selection">Selection</TabsTrigger>
           <TabsTrigger value="results">Results</TabsTrigger>
         </TabsList>
-      </Tabs>
-
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
-        <Panel className={`${mobileTab === "results" ? "hidden xl:block" : "block"} space-y-4`}>
-          <CompareSelectionPanel
-            selectedIds={selectedIds}
-            selectedPreview={selectedPreview}
-            selectedOverflow={selectedOverflow}
-            search={search}
-            onSearchChange={setSearch}
-            onApplySelection={applySelection}
-            onCompareAllPlayers={compareAllPlayers}
-            onClearSelection={clearSelection}
-            selectionDirty={selectionDirty}
-            allPlayersCount={allPlayers.length}
-            isPlayersLoading={playersQuery.isLoading}
-            isPlayersError={playersQuery.isError}
-            visibleCandidates={visibleCandidates}
-            selectedSet={selectedSet}
-            onTogglePlayer={togglePlayer}
-            hasMoreCandidates={hasMoreCandidates}
-            onLoadMoreCandidates={() => setCandidateLimit((prev) => prev + CANDIDATE_STEP)}
-          />
-        </Panel>
-
-        <div className={`${mobileTab === "selection" ? "hidden xl:block" : "block"}`}>
-          <div className="space-y-4 xl:sticky xl:top-20">
-            <CompareResultsPanel
-              allPlayersCount={allPlayers.length}
-              appliedScope={appliedScope}
-              appliedIdsCount={appliedIds.length}
-              selectionDirty={selectionDirty}
-              selectedIdsCount={selectedIds.length}
+        <TabsContent value="selection">
+          <Panel className="space-y-4">
+            <CompareSelectionPanel
+              selectedIds={selectedIds}
+              selectedPreview={selectedPreview}
+              selectedOverflow={selectedOverflow}
+              search={search}
+              onSearchChange={setSearch}
               onApplySelection={applySelection}
-              hasActiveComparison={hasActiveComparison}
-              isComparisonLoading={compareQuery.isLoading}
-              isComparisonError={compareQuery.isError}
-              metrics={compareQuery.data?.metrics}
-              comparedPlayers={comparedPlayers}
-              visibleComparedPlayers={visibleComparedPlayers}
-              rankOrderById={rankOrderById}
-              scoreById={scoreById}
-              playersById={playersById}
-              hasMoreResults={hasMoreResults}
-              onLoadMoreResults={() => setResultLimit((prev) => prev + RESULT_STEP)}
+              onCompareAllPlayers={compareAllPlayers}
+              onClearSelection={clearSelection}
+              selectionDirty={selectionDirty}
+              allPlayersCount={allPlayers.length}
+              isPlayersLoading={playersQuery.isLoading}
+              isPlayersError={playersQuery.isError}
+              visibleCandidates={visibleCandidates}
+              selectedSet={selectedSet}
+              onTogglePlayer={togglePlayer}
+              hasMoreCandidates={hasMoreCandidates}
+              onLoadMoreCandidates={() => setCandidateLimit((prev) => prev + CANDIDATE_STEP)}
             />
-          </div>
-        </div>
-      </div>
+          </Panel>
+        </TabsContent>
+        <TabsContent value="results" className="space-y-4">
+          <CompareResultsPanel
+            allPlayersCount={allPlayers.length}
+            appliedScope={appliedScope}
+            appliedIdsCount={appliedIds.length}
+            selectionDirty={selectionDirty}
+            selectedIdsCount={selectedIds.length}
+            onApplySelection={applySelection}
+            hasActiveComparison={hasActiveComparison}
+            isComparisonLoading={compareQuery.isLoading}
+            isComparisonError={compareQuery.isError}
+            metrics={compareQuery.data?.metrics}
+            comparedPlayers={comparedPlayers}
+            visibleComparedPlayers={visibleComparedPlayers}
+            rankOrderById={rankOrderById}
+            scoreById={scoreById}
+            playersById={playersById}
+            hasMoreResults={hasMoreResults}
+            onLoadMoreResults={() => setResultLimit((prev) => prev + RESULT_STEP)}
+          />
+        </TabsContent>
+      </Tabs>
     </PageContainer>
   )
 }

@@ -4,6 +4,7 @@ export type SortBy = "default" | "elo" | "age" | "value" | "name" | "timestamp"
 export type SortOrder = "asc" | "desc"
 
 export interface PlayerFiltersState {
+  query: string
   selectedPosition: string
   selectedAgeGroup: string
   selectedNationality: string
@@ -19,6 +20,7 @@ export interface PlayerFiltersState {
 }
 
 export const defaultPlayerFilters: PlayerFiltersState = {
+  query: "",
   selectedPosition: "",
   selectedAgeGroup: "",
   selectedNationality: "",
@@ -35,6 +37,7 @@ export const defaultPlayerFilters: PlayerFiltersState = {
 
 export function countActivePlayerFilters(filters: PlayerFiltersState) {
   return [
+    Boolean(filters.query.trim()),
     Boolean(filters.selectedPosition),
     Boolean(filters.selectedAgeGroup),
     Boolean(filters.selectedNationality),
@@ -161,6 +164,7 @@ function matchesAgeGroup(age: number, selectedAgeGroup: string) {
 
 export interface NormalizedPlayer {
   player: PlayerType
+  searchable: string
   positionLower: string
   countryLower: string
   clubLower: string
@@ -175,6 +179,11 @@ export interface NormalizedPlayer {
 export function normalizePlayersForFiltering(players: PlayerType[]): NormalizedPlayer[] {
   return players.map((player) => ({
     player,
+    searchable: [player.name, player.title, player.fullName, player.currentClub, player.country]
+      .join(" ")
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "")
+      .toLowerCase(),
     positionLower: (player.position || "").toLowerCase(),
     countryLower: (player.country || "").toLowerCase(),
     clubLower: (player.currentClub || "").toLowerCase(),
@@ -187,6 +196,7 @@ export function filterAndSortPlayers(
   normalizedPlayers: NormalizedPlayer[],
   filters: PlayerFiltersState,
 ) {
+  const query = filters.query.trim().normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
   const normalizedPosition = filters.selectedPosition.trim().toLowerCase()
   const normalizedNationality = filters.selectedNationality.trim().toLowerCase()
   const normalizedClubQuery = filters.clubQuery.trim().toLowerCase()
@@ -198,7 +208,8 @@ export function filterAndSortPlayers(
   const maxValueAmount = parseNumberInput(filters.maxValue)
 
   const filtered = normalizedPlayers.filter(
-    ({ player, positionLower, countryLower, clubLower, marketValue }) => {
+    ({ player, searchable, positionLower, countryLower, clubLower, marketValue }) => {
+      if (query && !searchable.includes(query)) return false
       const matchPosition = normalizedPosition ? positionLower.includes(normalizedPosition) : true
       const matchAgeGroup = matchesAgeGroup(player.age, filters.selectedAgeGroup)
       const matchNationality = normalizedNationality ? countryLower === normalizedNationality : true

@@ -1,10 +1,26 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
-import type { PlayerType } from "@/lib/types/type"
+import type { SearchPlayerType } from "@/lib/types/type"
 import { apiClient } from "@/lib/hooks/apiClient"
 
 export function usePlayerSearchMutation() {
   return useMutation({
     mutationFn: (name: string) => searchPlayers(name),
+  })
+}
+
+export function useCatalogueSuggestions(name: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["players", "transfermarkt", name],
+    enabled: enabled && name.length >= 3 && name.length <= 100,
+    queryFn: async ({ signal }) =>
+      (
+        await apiClient.get<SearchPlayerType[]>("/search/transfermarkt", {
+          params: { name },
+          signal,
+        })
+      ).data,
+    staleTime: 60000,
+    retry: false,
   })
 }
 
@@ -18,6 +34,6 @@ export function useSearchNoticeQuery() {
 }
 
 async function searchPlayers(name: string) {
-  const response = await apiClient.post<PlayerType[]>(`/search`, { name })
+  const response = await apiClient.post<SearchPlayerType[]>(`/search`, { name })
   return response.data
 }

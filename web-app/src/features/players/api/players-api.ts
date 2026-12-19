@@ -5,6 +5,7 @@ import type {
   PlayerReportsResponseType,
   PlayerStatsType,
   PlayerType,
+  SearchPlayerType,
   SimilarPlayersResponseType,
 } from "@/lib/types/type"
 
@@ -52,9 +53,9 @@ export async function fetchSimilarPlayers(playerId: string, limit = 6) {
   return response.data
 }
 
-export async function savePlayer(player: PlayerType) {
+export async function savePlayer(player: SearchPlayerType) {
   const response = await apiClient.post<PlayerType>("/players", {
-    data: player,
+    data: player.transfermarktId ? { transfermarktId: player.transfermarktId } : player,
   })
   return response.data
 }

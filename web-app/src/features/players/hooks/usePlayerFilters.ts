@@ -43,6 +43,7 @@ export function usePlayerFilters(players: PlayerType[], setCurrentPage: SetCurre
 
   // One stable callback per field, allocated once.
   const [setters] = useState(() => ({
+    query: (value: string) => setField("query", value),
     selectedPosition: (value: string) => setField("selectedPosition", value),
     selectedAgeGroup: (value: string) => setField("selectedAgeGroup", value),
     selectedNationality: (value: string) => setField("selectedNationality", value),
@@ -65,6 +66,8 @@ export function usePlayerFilters(players: PlayerType[], setCurrentPage: SetCurre
     filteredPlayers,
     activeFilterCount,
     hasActiveFilters,
+    query: filters.query,
+    setQuery: setters.query,
     selectedPosition: filters.selectedPosition,
     setSelectedPosition: setters.selectedPosition,
     selectedAgeGroup: filters.selectedAgeGroup,

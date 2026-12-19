@@ -1,8 +1,8 @@
-import Image from "next/image"
+import { PlayerPortrait } from "@/components/ui/player-portrait"
 import type { ReactNode } from "react"
 import { Text } from "@/components/ui/text"
 import { StatsCard } from "@/components/ui/stats-card"
-import { getPlayerImageSrc } from "@/lib/player-image"
+import { formatMarketValue } from "@/features/players/components/player-utils"
 import type { PlayerType } from "@/lib/types/type"
 import { getPlayerDisplayName } from "@/features/profile/components/profile-components/player-display"
 
@@ -16,27 +16,21 @@ export default function ProfileHeader({ player, actions }: ProfileHeaderProps) {
   const meta = [player.currentClub, player.country].filter(Boolean).join(" · ")
   const stats: Array<[string, string | number]> = [
     ["Position", player.position || "-"],
-    ["Age", typeof player.age === "number" ? player.age : "-"],
-    ["ELO", typeof player.elo === "number" ? player.elo : "-"],
-    ["Value", player.value ? `${player.value} ${player.currency || ""}`.trim() : "-"],
+    ["Age", player.age > 0 ? player.age : "-"],
+    [player.performance?.rawElo ? "MJD Elo" : "ELO", player.elo > 0 ? player.elo : "-"],
+    ["Value", formatMarketValue(player.value, player.currency)],
   ]
 
   return (
-    <section className="space-y-5">
+    <section className="relative space-y-5 lg:min-h-[200px] lg:pl-[224px]">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
-          <span className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-full bg-stone-200 sm:h-[88px] sm:w-[88px]">
-            {player.image ? (
-              <Image
-                src={getPlayerImageSrc(player.image)}
-                alt=""
-                fill
-                priority
-                sizes="88px"
-                className="object-cover"
-              />
-            ) : null}
-          </span>
+          <PlayerPortrait
+            image={player.image}
+            name={displayName}
+            sizes="(min-width:1024px) 200px, 96px"
+            className="size-24 rounded-xl text-3xl lg:absolute lg:top-0 lg:left-0 lg:size-[200px] lg:text-5xl"
+          />
           <div className="min-w-0">
             <Text as="p" variant="overline" tone="muted">
               Player profile
