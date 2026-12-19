@@ -1,4 +1,5 @@
 import {z} from "zod";
+import {playerWebsite} from "../../scraper/player-website";
 import {ObjectIdSchema} from "./object-id.schema";
 
 /**
@@ -28,7 +29,35 @@ export const TransferSchema = z.object({
     amount: z.string(),
 });
 
+export const PerformanceSchema = z.object({
+    asOf: z.string(),
+    appearances: z.number(),
+    minutes: z.number(),
+    goals: z.number(),
+    assists: z.number(),
+    yellowCards: z.number(),
+    redCards: z.number(),
+    ratedGames: z.number(),
+    starts: z.number(),
+    captainGames: z.number(),
+    wins: z.number(),
+    scoringGames: z.number(),
+    cardFree: z.number(),
+    rawElo: z.number().optional(),
+    matchIndicators: z.boolean().optional(),
+});
+
+export const ExternalRatingSchema = z.object({
+    playerId: z.string(),
+    elo: z.number(),
+    fetchedAt: z.string(),
+});
+
 export const BasePlayerSchema = z.object({
+    performance: PerformanceSchema.optional(),
+    playerElo: ExternalRatingSchema.optional(),
+    transfermarktId: z.string().regex(/^\d+$/).optional(),
+    transfermarktLastSeason: z.string().optional(),
     name: z.string(),
     fullName: z.string(),
     age: z.number().min(0),
@@ -50,7 +79,7 @@ export const BasePlayerSchema = z.object({
     title: z.string(),
     status: z.string(),
     otherNation: z.string(),
-    website: z.string(),
+    website: z.string().transform(playerWebsite),
     playerAttributes: z.array(AttributeSchema),
 });
 

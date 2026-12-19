@@ -158,7 +158,7 @@ export function CompareSelectionPanel({
                         ) : (
                           <OutlineIcons.PlusIcon className="h-4 w-4" aria-hidden="true" />
                         )}
-                        {selected ? "Selected" : "Add"}
+                        <span className="hidden @2xl:inline">{selected ? "Selected" : "Add"}</span>
                       </Button>
                     )
                   },

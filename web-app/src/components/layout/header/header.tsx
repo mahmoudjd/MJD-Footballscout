@@ -1,5 +1,6 @@
 "use client"
-import { useEffect } from "react"
+import { Input } from "@/components/ui/input"
+import { useEffect, useRef } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { OutlineIcons } from "@/components/icons/outline-icons"
@@ -36,6 +37,7 @@ const toolIconClassName =
   "inline-flex h-10 w-10 items-center justify-center rounded-full text-emerald-950 transition-colors hover:bg-emerald-50 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
 
 const Header = () => {
+  const search = useRef<HTMLInputElement>(null)
   const pathname = usePathname()
   const router = useRouter()
   const { status, data: session } = useSession()
@@ -55,7 +57,8 @@ const Header = () => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault()
-        router.push("/search")
+        if (search.current?.offsetWidth) search.current.focus()
+        else router.push("/search")
       }
     }
     window.addEventListener("keydown", onKeyDown)
@@ -105,17 +108,29 @@ const Header = () => {
         <div className="ml-auto flex shrink-0 items-center gap-2 lg:gap-3.5">
           {isAuthed ? (
             <>
-              <Link
-                href="/search"
-                className="hidden h-[43px] w-[clamp(190px,17vw,265px)] items-center gap-2.5 rounded-full bg-stone-50 px-4 text-[13px] font-medium text-stone-500 transition-colors hover:bg-stone-100 focus-visible:outline-3 focus-visible:outline-[#3888fa] xl:flex"
+              <form
+                role="search"
+                action="/search"
+                className="hidden h-[43px] w-[clamp(190px,17vw,265px)] items-center gap-2 rounded-full bg-stone-50 px-4 text-[13px] text-stone-500 focus-within:ring-2 focus-within:ring-emerald-600 xl:flex"
               >
-                <OutlineIcons.MagnifyingGlassIcon
-                  className="h-[19px] w-[19px]"
-                  aria-hidden="true"
+                <button
+                  aria-label="Search players"
+                  type="submit"
+                  className="flex h-10 w-7 shrink-0 items-center"
+                >
+                  <OutlineIcons.MagnifyingGlassIcon className="size-5" aria-hidden="true" />
+                </button>
+                <Input
+                  ref={search}
+                  name="query"
+                  type="search"
+                  autoComplete="off"
+                  placeholder="Search players…"
+                  aria-label="Search players"
+                  className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] focus-visible:ring-0 sm:text-[13px]"
                 />
-                <span className="flex-1">Search players…</span>
-                <kbd className="font-sans text-[11px] font-medium text-stone-500">⌘ K</kbd>
-              </Link>
+                <kbd className="font-sans text-[11px]">⌘ K</kbd>
+              </form>
               <Link
                 href="/search"
                 aria-label="Search players"
@@ -141,7 +156,7 @@ const Header = () => {
                   <button
                     type="button"
                     aria-label={`${userName} • My account`}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-700 text-[13px] font-bold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3888fa]"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-[13px] font-bold text-emerald-800 transition-colors hover:bg-emerald-200 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3888fa]"
                   >
                     {userInitials}
                   </button>

@@ -1,5 +1,7 @@
 # Design implementation · Web design v2
 
+The [follow-up review](docs/WEB_DESIGN_REVIEW.md) covers the changes on `codex/web-design-v2-completion`, browser checks and remaining verification limits. See the [feature plan](docs/WEB_FEATURE_PLAN.md) for proposed work.
+
 Branch: `feat/web-design-v2` · Reference: [`docs/web-design-v2`](docs/web-design-v2/README.md) (templates unchanged) · Scope: `web-app/` only (no backend, API, auth logic or native app changes).
 
 ## Plan
@@ -60,19 +62,19 @@ The UI is written against Tailwind's `emerald`, `lime` and `stone` scales. Remap
 - [x] App-wide sweep: card gradients → flat, card shadows removed, radii 12 px
 - [x] Pages (see mapping)
 - [x] Typecheck, lint, Prettier on changed files
-- [ ] Production build (blocked in the agent sandbox, see Tests)
+- [x] Production build with Webpack. The default Turbopack build still encounters a local port restriction.
 - [ ] Browser QA with real data (needs local backend)
 
 ## Design decisions
 
 - **Real data only.** Template demo players, trend lines and invented stats are not copied. Where the backend has no data for a template element, the element is omitted or shows a neutral fallback.
-- **Header search** is a link to `/search` (plus ⌘K / Ctrl+K). The players database has no free-text name filter today; adding one would be new behaviour, so it is not invented here.
+- **Header search** opens local matches via `/search?query=…`. ⌘K and Ctrl+K focus the desktop field or open the search page on compact screens. The directory also filters by name, club and country.
 - **Button variants** follow the templates: only filled green, outlined white, red text and filled red exist. `secondary` renders like `primary`.
 - **Section headers** are plain title rows (template `.heading`); the `icon` prop stays for API compatibility but is not rendered.
 
 ## Fixed issues
 
-- Nested `main` on legal pages (template review finding) – open
+- Legal pages and the squad builder use the single `main` in the root layout.
 - Labels of inactive nav items hidden between 768–1279 px – fixed: desktop nav starts at 1024 px with visible labels, mobile tab bar below.
 
 ## Search debounce and N+1 review
@@ -113,7 +115,7 @@ Reworked: header, mobile tab bar, footer, all `components/ui/*` primitives, Play
 | `npx tsc --noEmit` (server) | pass |
 | `npm test` (server) | 62/63 pass; the failing test needs a local port (`listen EPERM` in the sandbox), unrelated to the change |
 | `safeCallbackUrl` self-check | pass (relative paths kept; `https://`, `//`, `/\`, `javascript:` rejected) |
-| `npm run build` (web-app) | not run to completion: `next/font` cannot reach Google Fonts from the sandbox (fails for the existing Archivo font too). Run locally. |
+| Web production build | `SKIP_ENV_VALIDATION=1 npm run build -- --webpack` passed. Turbopack encountered `EPERM` while binding a local port for CSS processing. |
 | Browser, desktop 1440 px and mobile ~490 px | guest home, login, privacy, help, 404, players (API down → error state) render as in the templates |
 | Local stack (MongoDB + server `dev:local` + web `dev:local`) | signup, local email verification, login with `callbackUrl` redirect, dashboard, watchlists (board created), squad builder, recruitment, profile render with real API responses, desktop and 375 px |
 | Web scraper (`SCRAPERS_ENABLED=true`, local only) | pipeline runs and fails safely (empty result, UI empty state), but both sources block the server: BeSoccer HTTP 403, Playmakerstats Cloudflare challenge. Not bypassed. |
@@ -122,7 +124,7 @@ Fixed during local QA: account email no longer title-cased (`capitalize` now app
 
 ## Open points
 
-- Run `npm run build` locally (network needed for `next/font/google`).
+- Confirm the default Turbopack build in CI with local port binding available.
 - Player data: the local database has no players and both scraper sources block requests. Set `API_FOOTBALL_KEY` in `server/.env.development.local` (licensed source) to import players and test profile tabs, compare and similarity. Browser QA with player data needs MongoDB and `server/.env.development.local` (see `LOCAL_DEVELOPMENT.md`): dashboard, profile tabs, compare, watchlists, squad builder, recruitment.
 - Unused files that can be deleted (no importers left; deletion was not possible in the agent sandbox): `web-app/src/components/common/image-background.tsx`, `web-app/src/components/ui/player-spotlight-list.tsx`, `web-app/src/features/profile/components/profile-components/ProfileInfoItem.tsx`.
 - Security findings A06-001, A08-001, A01-002, A02-001 need product decisions or a native-app update (see table above).

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111622" />
+    <title>Results · MJD Football Scout</title>
+    <link rel="stylesheet" href="assets/design.css" />
+    <script defer src="assets/ui.js"></script>
+  </head>
+  <body data-page="compare" class="app">
+    <a class="skip" href="#content">Skip to content</a>
+    <main id="content">
+      <div class="heading">
+        <div class="row">
+          <div><h1>Player comparison</h1></div>
+          <a href="compare.html" class="btn"
+            ><i data-icon="PencilSquare" aria-hidden="true"></i>Edit selection</a
+          >
+        </div>
+      </div>
+      <nav class="tabs" aria-label="Sections">
+        <a href="compare.html">Selection</a><a href="results.html" aria-current="page">Results</a>
+      </nav>
+      <div id="comparison">
+        <div class="stats card">
+          <div><small>Top ELO</small><strong>Caio Rocha</strong></div>
+          <div><small>Highest value</small><strong>Caio Rocha</strong></div>
+          <div><small>Youngest</small><strong>Felix Berg</strong></div>
+          <div><small>Last updated</small><strong>Caio Rocha</strong></div>
+        </div>
+        <section class="card">
+          <div class="row"><h2>Scoreboard</h2></div>
+          <p>One point each for top ELO, highest value, youngest age and most recent update.</p>
+          <div class="table">
+            <table aria-label="Players">
+              <thead>
+                <tr>
+                  <th scope="col">Player</th>
+                  <th scope="col">Country</th>
+                  <th scope="col">Pos</th>
+                  <th scope="col">Age</th>
+                  <th scope="col">ELO</th>
+                  <th scope="col">Value</th>
+                  <th scope="col">Save</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-p="0">
+                  <td>
+                    <a class="who" href="player.html?p=0"
+                      ><span class="face" aria-hidden="true" style="--x: 0%; --y: 0%"></span
+                      ><span><b>Caio Rocha</b><small>Santos FC</small></span></a
+                    >
+                  </td>
+                  <td>Brazil</td>
+                  <td><span class="tag">LW</span></td>
+                  <td>21</td>
+                  <td><span class="tag score">86</span></td>
+                  <td>€42m</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="icon"
+                      data-action="bookmark"
+                      aria-label="Save Caio Rocha to watchlist"
+                    >
+                      <i data-icon="Bookmark" aria-hidden="true"></i>
+                    </button>
+                  </td>
+                </tr>
+                <tr data-p="1">
+                  <td>
+                    <a class="who" href="player.html?p=1"
+                      ><span
+                        class="face"
+                        aria-hidden="true"
+                        style="--x: 33.333333333333336%; --y: 0%"
+                      ></span
+                      ><span><b>Felix Berg</b><small>Hamburg</small></span></a
+                    >
+                  </td>
+                  <td>Germany</td>
+                  <td><span class="tag">CM</span></td>
+                  <td>19</td>
+                  <td><span class="tag score">82</span></td>
+                  <td>€32m</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="icon"
+                      data-action="bookmark"
+                      aria-label="Save Felix Berg to watchlist"
+                    >
+                      <i data-icon="Bookmark" aria-hidden="true"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

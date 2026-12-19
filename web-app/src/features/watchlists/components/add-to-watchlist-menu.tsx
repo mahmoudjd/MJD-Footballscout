@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import { useQueryClient } from "@tanstack/react-query"
 import { OutlineIcons } from "@/components/icons/outline-icons"
@@ -16,10 +17,17 @@ import { useWatchlistsQuery } from "@/features/watchlists/hooks/useWatchlistsQue
 import { useToast } from "@/lib/hooks/useToast"
 import { queryKeys } from "@/lib/react-query/query-keys"
 
-export function AddToWatchlistMenu({ playerId }: { playerId: string }) {
+export function AddToWatchlistMenu({
+  playerId,
+  compactLabel,
+}: {
+  playerId: string
+  compactLabel?: string
+}) {
   const queryClient = useQueryClient()
   const toast = useToast()
-  const { data: watchlists = [], isLoading } = useWatchlistsQuery()
+  const [open, setOpen] = useState(false)
+  const { data: watchlists = [], isLoading, isError } = useWatchlistsQuery(open)
   const addPlayer = useAddPlayerToWatchlistMutation({
     onSuccess: async (watchlist) => {
       await Promise.all([
@@ -32,17 +40,25 @@ export function AddToWatchlistMenu({ playerId }: { playerId: string }) {
   })
 
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" disabled={addPlayer.isPending}>
+        <Button
+          variant={compactLabel ? "ghost" : "outline"}
+          size={compactLabel ? "icon-sm" : undefined}
+          aria-label={compactLabel ? `Add ${compactLabel} to watchlist` : undefined}
+          className={compactLabel ? "bg-white/90 text-emerald-900" : undefined}
+          disabled={addPlayer.isPending}
+        >
           <OutlineIcons.BookmarkIcon className="h-4 w-4" aria-hidden="true" />
-          Watchlist
+          {compactLabel ? null : "Watchlist"}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>Add to watchlist</DropdownMenuLabel>
         {isLoading ? (
           <DropdownMenuItem disabled>Loading watchlists…</DropdownMenuItem>
+        ) : isError ? (
+          <DropdownMenuItem disabled>Watchlists unavailable</DropdownMenuItem>
         ) : watchlists.length === 0 ? (
           <DropdownMenuItem asChild>
             <Link href="/watchlists">Create a watchlist</Link>

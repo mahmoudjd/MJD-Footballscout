@@ -29,9 +29,9 @@ export function SkillRadar({ attributes }: { attributes: ScoredAttribute[] }) {
 
   return (
     <svg
-      viewBox="-150 -130 300 260"
+      viewBox="-175 -130 350 260"
       role="img"
-      aria-label={`Skill profile: ${attributes.map((a) => `${a.name} ${a.score}`).join(", ")}`}
+      aria-label={`Attributes: ${attributes.map((a) => `${a.name} ${a.score}`).join(", ")}`}
       className="mx-auto w-full max-w-[380px] text-stone-500"
     >
       {RINGS.map((ring) => (

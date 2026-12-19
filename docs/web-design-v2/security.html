@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Security · MJD Football Scout</title>
+    <link rel="stylesheet" href="assets/design.css" />
+    <script defer src="assets/ui.js"></script>
+  </head>
+  <body data-page="profile" class="app">
+    <a class="skip" href="#content">Skip to content</a>
+    <main id="content">
+      <div class="heading">
+        <div class="row">
+          <div><h1>Profile & security</h1></div>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="Sections">
+        <a href="profile.html">My account</a><a href="security.html" aria-current="page">Security</a
+        ><a href="danger.html">Danger zone</a>
+      </nav>
+      <div class="split">
+        <div class="stack">
+          <section class="card">
+            <div class="row"><h2>Multi-factor authentication</h2></div>
+            <div class="stack">
+              <span class="tag">Inactive</span
+              ><label
+                >Current password<input
+                  name="current-password"
+                  type="password"
+                  value=""
+                  placeholder="••••••••"
+                  autocomplete="off" /></label
+              ><a href="mfa-setup.html" class="btn dark"
+                ><i data-icon="ShieldCheck" aria-hidden="true"></i>Set up authentication</a
+              >
+            </div>
+          </section>
+          <section class="card">
+            <div class="row"><h2>Password</h2></div>
+            <div class="stack">
+              <label
+                >Current password<input
+                  name="current-password"
+                  type="password"
+                  value=""
+                  placeholder="••••••••"
+                  autocomplete="off" /></label
+              ><label
+                >New password<input
+                  name="new-password"
+                  type="password"
+                  value=""
+                  placeholder="••••••••"
+                  autocomplete="off" /></label
+              ><label
+                >Confirm new password<input
+                  name="confirm-new-password"
+                  type="password"
+                  value=""
+                  placeholder="••••••••"
+                  autocomplete="off" /></label
+              ><button type="button" class="btn dark" data-action="preview">Update password</button>
+            </div>
+          </section>
+        </div>
+        <section class="card">
+          <div class="row"><h2>Email notifications</h2></div>
+          <div class="stack">
+            <label class="flex"><input type="checkbox" checked />New sign-ins</label
+            ><label class="flex"><input type="checkbox" />Product news</label
+            ><label class="flex"><input type="checkbox" checked />Getting started tips</label
+            ><button type="button" class="btn dark" data-action="preview">Save preferences</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

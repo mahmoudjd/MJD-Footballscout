@@ -54,6 +54,8 @@ export default function PlayersPageView() {
   const [isUpdateAllDialogOpen, setIsUpdateAllDialogOpen] = useState(false)
 
   const {
+    query,
+    setQuery,
     filteredPlayers,
     activeFilterCount,
     hasActiveFilters,
@@ -188,6 +190,7 @@ export default function PlayersPageView() {
   // Removable chips for every active filter, so scouts can see and clear
   // individual constraints without opening the (now collapsible) filter panel.
   const activeFilterChips: Array<{ key: string; label: string; onRemove: () => void }> = [
+    query.trim() && { key: "query", label: query.trim(), onRemove: () => setQuery("") },
     selectedPosition && {
       key: "position",
       label: `Position: ${selectedPosition}`,
@@ -244,7 +247,7 @@ export default function PlayersPageView() {
               : `${filteredPlayers.length} found`
         }
         right={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <FeatureGuide
               guideId="players-filters"
               title="How Filters Work"
@@ -274,6 +277,8 @@ export default function PlayersPageView() {
 
       <Panel>
         <PlayerFilters
+          query={query}
+          onQueryChange={setQuery}
           selectedPosition={selectedPosition}
           selectedAgeGroup={selectedAgeGroup}
           selectedNationality={selectedNationality}
@@ -320,7 +325,9 @@ export default function PlayersPageView() {
               ) : null}
             </div>
             <Text as="p" variant="caption" tone="muted">
-              Open profiles directly from rows, and use quick actions for admin maintenance.
+              {isLoggedIn
+                ? "Select a name to open the profile or use the bookmark to save a player."
+                : "Sign in to view profiles and save players."}
             </Text>
           </div>
 
@@ -331,10 +338,10 @@ export default function PlayersPageView() {
                   key={chip.key}
                   type="button"
                   onClick={chip.onRemove}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#e3f6eb] px-2 py-1 text-xs font-semibold text-[#00673e] transition-colors hover:bg-emerald-100 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+                  className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-[#e3f6eb] px-2 py-1 text-xs font-semibold text-[#00673e] transition-colors hover:bg-emerald-100 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
                   aria-label={`Remove filter ${chip.label}`}
                 >
-                  {chip.label}
+                  <span className="truncate">{chip.label}</span>
                   <OutlineIcons.XMarkIcon className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               ))}

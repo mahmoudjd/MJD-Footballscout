@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111622" />
+    <title>Templates · MJD Football Scout</title>
+    <link rel="stylesheet" href="assets/design.css" />
+    <script defer src="assets/ui.js"></script>
+  </head>
+  <body data-page="recruitment" class="app">
+    <a class="skip" href="#content">Skip to content</a>
+    <main id="content">
+      <div class="heading">
+        <div class="row">
+          <div><h1>Recruitment</h1></div>
+          <a href="candidate.html" class="btn dark"
+            ><i data-icon="Plus" aria-hidden="true"></i>Add candidate</a
+          >
+        </div>
+      </div>
+      <nav class="tabs" aria-label="Sections">
+        <a href="recruitment.html">Pipeline</a><a href="templates.html" aria-current="page">Templates</a
+        ><a href="replacements.html">Replacements</a><a href="alerts.html">Saved searches</a
+        ><a href="fit.html">Fit score</a>
+      </nav>
+      <div class="split">
+        <section class="card">
+          <div class="row"><h2>Ball-playing centre-back</h2></div>
+          <div class="stack">
+            <div class="two">
+              <label
+                >Technical (%)<input
+                  name="technical-(%)"
+                  type="number"
+                  value="30"
+                  autocomplete="off" /></label
+              ><label
+                >Physical (%)<input
+                  name="physical-(%)"
+                  type="number"
+                  value="20"
+                  autocomplete="off" /></label
+              ><label
+                >Tactical (%)<input
+                  name="tactical-(%)"
+                  type="number"
+                  value="30"
+                  autocomplete="off" /></label
+              ><label
+                >Mental (%)<input name="mental-(%)" type="number" value="20" autocomplete="off"
+              /></label>
+            </div>
+            <div class="row">
+              <button type="button" class="btn red" data-action="delete">
+                <i data-icon="Trash" aria-hidden="true"></i>Delete</button
+              ><button type="button" class="btn dark" data-action="preview">
+                <i data-icon="Check" aria-hidden="true"></i>Save weights
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="row"><h2>New template</h2></div>
+          <div class="stack">
+            <label
+              >Template name<input name="template-name" type="text" value="" autocomplete="off" /></label
+            ><button type="button" class="btn dark" data-action="preview">
+              <i data-icon="Plus" aria-hidden="true"></i>Create template
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111622" />
+    <title>Set up MFA · MJD Football Scout</title>
+    <link rel="stylesheet" href="assets/design.css" />
+    <script defer src="assets/ui.js"></script>
+  </head>
+  <body data-page="profile" class="app">
+    <a class="skip" href="#content">Skip to content</a>
+    <main id="content">
+      <div class="heading">
+        <div class="row">
+          <div><h1>Profile & security</h1></div>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="Sections">
+        <a href="profile.html">My account</a><a href="security.html" aria-current="page">Security</a
+        ><a href="danger.html">Danger zone</a>
+      </nav>
+      <div class="split">
+        <section class="card">
+          <div class="row"><h2>Connect your authenticator</h2></div>
+          <div class="stack">
+            <p>In the app, scan the QR code or enter the setup key.</p>
+            <div class="placeholder"><i data-icon="QrCode" aria-hidden="true"></i>Demo · QR code</div>
+            <label
+              >6-digit authentication code<input
+                name="6-digit-authentication-code"
+                type="text"
+                value=""
+                inputmode="numeric"
+                autocomplete="off" /></label
+            ><a href="mfa-active.html" class="btn dark"
+              ><i data-icon="LockClosed" aria-hidden="true"></i>Enable MFA</a
+            >
+          </div>
+        </section>
+        <section class="card">
+          <div class="row"><h2>Recovery codes</h2></div>
+          <p>After setup, store the one-time recovery codes in a safe place.</p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

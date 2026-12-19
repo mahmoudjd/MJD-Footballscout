@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import { ScoutingPhoto } from "@/components/ui/scouting-photo"
 import { useSession } from "next-auth/react"
 import { HomeStats } from "@/features/home/components/home-stats"
 import { RadarRow } from "@/features/home/components/radar-row"
@@ -35,15 +35,9 @@ function GuestHero() {
           </ActionLink>
         </div>
       </div>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-emerald-950 lg:aspect-[5/4]">
-        <Image
-          src="/backgrounds/7.jpg"
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 1024px) 55vw, 100vw"
-          className="object-cover"
-        />
+      <div className="grid grid-cols-2 gap-3.5 pb-[5%]">
+        <ScoutingPhoto column={0} className="aspect-[0.77] rounded-xl" />
+        <ScoutingPhoto column={1} className="aspect-[0.77] translate-y-[7%] rounded-xl" />
       </div>
     </section>
   )
@@ -55,8 +49,14 @@ export function HomePageView() {
 
   return (
     <PageContainer className="space-y-[26px] lg:space-y-10">
-      {isAuthed ? <RadarRow /> : <GuestHero />}
-      <HomeStats />
+      {status === "loading" ? (
+        <div className="min-h-72" aria-busy="true" />
+      ) : isAuthed ? (
+        <RadarRow />
+      ) : (
+        <GuestHero />
+      )}
+      <HomeStats signedIn={isAuthed} />
       {isAuthed ? <WorkspaceOverview /> : null}
     </PageContainer>
   )

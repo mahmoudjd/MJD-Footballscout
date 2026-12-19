@@ -1,9 +1,9 @@
 import { useMutation, type UseMutationOptions } from "@tanstack/react-query"
-import type { PlayerType } from "@/lib/types/type"
+import type { PlayerType, SearchPlayerType } from "@/lib/types/type"
 import { savePlayer } from "@/features/players/api/players-api"
 
 interface SavePlayerMutationInput {
-  player: PlayerType
+  player: SearchPlayerType
 }
 
 export function useSavePlayerMutation(

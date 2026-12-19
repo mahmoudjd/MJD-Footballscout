@@ -38,6 +38,10 @@ export async function createContext({
   const authSessions = db.collection<AuthSession>("authSessions");
 
   await players.createIndex({ fullName: 1 });
+  await players.createIndex(
+    { transfermarktId: 1 },
+    { unique: true, partialFilterExpression: { transfermarktId: { $type: "string" } } },
+  );
   await players.createIndex({ name: 1 });
   await players.createIndex({ position: 1 });
   await players.createIndex({ country: 1 });
