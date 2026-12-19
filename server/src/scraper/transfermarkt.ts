@@ -1,6 +1,6 @@
 import {createReadStream} from "node:fs";
 import {dirname, join, resolve} from "node:path";
-import {readFile} from "node:fs/promises";
+import {readFile, stat} from "node:fs/promises";
 import {promisify} from "node:util";
 import {pipeline} from "node:stream/promises";
 import {createGunzip, gunzip} from "node:zlib";
@@ -190,15 +190,29 @@ export async function readCatalogue(file: string) {
     };
 }
 
-let cached: Promise<Awaited<ReturnType<typeof readCatalogue>> | undefined> | undefined;
+export type Catalogue = Awaited<ReturnType<typeof readCatalogue>>;
+let cached: {version: string; data: Promise<Catalogue | undefined>} | undefined;
 
-export function getCatalogue() {
-    // All concurrent first searches share one parse. A missing file leaves other providers available.
-    cached ??= readCatalogue(catalogueFile()).catch((error: Error) => {
-        logger.warn(
-            `Transfermarkt catalogue unavailable: ${error.message}. Run npm run transfermarkt:sync and restart.`,
-        );
-        return undefined;
-    });
-    return cached;
+// Imports replace files atomically. Check their identities before reusing the
+// in-memory index, and share one parse across concurrent requests.
+export async function getCatalogue() {
+    const file = catalogueFile();
+    const paths = [file, join(dirname(file),"performance.jsonl.gz"), join(dirname(file),"websites.json")];
+    const stamps = await Promise.all(paths.map(async path=>{
+        try {
+            const meta = await stat(path,{bigint:true});
+            return [meta.ino, meta.mtimeNs, meta.size].join(":");
+        } catch {
+            return "missing";
+        }
+    }));
+    const version = [file,...stamps].join("|");
+    if (cached?.version !== version) {
+        const data = readCatalogue(file).catch((error:Error)=>{
+            logger.warn("Transfermarkt catalogue unavailable: " + error.message);
+            return undefined;
+        });
+        cached = {version,data};
+    }
+    return cached.data;
 }

@@ -92,9 +92,17 @@ export function PlayerProfilePageView({ playerId }: PlayerProfilePageViewProps) 
   const [activeTab, setActiveTab] = useState<ProfileTab>("overview")
 
   const { mutateAsync: updatePlayerMutation, isPending: isUpdating } = useUpdatePlayerMutation({
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.players.detail(playerId) })
-      toast.success(`${player?.name} data updated successfully.`)
+    onSuccess: async (result) => {
+      if (result.updateStatus === "unavailable") {
+        toast.info("No matching source data found. The saved profile is unchanged.")
+        return
+      }
+      await queryClient.invalidateQueries({ queryKey: queryKeys.players.all })
+      if (result.updateStatus === "unchanged") {
+        toast.info("No changes found in the available data.")
+        return
+      }
+      toast.success(result.name + " updated.")
     },
     onError: () => {
       toast.error("Player data could not be updated. Please try again.")

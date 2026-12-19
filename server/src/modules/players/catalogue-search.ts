@@ -2,7 +2,8 @@ import type {AppContext} from "../../context/types";
 import {ApiError} from "../../middleware/customErrors";
 import {playerWebsite} from "../../scraper/player-website";
 import {cachedRating} from "../../scraper/player-elo";
-import {getCatalogue} from "../../scraper/transfermarkt";
+import {playerChanges} from "./player-refresh";
+import {getCatalogue, type Catalogue} from "../../scraper/transfermarkt";
 import {normalizeDate} from "../../scraper/utils";
 import type {PlayerType} from "./player.model";
 
@@ -24,14 +25,14 @@ function sameLegacyPlayer(hit: Result, saved: PlayerType) {
 export function catalogueDetails(saved: PlayerType, hit: Result, refresh = false): Partial<Result> {
     if (!hit.transfermarktId || (saved.transfermarktId !== hit.transfermarktId && !sameLegacyPlayer(hit, saved)))
         return {};
+    const external = cachedRating(hit.transfermarktId);
+    if (refresh) return playerChanges(saved, external ? {...hit, playerElo:external} : hit);
     const fields: Partial<Result> = {};
     const website = playerWebsite(saved.website) || hit.website;
     if (website !== (saved.website || "")) fields.website = website;
-    const replace =
-        refresh && !!saved.performance && !!hit.performance && hit.performance.asOf >= saved.performance.asOf;
-    const addAttributes = !saved.playerAttributes?.length || (replace && !!saved.performance?.matchIndicators);
-    if (hit.performance && (!saved.performance || replace)) {
-        const keepRating = !!saved.elo && !saved.performance?.rawElo;
+    const addAttributes = !saved.playerAttributes?.length;
+    if (hit.performance && !saved.performance) {
+        const keepRating = !!saved.elo;
         fields.performance = {...hit.performance, matchIndicators: addAttributes && !!hit.performance.matchIndicators};
         if (keepRating) delete fields.performance.rawElo;
         else fields.elo = hit.elo;
@@ -43,20 +44,20 @@ export function catalogueDetails(saved: PlayerType, hit: Result, refresh = false
     if (hit.titles.length && !saved.titles?.length) fields.titles = hit.titles;
     if (hit.awards.length && !saved.awards?.length) fields.awards = hit.awards;
     if (hit.transfers.length && !saved.transfers?.length) fields.transfers = hit.transfers;
-    const external = cachedRating(hit.transfermarktId);
-    if (external) fields.playerElo = external;
+    if (external && (!saved.playerElo || external.fetchedAt > saved.playerElo.fetchedAt)) fields.playerElo = external;
     return fields;
 }
 
-export async function profileDetails(saved: PlayerType, refresh = false) {
-    if (!saved.transfermarktId) {
-        if (refresh || !saved.name || !normalizeDate(saved.born || "")) return;
-        const hits = (await getCatalogue())?.search(saved.name).filter((hit) => sameLegacyPlayer(hit, saved));
-        if (hits?.length === 1) return catalogueDetails(saved, hits[0]);
+export function profileDetails(saved: PlayerType, catalogue: Catalogue | undefined, refresh = false) {
+    if (!catalogue) return;
+    if (saved.transfermarktId) {
+        const hit = catalogue.get(saved.transfermarktId);
+        if (hit) return catalogueDetails(saved, hit, refresh);
         return;
     }
-    const hit = (await getCatalogue())?.get(saved.transfermarktId);
-    if (hit) return catalogueDetails(saved, hit, refresh);
+    if (!saved.name || !normalizeDate(saved.born || "")) return;
+    const matches = catalogue.search(saved.name).filter(hit=>sameLegacyPlayer(hit,saved));
+    if (matches.length === 1) return catalogueDetails(saved, matches[0], refresh);
 }
 
 export async function resolveSavedPlayers(context: AppContext, hits: Result[]) {

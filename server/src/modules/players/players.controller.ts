@@ -1,12 +1,13 @@
 import {profileDetails, resolveSavedPlayers, saveCataloguePlayer, searchCatalogue} from "./catalogue-search";
-import {PLAYER_LIST_PROJECTION, PlayerTypeSchemaWithoutID} from "./player.model";
+import {playerChanges} from "./player-refresh";
+import {PLAYER_LIST_PROJECTION, PlayerTypeSchemaWithoutID, type PlayerType} from "./player.model";
 import {AppContext} from "../../context/types";
 import {ObjectId} from "mongodb";
 import {extractPlayerData} from "../../scraper/scrapingData";
-import {convert, isPlayerMatch, normalizeDate, normalizeName} from "../../scraper/utils";
+import {convert, isPlayerMatch, normalizeDate} from "../../scraper/utils";
 import logger from "../../logger/logger";
 import {ApiError} from "../../middleware/customErrors";
-import {getCatalogue} from "../../scraper/transfermarkt";
+import {getCatalogue, type Catalogue} from "../../scraper/transfermarkt";
 import {playerWebsite} from "../../scraper/player-website";
 import {normalizePosition} from "../../scraper/position";
 
@@ -194,7 +195,7 @@ export async function getPlayerById(context: AppContext, id: string) {
             logger.warn(`Player not found with ID: ${id}`);
             return null;
         }
-        return {...player, website: playerWebsite(player.website), ...await profileDetails(player), position: normalizePosition(player.position)};
+        return {...player, website: playerWebsite(player.website), ...profileDetails(player, await getCatalogue()), position: normalizePosition(player.position)};
     } catch (error: any) {
         if (error instanceof ApiError) {
             throw error;
@@ -267,122 +268,53 @@ export async function deletePlayerById(context: AppContext, id: string) {
     }
 }
 
-export async function updatePlayerFromWebSites(context: AppContext, playerId: string) {
-    try {
-        logger.info(`Updating player from websites: ${playerId}`);
-        if (!ObjectId.isValid(playerId)) {
-            throw new ApiError(400, "Invalid player id");
-        }
+// Profiles with a provider ID must never fall back to another player by name.
+async function refreshFields(saved: PlayerType, catalogue: Catalogue | undefined) {
+    const details = profileDetails(saved, catalogue, true);
+    if (details || saved.transfermarktId) return details;
+    const birthday = normalizeDate(saved.born || "");
+    if (!birthday) return;
 
-        const oldPlayer = await context.players
-            .findOne({_id: new ObjectId(playerId)});
-        if (!oldPlayer) {
-            logger.warn(`Player not found with ID: ${playerId}`);
-            throw new Error("Player not found");
-        }
-        const details = await profileDetails(oldPlayer, true);
-        if (details) {
-            if (!Object.keys(details).length) return oldPlayer;
-            const updated = await context.players.findOneAndUpdate(
-                {_id: oldPlayer._id}, {$set: details}, {returnDocument: "after"},
-            );
-            if (updated) await persistPlayerHistoryIfChanged(context, oldPlayer, updated);
-            return updated;
-        }
-        logger.info(`Converted Born date ${normalizeDate(oldPlayer.born)}`)
-        logger.info(`Updating player: ${oldPlayer.fullName}`);
-        let foundPlayers = await extractPlayerData(convert(oldPlayer?.title));
-        logger.info(`Found players: ${foundPlayers.length}`);
-        let filteredPlayer = foundPlayers.filter(
-            (p) => {
-
-                logger.info(`Old player: ${convert(oldPlayer?.fullName)}`);
-                logger.info(`Found player: ${convert(p?.fullName)}`);
-                logger.info(`Old player name: ${convert(oldPlayer?.name)}`);
-                logger.info(`Found player name: ${convert(p?.name)}`)
-                logger.info(`Old player born: ${normalizeDate(oldPlayer.born)}`);
-                logger.info(`Found player born: ${normalizeDate(p?.born)}`);
-                logger.info(`Old player country: ${oldPlayer.country}`);
-                logger.info(`Found player country: ${p?.country}`);
-                return isPlayerMatch(oldPlayer, p)
-            }
-        );
-
-
-        if (filteredPlayer.length === 0) {
-            foundPlayers = await extractPlayerData(convert(oldPlayer.fullName));
-            filteredPlayer = foundPlayers.filter(
-                (p) =>
-                    normalizeName(oldPlayer?.fullName) === normalizeName(p?.fullName) ||
-                    (oldPlayer.country === p?.country && normalizeName(oldPlayer.name) === normalizeName(p?.name))
-            )
-        }
-
-        const newPlayer = filteredPlayer.length > 0 ? filteredPlayer[0] : oldPlayer;
-        // Merge old and new player data
-        const mergedPlayer = mergePlayerData(oldPlayer, newPlayer);
-
-        const result = await context.players
-            .findOneAndUpdate({_id: new ObjectId(playerId)}, {$set: mergedPlayer}, {returnDocument: "after"});
-
-        if (result) {
-            await persistPlayerHistoryIfChanged(context, oldPlayer, result);
-        }
-
-        logger.info(`Player updated: ${playerId}`);
-
-        return result;
-    } catch (error: any) {
-        if (error instanceof ApiError) {
-            throw error;
-        }
-        logger.error(`Failed to update player ${playerId}: ${error.stack || error.message}`);
-        throw new Error("Failed to update player");
+    const terms = new Set([saved.title || saved.name, saved.fullName].filter(Boolean).map(convert));
+    for (const term of terms) {
+        if (!term) continue;
+        const matches = (await extractPlayerData(term)).filter(candidate =>
+            normalizeDate(candidate.born || "") === birthday && isPlayerMatch(saved,candidate));
+        if (matches.length > 1) return;
+        if (matches.length === 1) return playerChanges(saved, matches[0]);
     }
 }
 
-export function mergePlayerData(oldPlayer: any, newPlayer: any): any {
-    const merged = {...oldPlayer};
-    for (const [key, newValue] of Object.entries(newPlayer)) {
-        const oldValue = oldPlayer[key];
+type UpdateStatus = "updated" | "unchanged" | "unavailable";
+type UpdateResult = PlayerType & {updateStatus: UpdateStatus};
 
-        if (newValue === undefined || newValue === null || newValue === "") continue;
-
-        if (Array.isArray(newValue)) {
-            if (newValue.length > 0) {
-                if (["awards", "titles", "transfers", "playerAttributes"].includes(key)) {
-                    const uniqueKey = {
-                        awards: "name",
-                        titles: "name",
-                        transfers: "season",
-                        playerAttributes: "name",
-                    }[key];
-                    const oldArray = Array.isArray(oldValue) ? oldValue : [];
-
-                    const combined = [
-                        ...oldArray,
-                        ...newValue.filter(
-                            (item: any) =>
-                                // @ts-ignore
-                                !oldArray.some((oldItem: any) => oldItem[uniqueKey] === item[uniqueKey])
-                        ),
-                    ];
-
-                    merged[key] = combined;
-                } else {
-                    merged[key] = newValue;
-                }
-            }
-        } else {
-            merged[key] =
-                newValue !== 0 && newValue !== "" && newValue !== undefined ? newValue : oldValue;
-        }
+async function refreshPlayer(context: AppContext, id: ObjectId, catalogue: Catalogue | undefined): Promise<UpdateResult | null> {
+    const saved = await context.players.findOne({_id:id});
+    if (!saved) return null;
+    const fields = await refreshFields(saved,catalogue);
+    if (!fields || !Object.keys(fields).length) {
+        return {...saved, website: playerWebsite(saved.website), updateStatus: fields ? "unchanged" : "unavailable"};
     }
 
-    merged.website = playerWebsite(merged.website);
-    merged.position = normalizePosition(merged.position);
+    // A concurrent refresh might have committed while we waited for the source.
+    // Avoid overwriting that result or inserting the same history entry twice.
+    const updated = await context.players.findOneAndUpdate(
+        {_id:id, timestamp:saved.timestamp ?? null}, // null matches a missing or null field
+        {$set:{...fields, timestamp:new Date()}},
+        {returnDocument:"after"},
+    );
+    if (!updated) {
+        const latest = await context.players.findOne({_id:id});
+        if (!latest) return null;
+        throw new ApiError(409,"Player changed during refresh. Please retry.");
+    }
+    await persistPlayerHistoryIfChanged(context,saved,updated);
+    return {...updated,updateStatus:"updated"};
+}
 
-    return merged;
+export async function updatePlayerFromWebSites(context: AppContext, playerId: string) {
+    if (!ObjectId.isValid(playerId)) throw new ApiError(400,"Invalid player id");
+    return refreshPlayer(context, new ObjectId(playerId), await getCatalogue());
 }
 
 export async function searchPlayers(context: AppContext, name: string) {
@@ -542,41 +474,36 @@ export async function getPlayersHighlights(context: AppContext) {
 }
 
 export async function updateAllPlayers(context: AppContext) {
-    try {
-        logger.info("Updating all players");
-        // List views never render these per-player arrays; profiles load /players/:id.
-        const players = await context.players
-            .find({}, {projection: PLAYER_LIST_PROJECTION})
-            .toArray();
-        if (!players || players.length === 0) {
-            logger.warn("No players found for update");
-            throw new Error("No players found");
-        }
+    const ids = await context.players.find({}, {projection:{_id:1}}).toArray();
+    const catalogue = await getCatalogue();
+    const configured = Number(process.env.UPDATE_ALL_PLAYERS_CONCURRENCY || 5);
+    const concurrency = Number.isFinite(configured) && configured >= 1 ? Math.min(Math.floor(configured),20) : 5;
+    const counts = {updated:0, unchanged:0, unavailable:0, failed:0};
+    const players: PlayerType[] = [];
 
-        const configuredConcurrency = Number(process.env.UPDATE_ALL_PLAYERS_CONCURRENCY || 5);
-        const concurrency = Number.isFinite(configuredConcurrency) && configuredConcurrency > 0
-            ? Math.min(Math.floor(configuredConcurrency), 20)
-            : 5;
-
-        const updatedPlayers: Array<any> = [];
-        for (let index = 0; index < players.length; index += concurrency) {
-            const batch = players.slice(index, index + concurrency);
-            const batchResults = await Promise.all(batch.map(async (player) => {
-                try {
-                    return await updatePlayerFromWebSites(context, (player._id?.toString())!);
-                } catch (error: any) {
-                    logger.error(`Error updating player ${player._id}: ${error.message}`);
-                    return null;
+    for (let index = 0; index < ids.length; index += concurrency) {
+        const batch = ids.slice(index,index+concurrency);
+        const results = await Promise.all(batch.map(async ({_id})=>{
+            try {
+                const result = await refreshPlayer(context,_id,catalogue);
+                if (!result) {
+                    counts.unavailable++;
+                    return;
                 }
-            }));
-            updatedPlayers.push(...batchResults.filter((player) => player));
-        }
-
-        return updatedPlayers.filter((p) => p);
-    } catch (error: any) {
-        logger.error(`Error updating all players: ${error.stack || error.message}`);
-        throw error;
+                const {updateStatus,...player} = result;
+                counts[updateStatus]++;
+                if (updateStatus === "updated") return player;
+            } catch (error) {
+                counts.failed++;
+                logger.error("Error updating player " + _id, error);
+            }
+        }));
+        for (const player of results) if (player) players.push(player);
     }
+
+    const message = [counts.updated + " updated", counts.unchanged + " unchanged",
+        counts.unavailable + " unavailable", counts.failed + " failed"].join(" · ");
+    return {message,counts,players};
 }
 
 export async function initializePlayers(context: AppContext) {

@@ -169,7 +169,11 @@ export default function PlayersPageView() {
     try {
       const response = await updateAllPlayersMutation()
       await queryClient.invalidateQueries({ queryKey: queryKeys.players.all })
-      toast.success(response.message || "All players updated successfully!")
+      if (response.counts?.failed || response.counts?.unavailable || response.counts?.updated === 0) {
+        toast.info(response.message)
+      } else {
+        toast.success(response.message || "All players updated successfully!")
+      }
       setIsUpdateAllDialogOpen(false)
     } catch (error: unknown) {
       if (getAxiosErrorStatus(error) === 403) {

@@ -9,7 +9,12 @@ import type {
   SimilarPlayersResponseType,
 } from "@/lib/types/type"
 
+export type UpdatedPlayer = PlayerType & {
+  updateStatus?: "updated" | "unchanged" | "unavailable"
+}
+
 export interface UpdateAllPlayersResponse {
+  counts?: { updated: number; unchanged: number; unavailable: number; failed: number }
   message: string
   players: PlayerType[]
 }
@@ -61,7 +66,7 @@ export async function savePlayer(player: SearchPlayerType) {
 }
 
 export async function updatePlayerById(playerId: string) {
-  const response = await apiClient.put<PlayerType>(`/players/${playerId}`)
+  const response = await apiClient.put<UpdatedPlayer>(`/players/${playerId}`)
   return response.data
 }
 

@@ -41,10 +41,10 @@ export function startPlayersAutoUpdateScheduler(context: AppContext) {
         logger.info(`[scheduler] Start players auto-update (${trigger}).`);
 
         try {
-            const updatedPlayers = await updateAllPlayers(context);
+            const {message} = await updateAllPlayers(context);
             const durationSeconds = ((Date.now() - startedAt) / 1000).toFixed(1);
             logger.info(
-                `[scheduler] Finished players auto-update (${trigger}): ${updatedPlayers.length} players in ${durationSeconds}s.`,
+                `[scheduler] Finished players auto-update (${trigger}): ${message} in ${durationSeconds}s.`,
             );
         } catch (error: any) {
             logger.error(`[scheduler] Players auto-update failed (${trigger}): ${error?.stack || error?.message || error}`);
