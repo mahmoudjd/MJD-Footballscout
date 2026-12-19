@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import {after, before, test} from "node:test";
+import {mkdtemp, rm, writeFile} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {gzipSync} from "node:zlib";
+import {ObjectId} from "mongodb";
+import type {AppContext} from "../context/types";
+import {createPlayer, searchPlayers} from "../modules/players/players.controller";
+import {getCatalogue, readCatalogue} from "./transfermarkt";
+
+const csv = [
+    "player_id,name,date_of_birth,current_club_name,market_value_in_eur,highest_market_value_in_eur,country_of_citizenship,position,foot,height_in_cm,last_season",
+    '12,Alex Mártin,2001-08-21 00:00:00,"Town, FC",2000000,4000000,Spain,Attack,right,182,2024',
+    "13,Alex Martin,2004-10-10,New FC,8000000,9000000,Spain,Midfield,left,173,2025",
+    "14,Martin Ødegaard,1998-12-17,Arsenal,,,Norway,Midfield,left,,2025",
+    "15,Martin,,,,,,,,,2021",
+].join("\n");
+let dir: string;
+const previous = process.env.TRANSFERMARKT_FILE;
+before(async () => {
+    dir = await mkdtemp(join(tmpdir(), "mjd-catalogue-"));
+    process.env.TRANSFERMARKT_FILE = join(dir, "players.csv.gz");
+    await writeFile(process.env.TRANSFERMARKT_FILE, gzipSync(csv));
+});
+after(async () => {
+    if (previous === undefined) delete process.env.TRANSFERMARKT_FILE;
+    else process.env.TRANSFERMARKT_FILE = previous;
+    await rm(dir, {recursive: true, force: true});
+});
+
+test("CSV search ranks exact names before prefixes, handles accents and computes age on read", async () => {
+    const catalogue = (await getCatalogue())!;
+    assert.equal(catalogue.size, 4);
+    assert.deepEqual(catalogue.search("MARTIN").map(p => p.transfermarktId), ["13", "12", "15", "14"]);
+    assert.equal(catalogue.search("Odegaard")[0].position, "Midfielder");
+    assert.equal(catalogue.search("alex-martin").length, 2);
+    assert.deepEqual(catalogue.search("..."), []);
+    const player = catalogue.get("12", new Date("2026-08-20"))!;
+    assert.equal(player.currentClub, "Town, FC");
+    assert.equal(player.position, "Forward");
+    assert.equal(player.age, 24);
+    assert.equal(catalogue.get("12", new Date("2026-08-21"))!.age, 25);
+    assert.equal(player.currency, "€");
+    assert.equal(player.highstValue, "4000000 €");
+    assert.equal(catalogue.get("15")!.currency, "");
+    assert.equal(catalogue.get("15")!.age, 0);
+});
+
+test("invalid files cannot replace the catalogue", async () => {
+    const file = join(dir, "invalid.csv.gz");
+    await writeFile(file, gzipSync("id,name\n12,Alex"));
+    await assert.rejects(readCatalogue(file), /Missing players.csv column/);
+    await writeFile(file, gzipSync(csv + "\n" + csv.split("\n")[1]));
+    await assert.rejects(readCatalogue(file), /Duplicate Transfermarkt ID/);
+});
+
+test("search is read-only and matches legacy profiles by birth date and name", async () => {
+    const legacy = {_id: new ObjectId(), name:"Alex Martin", fullName:"Alex Martin", born:"10 Oct 2004", country:"Spain"};
+    const context = {players:{find:()=>({toArray:async()=>[legacy]})}} as unknown as AppContext;
+    const hits = await searchPlayers(context, "Alex Martin");
+    assert.equal(hits.length, 2);
+    assert.equal(hits[0], legacy);
+    assert.ok(!("_id" in hits[1]));
+    assert.equal(hits[1].transfermarktId, "12");
+});
+
+test("save uses the canonical catalogue entry and returns the same saved profile on repeat", async () => {
+    let saved: Record<string, unknown> | undefined;
+    let writes = 0;
+    const context = {players:{
+        find:()=>({toArray:async()=>saved?[saved]:[]}),
+        findOneAndUpdate:async(filter:unknown, update:{$setOnInsert:Record<string,unknown>}, options:unknown)=>{
+            assert.deepEqual(filter, {transfermarktId:"12"});
+            assert.deepEqual(options, {upsert:true, returnDocument:"after"});
+            writes++;
+            saved={...update.$setOnInsert, _id:new ObjectId()};
+            return saved;
+        },
+    }} as unknown as AppContext;
+    const selected = {transfermarktId:"12", name:"Edited", value:"1"};
+    const first = await createPlayer(context, selected);
+    assert.equal(first?.name, "Alex Mártin");
+    assert.equal(first?.value, "2000000");
+    assert.equal(await createPlayer(context, selected), first);
+    assert.equal((await searchPlayers(context, "Alex Martin"))[1], first);
+    await assert.rejects(createPlayer(context, {transfermarktId:"999"}), /no longer in catalogue/);
+    await assert.rejects(createPlayer(context, {transfermarktId: {}}), /Invalid Transfermarkt ID/);
+    assert.equal(writes, 1);
+});

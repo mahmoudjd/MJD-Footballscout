@@ -30,12 +30,14 @@ import {
 import { getAuthenticatedUserId, getRouteParam } from "../../shared/http";
 import { requireRole } from "../../middleware/role-middleware";
 import { createRateLimiter } from "../../middleware/rate-limit";
+import { addPlayerElo } from "../../scraper/player-elo";
+import { searchCatalogue } from "./catalogue-search";
 
 const createPlayersRouter = (context: AppContext) => {
   const router = express.Router();
   router.use(createFeatureRequestLogger("players"));
   const activeAuthMiddleware = createActiveAuthMiddleware(context);
-  // Each search scrapes external sites live, so cap it per client and overall.
+  // Only an explicit search can fall back to external providers.
   // ponytail: the global cap lets one abuser exhaust search for everyone; add
   // auth on /search (clients already gate it in the UI) if that ever happens.
   const searchRateLimiter = createRateLimiter({ windowMs: 10 * 60 * 1000, max: 20 });
@@ -132,8 +134,7 @@ const createPlayersRouter = (context: AppContext) => {
         const player = await createPlayer(context, data);
         return res.status(200).json(player);
       } catch (error) {
-        logger.error("Failed to save player: ", error);
-        res.status(500).json({ error: "Internal server error" });
+        return handleControllerError("players", "create", error, req, res);
       }
     },
   );
@@ -289,7 +290,28 @@ const createPlayersRouter = (context: AppContext) => {
     res.json({ notice: process.env.SEARCH_NOTICE?.trim() || null });
   });
 
-  router.post("/search", searchRateLimiter, searchGlobalRateLimiter, async (req: Request, res: Response): Promise<any> => {
+  // Suggestions only consult the local catalogue. Typing cannot spend a provider's quota.
+  router.get(
+    "/search/transfermarkt",
+    createRateLimiter({ windowMs: 60_000, max: 90 }),
+    activeAuthMiddleware,
+    async (req: Request, res: Response): Promise<any> => {
+      const name = req.query.name;
+      if (typeof name !== "string" || name.trim().length < 3 || name.length > 100) {
+        return res.status(400).json({ error: "Invalid name parameter" });
+      }
+      try {
+        return res.json(await searchCatalogue(context, name.trim()));
+      } catch (error) {
+        return handleControllerError("players", "catalogue", error, req, res);
+      }
+    },
+  );
+
+  router.post("/search", searchRateLimiter, searchGlobalRateLimiter, (req, res, next) => {
+    if (process.env.PLAYERELO_API_KEY && req.headers.authorization) return activeAuthMiddleware(req, res, next);
+    next();
+  }, async (req: Request, res: Response): Promise<any> => {
     const { name } = req.body;
     try {
       if (
@@ -301,7 +323,7 @@ const createPlayersRouter = (context: AppContext) => {
       }
 
       const foundedPlayers = await searchPlayers(context, name.trim());
-      res.status(200).json(foundedPlayers);
+      res.status(200).json(getAuthenticatedUserId(req) ? await addPlayerElo(name.trim(), foundedPlayers) : foundedPlayers);
     } catch (error) {
       logger.error("Search Failed with error: ", error);
       res.status(500).json({ error: "Internal server error" });

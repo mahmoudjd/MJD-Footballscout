@@ -32,16 +32,55 @@ cd server
 npm install
 ```
 
+## Transfermarkt-Suchkatalog
+
+Im Verzeichnis `server/` lädt `npm run transfermarkt:sync` die komprimierte Spielertabelle aus dem [Transfermarkt-Datensatz von dcaribou](https://github.com/dcaribou/transfermarkt-datasets). Eine vorhandene Datei kannst du mit `npm run transfermarkt:sync -- /pfad/zu/players.csv.gz` einlesen. Nach dem Wechsel den Server neu starten.
+
+- Die Datei liegt lokal in `server/data/transfermarkt/players.csv.gz` und wird von Git ignoriert. Für abweichende Pfade `TRANSFERMARKT_FILE` als Umgebungsvariable für den Import und den Server setzen. Der Import prüft die Spalten und IDs, bevor er die bisherige Datei ersetzt.
+- Der geprüfte Stand enthält 50.149 Spieler. Die Quelle hat [die Aktualisierung pausiert](https://github.com/dcaribou/transfermarkt-datasets/discussions/383). Die angezeigte Saison stammt aus `last_season`. Verein und Marktwert können veraltet sein. Die Datei enthält keine ELO-Wertung.
+- Angemeldete Nutzer sehen ab drei Zeichen bis zu 25 Katalogtreffer. Die Webapp ergänzt die bereits gespeicherten Treffer. Bei einer ausdrücklichen Suche ohne Katalogtreffer bleiben die anderen konfigurierten Anbieter verfügbar. Beim Tippen werden keine externen Spielerdaten abgefragt.
+- Die Suche verändert keine Profile. Erst „Save“ speichert den gewählten Spieler in der bestehenden Collection `players`. Dafür genügt `{"data":{"transfermarktId":"342229"}}` an `POST /players` mit Anmeldung. Die API liest das Profil aus der Datei. Neue Treffer haben vor dem Speichern keine MongoDB-ID.
+- Ein eindeutiger partieller Index schützt die `transfermarktId` beim gleichzeitigen Speichern. Bei älteren Datensätzen ohne Anbieter-ID prüft der Server Name und Geburtstag sowie die Nationalität, soweit vorhanden. Gespeicherte Daten bleiben bei erneuter Suche erhalten.
+- Auf einem weiteren Server die Datei bereitstellen oder die Synchronisierung dort ausführen. Für Docker kann sie beim Build mit `--build-arg INCLUDE_TRANSFERMARKT=true` geladen werden. Ohne Datei bleiben die bisherigen Anbieter verfügbar. Nutzungsrechte für öffentliche Daten- und Bildanzeige vor Veröffentlichung prüfen.
+
+### Offizielle Spielerwebsites
+
+Im Verzeichnis `server/` lädt `npm run websites:sync` die [offiziellen Websites aus Wikidata](https://www.wikidata.org/wiki/Property:P856) anhand der [Transfermarkt-Spieler-ID](https://www.wikidata.org/wiki/Property:P2446). Es ist kein Schlüssel erforderlich. Der Import speichert `websites.json` neben `players.csv.gz`. Eine bereits heruntergeladene Wikidata-Antwort lässt sich mit `npm run websites:sync -- /pfad/zu/websites.json` importieren. Danach die API neu starten. Beim Docker-Build mit `INCLUDE_TRANSFERMARKT=true` wird der Import mit ausgeführt.
+
+Die Suche berücksichtigt bevorzugte Wikidata-Einträge ohne Enddatum und filtert Anbieterprofile, soziale Netzwerke und uneindeutige Domains. Der Domainname muss zum Spielernamen passen. So können Seiten unter einem Künstlernamen fehlen. Die Erreichbarkeit und aktuelle Inhaberschaft der Domains werden nicht automatisch geprüft. Für Spieler ohne passende Website bleibt das Feld leer. Bei bereits gespeicherten Spielern wird ein bisheriger Transfermarkt-Link beim Lesen ersetzt oder ausgeblendet. Die Datenbank ändert sich erst beim Speichern oder Aktualisieren.
+
+### Leistungsdaten und Auszeichnungen
+
+Im Verzeichnis `server/` nach dem Spielerimport `npm run performance:sync` ausführen und die API neu starten. Der Import verarbeitet `competitions`, `games`, `appearances`, `game_lineups` und `transfers` aus demselben Datensatz und ergänzt [Auszeichnungen aus Wikidata](https://www.wikidata.org/wiki/Property:P166) über die [Transfermarkt-ID](https://www.wikidata.org/wiki/Property:P2446). Ist Wikidata nicht erreichbar, verwendet er eine vorhandene `awards.json`. Mit `npm run performance:sync -- --offline` lässt sich der Index aus den lokal vorhandenen Dateien neu berechnen. Die API selbst benötigt nur `players.csv.gz` und `performance.jsonl.gz` im selben Verzeichnis. Sie liest beide beim ersten Zugriff ein. Der Import ersetzt den Index erst nach erfolgreicher Berechnung.
+
+Der Transfermarkt-Datenstand reicht bis zum 6. Juli 2026. Die letzten erfassten Spielereinsätze sind vom 28. Juni 2026. `performance.asOf` ist der letzte erfasste Einsatz des jeweiligen Spielers. Die Daten decken nur einen Teil der Wettbewerbe und Spielzeiten ab.
+
+- **MJD Elo** ist eine eigene ergebnisbasierte Schätzung. Jeder Spieler startet mit 1.500 Punkten. Wir verarbeiten die Spiele chronologisch. Die Stärke des Gegners ist der mit Einsatzminuten gewichtete Mittelwert der gegnerischen Spieler vor dem Spiel. Beide Seiten müssen mindestens neun Spieler und 810 Minuten aufweisen. Mit dem üblichen Elo-Erwartungswert E auf der 400er-Skala ändert sich die Wertung um `20 × min(Minuten / 90, 1) × (Ergebnis − E)`. Sieg, Remis und Niederlage zählen 1, 0,5 und 0. Das Verfahren hängt stark von der Teamleistung ab.
+- Ab fünf gewerteten Spielen und 450 gewerteten Minuten enthält `performance.rawElo` die gerundeten Punkte. Das bestehende Feld `elo` zeigt den gerundeten Erwartungswert gegen 1.500 Punkte auf der Skala 0–100. 50 entspricht einem gleich starken Gegner. Bei unzureichenden Daten bleibt das Feld wie bisher 0 und die Suche zeigt keine Bewertung. Andere Anbieter verwenden eigene Skalen.
+- **Attribute** sind sechs beobachtete Leistungswerte ab fünf Einsätzen und 450 Minuten. Tore und Vorlagen pro 90 Minuten werden mit 100 multipliziert und bei 100 begrenzt. Die übrigen Werte sind die durchschnittliche Spielzeit in Prozent von 90 Minuten sowie die Anteile der Einsätze ohne Karte, mit Teamsieg und mit eigenem Tor. Technische Fähigkeiten wie Tempo oder Dribbling lassen sich daraus nicht ableiten.
+- **Titel** zählen Einsätze bei einem siegreichen Finale oder für den Meister einer ausgewählten Liga mit vollständigem Hin- und Rückspielplan, eindeutigem ersten Tabellenplatz am letzten Spieltag und maximaler Punktzahl. Die Ergebnisse sind Näherungen und keine offiziellen Medaillenlisten. **Awards** umfassen ausgewählte Wikidata-Ehrungen und die meisten erfassten Ligatore bei ausreichender Spielabdeckung. Pro Wikidata-Ehrung zählen unterschiedliche Datumsangaben, ohne Datum ein Eintrag.
+- Bei einem neuen Profil speichert der Server die Daten aus dem Index. Bei vorhandenen Profilen ergänzt er leere Felder in der Antwort. Eine Suche schreibt nichts nach MongoDB. Eine ausdrückliche Aktualisierung eines Transfermarkt-Profils kann fehlende Felder übernehmen und die berechneten Werte aktualisieren.
+
+### Optionales PlayerElo
+
+Der [kostenlose Tarif](https://playerelo.football/api-access) ist für Tests und Hobbyprojekte vorgesehen und umfasst 500 Anfragen im Monat und zehn pro Minute. Den Schlüssel als `PLAYERELO_API_KEY` ausschließlich auf dem Server konfigurieren und die API neu starten. Die [Spielersuche](https://playerelo.football/docs) erhält bei einer angemeldeten, ausdrücklich abgeschickten Suche mit Katalogtreffern ab drei Zeichen den Suchbegriff. Beim Tippen bleibt die Suche lokal. Ergebnisse werden pro API-Prozess für 24 Stunden zwischengespeichert. Nur eindeutige Treffer mit passendem Namen, Verein und Positionsgruppe werden übernommen. Ausfälle oder ausgeschöpfte Kontingente lassen die lokale Suche verfügbar.
+
+Der externe Wert steht mit Abrufdatum und Anbieter-ID in `playerElo` und bleibt getrennt von MJD Elo. Beim Anlegen eines Spielers übernimmt der Server ihn aus seinem Zwischenspeicher. Nach einem Neustart, auf einem anderen Serverprozess oder nach Ablauf des Caches kann eine erneute Suche erforderlich sein.
+
 ## Umgebungsvariablen
-Datei: `server/.env`
+Bei `npm run dev:local` liest die API `server/.env.development.local`, bei `npm run dev` standardmäßig `server/.env`. In Produktion werden die Variablen direkt beim Hoster gesetzt. Beim Start sind `MONGOURI` und `JWT_SECRET` erforderlich. Für Browserzugriffe in Produktion muss `CLIENT_URL` der tatsächlichen Webadresse entsprechen. Für einen abweichenden Katalogpfad muss `TRANSFERMARKT_FILE` auch bei den Importbefehlen in der Shell gesetzt sein.
 
 ```env
 NODE_ENV=local
 PORT=8080
 MONGOURI=mongodb://127.0.0.1:27017/PlayersDB
 JWT_SECRET=replace-with-a-long-random-secret
-# optional fuer Production CORS
 CLIENT_URL=http://localhost:3000
+SCRAPERS_ENABLED=false
+# Optionale Anbieter für die Spielersuche
+API_FOOTBALL_KEY=
+PLAYERELO_API_KEY=
+# TRANSFERMARKT_FILE=data/transfermarkt/players.csv.gz
 # optional: auto-update all players in background
 PLAYERS_AUTO_UPDATE_ENABLED=true
 PLAYERS_AUTO_UPDATE_INTERVAL_HOURS=12
@@ -106,6 +145,7 @@ Server laeuft standardmaessig auf `http://localhost:8080`.
 - `DELETE /players/:id` (admin)
 - `PUT /update-players` (auth)
 - `POST /search` (public)
+- `GET /search/transfermarkt?name=Mbappe` (authenticated)
 
 ### Scouting Reports
 - `GET /players/:id/reports` (auth)
