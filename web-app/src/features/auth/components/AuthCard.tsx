@@ -1,4 +1,4 @@
-import Image from "next/image"
+import { ScoutingPhoto } from "@/components/ui/scouting-photo"
 import type { PropsWithChildren } from "react"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/cn"
@@ -18,15 +18,7 @@ export function AuthCard({ title, description, className, children }: AuthCardPr
         className,
       )}
     >
-      <div className="relative hidden min-h-[510px] md:block" aria-hidden="true">
-        <Image
-          src="/backgrounds/7.jpg"
-          alt=""
-          fill
-          sizes="(min-width: 1024px) 470px, 40vw"
-          className="object-cover object-[76%_10%]"
-        />
-      </div>
+      <ScoutingPhoto column={2} className="hidden min-h-[510px] md:block" />
       <div className="grid content-center p-[clamp(22px,4vw,55px)]">
         <header className="mb-6">
           <Text as="p" variant="overline" tone="muted">

@@ -53,17 +53,19 @@ export function getPlayerDisplayName(player: Partial<Pick<PlayerType, "title" | 
   return toText(player.title, toText(player.name, "Unknown Player"))
 }
 
-export function formatMarketValue(value: unknown, currency?: unknown) {
-  const amount = parseCompactCurrency(value, currency)
-  if (amount <= 0) return "N/A"
-
+export function marketCurrency(value: unknown, currency?: unknown) {
   const currencyText = typeof currency === "string" ? currency.trim() : ""
   const sourceText = `${toText(value, "")} ${currencyText}`
   const symbol = sourceText.match(CURRENCY_SYMBOL_PATTERN)?.[0]
-  const currencyCode = symbol
+  return symbol
     ? CURRENCY_CODES_BY_SYMBOL[symbol as keyof typeof CURRENCY_CODES_BY_SYMBOL]
-    : currencyText.match(/\b(?:EUR|USD|GBP|JPY)\b/i)?.[0].toUpperCase()
+    : sourceText.match(/\b(?:EUR|USD|GBP|JPY)\b/i)?.[0].toUpperCase()
+}
 
+export function formatMarketValue(value: unknown, currency?: unknown) {
+  const amount = parseCompactCurrency(value, currency)
+  if (amount <= 0) return "N/A"
+  const currencyCode = marketCurrency(value, currency)
   if (!currencyCode) return toText(value, "N/A")
 
   return getMarketValueFormatter(currencyCode)
@@ -73,11 +75,11 @@ export function formatMarketValue(value: unknown, currency?: unknown) {
 }
 
 export function formatAge(value: unknown) {
-  return typeof value === "number" && Number.isFinite(value) ? String(value) : "N/A"
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? String(value) : "N/A"
 }
 
 export function formatElo(value: unknown) {
-  return typeof value === "number" && Number.isFinite(value)
+  return typeof value === "number" && Number.isFinite(value) && value > 0
     ? Math.round(value).toLocaleString()
     : "N/A"
 }

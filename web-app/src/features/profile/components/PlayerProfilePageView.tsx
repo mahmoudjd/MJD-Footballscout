@@ -23,6 +23,7 @@ import { ActionLink } from "@/components/ui/action-link"
 import { CardSection } from "@/components/ui/detail-list"
 import { PageState } from "@/components/ui/page-state"
 import { AddToWatchlistMenu } from "@/features/watchlists/components/add-to-watchlist-menu"
+import { MatchStats } from "@/features/players/components/player-performance"
 import { AttributeBars } from "@/features/profile/components/profile-components/attributes"
 import {
   scoreAttributes,
@@ -159,6 +160,7 @@ export function PlayerProfilePageView({ playerId }: PlayerProfilePageViewProps) 
     )
   }
 
+  const matchIndicators = !!player.performance?.matchIndicators
   const scoredAttributes = scoreAttributes(player.playerAttributes)
 
   return (
@@ -219,7 +221,7 @@ export function PlayerProfilePageView({ playerId }: PlayerProfilePageViewProps) 
               <ProfileInfo player={player} />
             </CardSection>
             <CardSection
-              title="Skill profile"
+              title={matchIndicators ? "Match indicators" : "Skill profile"}
               action={
                 scoredAttributes.length ? (
                   <button
@@ -240,6 +242,11 @@ export function PlayerProfilePageView({ playerId }: PlayerProfilePageViewProps) 
               ) : (
                 <p className="text-sm text-stone-500">No attributes available for this player.</p>
               )}
+              {(player.performance || player.playerElo) && (
+                <div className="mt-4 border-t border-stone-200 pt-4">
+                  <MatchStats player={player} />
+                </div>
+              )}
             </CardSection>
           </div>
         </TabsContent>
@@ -247,7 +254,7 @@ export function PlayerProfilePageView({ playerId }: PlayerProfilePageViewProps) 
         <TabsContent value="attributes" className="mt-[26px]">
           {activeTab === "attributes" ? (
             player.playerAttributes?.length > 0 ? (
-              <Attributes attributes={player.playerAttributes} />
+              <Attributes attributes={player.playerAttributes} matchIndicators={matchIndicators} />
             ) : (
               <StatusState tone="empty" title="No attributes available" />
             )
@@ -260,6 +267,12 @@ export function PlayerProfilePageView({ playerId }: PlayerProfilePageViewProps) 
               <div className="grid gap-[26px] lg:grid-cols-[minmax(0,1.9fr)_minmax(312px,1fr)]">
                 {player.transfers?.length > 0 ? <Transfers transfers={player.transfers} /> : null}
                 <div className="space-y-[26px]">
+                  {player.transfermarktId && (
+                    <p className="text-sm text-stone-600">
+                      Transfermarkt match and transfer records and selected Wikidata awards. Career
+                      records may be incomplete.
+                    </p>
+                  )}
                   {player.titles?.length > 0 ? <Titles titles={player.titles} /> : null}
                   {player.awards?.length > 0 ? <Awards awards={player.awards} /> : null}
                 </div>

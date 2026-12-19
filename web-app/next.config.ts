@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "img.a.transfermarkt.technology",
+        port: "",
+        pathname: "/portrait/header/**",
+      },
+      {
+        protocol: "https",
         hostname: "media.api-sports.io",
       },
       {

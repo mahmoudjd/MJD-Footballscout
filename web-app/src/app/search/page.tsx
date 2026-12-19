@@ -6,6 +6,12 @@ export const metadata: Metadata = {
   description: "Find player profiles and refresh football data on demand.",
 }
 
-export default function SearchPage() {
-  return <SearchPageView />
+export default async function SearchPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ query?: string | string[] }>
+}) {
+  const { query } = await searchParams
+  const initialQuery = typeof query === "string" ? query.trim() : ""
+  return <SearchPageView key={initialQuery} initialQuery={initialQuery} />
 }

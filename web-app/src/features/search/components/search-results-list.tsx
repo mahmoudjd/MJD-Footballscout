@@ -1,9 +1,9 @@
-import { PlayerType } from "@/lib/types/type"
+import { SearchPlayerType } from "@/lib/types/type"
 import { SearchPlayerCard } from "@/features/search/components/SearchPlayerCard"
 import { Panel } from "@/components/ui/panel"
 
 interface SearchResultsListProps {
-  players: PlayerType[]
+  players: SearchPlayerType[]
 }
 
 export function SearchResultsList({ players }: SearchResultsListProps) {
@@ -15,7 +15,11 @@ export function SearchResultsList({ players }: SearchResultsListProps) {
         {players.map((player, index) => (
           <SearchPlayerCard
             player={player}
-            key={player._id || `${player.fullName}-${player.country}-${index}`}
+            key={
+              player._id ||
+              player.transfermarktId ||
+              `${player.fullName}-${player.country}-${index}`
+            }
           />
         ))}
       </div>

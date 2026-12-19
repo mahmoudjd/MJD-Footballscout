@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState, type FormEvent } from "react"
-import Image from "next/image"
+import { PlayerPortrait } from "@/components/ui/player-portrait"
 import Link from "next/link"
 import { useSession } from "next-auth/react"
 import { OutlineIcons } from "@/components/icons/outline-icons"
@@ -24,9 +24,9 @@ import {
   useRecruitmentPipelineMutations,
 } from "@/features/recruitment/hooks/useRecruitmentPipeline"
 import { useToast } from "@/lib/hooks/useToast"
+import { getPipelineMetrics } from "../pipeline-metrics"
 import { RecruitmentToolsPanel } from "@/features/recruitment/components/RecruitmentToolsPanel"
 import { cn } from "@/lib/cn"
-import { getPlayerImageSrc } from "@/lib/player-image"
 import type {
   RecruitmentCandidateInputType,
   RecruitmentCandidateType,
@@ -112,13 +112,11 @@ function PipelineCard({
       <div className="p-3.5">
         <div className="flex min-w-0 items-start gap-3">
           {player ? (
-            <Image
-              src={getPlayerImageSrc(player.image)}
-              alt=""
-              width={44}
-              height={44}
-              className="h-11 w-11 shrink-0 rounded-xl border border-stone-200 bg-emerald-50 object-cover"
+            <PlayerPortrait
+              image={player.image}
+              name={player.name}
               sizes="44px"
+              className="size-11 rounded-xl border border-stone-200"
             />
           ) : (
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-stone-500">
@@ -328,24 +326,7 @@ export function RecruitmentWorkspacePageView() {
       ),
     [candidates],
   )
-  const pipelineMetrics = useMemo(() => {
-    const now = Date.now()
-    const nextWeek = now + 7 * 24 * 60 * 60 * 1000
-    return {
-      active: candidates.filter((candidate) => candidate.stage !== "rejected").length,
-      decisionReady: candidates.filter((candidate) =>
-        ["shortlist", "approval", "negotiation"].includes(candidate.stage),
-      ).length,
-      critical: candidates.filter(
-        (candidate) => candidate.priority === "critical" && candidate.stage !== "rejected",
-      ).length,
-      dueSoon: candidates.filter((candidate) => {
-        if (!candidate.deadline || candidate.stage === "rejected") return false
-        const time = new Date(candidate.deadline).getTime()
-        return !Number.isNaN(time) && time <= nextWeek
-      }).length,
-    }
-  }, [candidates])
+  const pipelineMetrics = useMemo(() => getPipelineMetrics(candidates), [candidates])
 
   const handleCreate = (event: FormEvent) => {
     event.preventDefault()
@@ -378,7 +359,7 @@ export function RecruitmentWorkspacePageView() {
           description="Manage candidates from discovery to negotiation."
           icon="RocketLaunchIcon"
         />
-        <LoginRequiredState callbackUrl="/recruitment" />
+        <LoginRequiredState level="h2" callbackUrl="/recruitment" />
       </PageContainer>
     )
 
@@ -388,7 +369,7 @@ export function RecruitmentWorkspacePageView() {
         title="Recruitment"
         description="A single decision workspace for scouting ownership, deadlines and candidate progression."
         icon="RocketLaunchIcon"
-        badge={`${candidates.length} candidates`}
+        badge={`${candidates.length} ${candidates.length === 1 ? "candidate" : "candidates"}`}
         right={
           <>
             <Link href="/players" className={buttonVariants({ variant: "outline", size: "sm" })}>
@@ -414,177 +395,169 @@ export function RecruitmentWorkspacePageView() {
         ]}
       />
 
-      <Panel>
-        <div className="grid gap-5 xl:grid-cols-[18rem_minmax(0,1fr)] xl:items-end">
-          <div>
-            <Text as="h2" variant="h2">
-              Add candidate
-            </Text>
-            <Text as="p" variant="body" tone="muted" className="mt-2">
-              Start in discovery, set urgency and assign ownership from the candidate card.
-            </Text>
-          </div>
-          <form
-            onSubmit={handleCreate}
-            className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_12rem_auto] lg:items-end"
-          >
-            <div className="space-y-1.5">
-              <label
-                htmlFor="recruitment-player"
-                className="block text-sm font-semibold text-emerald-950"
-              >
-                Add Player
-              </label>
-              <Select
-                id="recruitment-player"
-                value={playerId}
-                onValueChange={setPlayerId}
-                options={availablePlayerOptions}
-                placeholder="Choose a player…"
-                ariaLabel="Add player"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label
-                htmlFor="recruitment-priority"
-                className="block text-sm font-semibold text-emerald-950"
-              >
-                Priority
-              </label>
-              <Select
-                id="recruitment-priority"
-                value={priority}
-                onValueChange={(value) => setPriority(value as RecruitmentPriorityType)}
-                options={priorityOptions}
-                ariaLabel="Priority"
-              />
-            </div>
-            <Button type="submit" disabled={!playerId || mutations.create.isPending}>
-              <OutlineIcons.PlusIcon className="h-4 w-4" aria-hidden="true" />
-              {mutations.create.isPending ? "Adding candidate…" : "Add candidate"}
-            </Button>
-          </form>
-        </div>
-      </Panel>
-
-      {candidatesQuery.isLoading ? (
+      <RecruitmentToolsPanel players={playersQuery.data ?? []} candidates={candidates}>
         <Panel>
-          <StatusState tone="loading" title="Loading recruitment pipeline…" />
-        </Panel>
-      ) : null}
-      {candidatesQuery.isError ? (
-        <Panel>
-          <StatusState
-            tone="error"
-            title="Pipeline could not be loaded"
-            description="Check the backend connection and try again."
-          />
-        </Panel>
-      ) : null}
-      {!candidatesQuery.isLoading && !candidates.length ? (
-        <Panel>
-          <StatusState
-            title="Your recruitment pipeline is empty"
-            description="Add a player above to start the process."
-          />
-        </Panel>
-      ) : null}
-
-      {candidates.length ? (
-        <section aria-labelledby="pipeline-title" className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[18rem_minmax(0,1fr)] xl:items-end">
             <div>
-              <Text id="pipeline-title" as="h2" variant="h2" weight="extrabold">
-                Pipeline
+              <Text as="h2" variant="h2">
+                Add candidate
               </Text>
-              <Text as="p" variant="body" tone="muted" className="mt-1">
-                Update the stage directly on each card. Scroll horizontally to review the full flow.
+              <Text as="p" variant="body" tone="muted" className="mt-2">
+                Start in discovery, set urgency and assign ownership from the candidate card.
               </Text>
             </div>
-            <div className="flex flex-wrap items-center gap-2" aria-label="Pipeline status summary">
-              {stages.map((stage) => (
-                <Chip key={stage.value} tone="neutral" size="xs">
-                  {stage.label} {candidatesByStage.get(stage.value)?.length ?? 0}
-                </Chip>
-              ))}
-            </div>
+            <form
+              onSubmit={handleCreate}
+              className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_12rem_auto] lg:items-end"
+            >
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="recruitment-player"
+                  className="block text-sm font-semibold text-emerald-950"
+                >
+                  Add Player
+                </label>
+                <Select
+                  id="recruitment-player"
+                  value={playerId}
+                  onValueChange={setPlayerId}
+                  options={availablePlayerOptions}
+                  placeholder="Choose a player…"
+                  ariaLabel="Add player"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="recruitment-priority"
+                  className="block text-sm font-semibold text-emerald-950"
+                >
+                  Priority
+                </label>
+                <Select
+                  id="recruitment-priority"
+                  value={priority}
+                  onValueChange={(value) => setPriority(value as RecruitmentPriorityType)}
+                  options={priorityOptions}
+                  ariaLabel="Priority"
+                />
+              </div>
+              <Button type="submit" disabled={!playerId || mutations.create.isPending}>
+                <OutlineIcons.PlusIcon className="h-4 w-4" aria-hidden="true" />
+                {mutations.create.isPending ? "Adding candidate…" : "Add candidate"}
+              </Button>
+            </form>
           </div>
+        </Panel>
 
-          <div className="overflow-x-auto overscroll-x-contain pb-4">
-            <div className="grid min-w-[133rem] grid-cols-7 gap-4">
-              {stages.map((stage) => {
-                const stageCandidates = candidatesByStage.get(stage.value) ?? []
-                return (
-                  <section
-                    key={stage.value}
-                    aria-labelledby={`stage-${stage.value}`}
-                    className={cn(
-                      "min-w-0 rounded-xl border border-stone-200 bg-white p-[18px]",
-                      stage.value === "rejected" && "bg-[#f5f7f6]",
-                    )}
-                  >
-                    <div className="mb-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3
-                          id={`stage-${stage.value}`}
-                          className="font-display text-[22px] leading-none font-bold uppercase"
-                        >
-                          {stage.label}
-                        </h3>
-                        <span className="inline-flex rounded-md bg-[#eef4f1] px-2 py-1 text-xs font-semibold text-[#485550] tabular-nums">
-                          {stageCandidates.length}
-                        </span>
-                      </div>
-                      <Text as="p" variant="caption" tone="muted">
-                        {stage.description}
-                      </Text>
-                    </div>
-                    <div className="space-y-3">
-                      {stageCandidates.map((candidate) => (
-                        <PipelineCard
-                          key={candidate._id}
-                          candidate={candidate}
-                          pending={mutations.update.isPending}
-                          onUpdate={(payload) =>
-                            mutations.update.mutate(
-                              { id: candidate._id, payload },
-                              { onError: () => toast.error("Candidate could not be updated") },
-                            )
-                          }
-                          onDelete={() => setCandidateToDelete(candidate)}
-                        />
-                      ))}
-                      {!stageCandidates.length ? (
-                        <Text
-                          as="p"
-                          variant="caption"
-                          tone="muted"
-                          className="rounded-[9px] border border-dashed border-stone-200 p-4 text-center"
-                        >
-                          No candidates
+        {candidatesQuery.isLoading ? (
+          <Panel>
+            <StatusState tone="loading" title="Loading recruitment pipeline…" />
+          </Panel>
+        ) : null}
+        {candidatesQuery.isError ? (
+          <Panel>
+            <StatusState
+              tone="error"
+              title="Pipeline could not be loaded"
+              description="Check the backend connection and try again."
+            />
+          </Panel>
+        ) : null}
+        {!candidatesQuery.isLoading && !candidatesQuery.isError && !candidates.length ? (
+          <Panel>
+            <StatusState
+              title="Your recruitment pipeline is empty"
+              description="Add a player above to start the process."
+            />
+          </Panel>
+        ) : null}
+
+        {candidates.length ? (
+          <section aria-labelledby="pipeline-title" className="space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <Text id="pipeline-title" as="h2" variant="h2" weight="extrabold">
+                  Pipeline
+                </Text>
+                <Text as="p" variant="body" tone="muted" className="mt-1">
+                  Update the stage directly on each card.
+                </Text>
+              </div>
+              <div
+                className="flex flex-wrap items-center gap-2"
+                aria-label="Pipeline status summary"
+              >
+                {stages.map((stage) => (
+                  <Chip key={stage.value} tone="neutral" size="xs">
+                    {stage.label} {candidatesByStage.get(stage.value)?.length ?? 0}
+                  </Chip>
+                ))}
+              </div>
+            </div>
+
+            <div className="pb-4">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-4">
+                {stages.map((stage) => {
+                  const stageCandidates = candidatesByStage.get(stage.value) ?? []
+                  return (
+                    <section
+                      key={stage.value}
+                      aria-labelledby={`stage-${stage.value}`}
+                      className={cn(
+                        "min-w-0 rounded-xl border border-stone-200 bg-white p-[18px]",
+                        stage.value === "rejected" && "bg-[#f5f7f6]",
+                      )}
+                    >
+                      <div className="mb-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3
+                            id={`stage-${stage.value}`}
+                            className="font-display text-[22px] leading-none font-bold uppercase"
+                          >
+                            {stage.label}
+                          </h3>
+                          <span className="inline-flex rounded-md bg-[#eef4f1] px-2 py-1 text-xs font-semibold text-[#485550] tabular-nums">
+                            {stageCandidates.length}
+                          </span>
+                        </div>
+                        <Text as="p" variant="caption" tone="muted">
+                          {stage.description}
                         </Text>
-                      ) : null}
-                    </div>
-                  </section>
-                )
-              })}
+                      </div>
+                      <div className="space-y-3">
+                        {stageCandidates.map((candidate) => (
+                          <PipelineCard
+                            key={candidate._id}
+                            candidate={candidate}
+                            pending={mutations.update.isPending}
+                            onUpdate={(payload) =>
+                              mutations.update.mutate(
+                                { id: candidate._id, payload },
+                                { onError: () => toast.error("Candidate could not be updated") },
+                              )
+                            }
+                            onDelete={() => setCandidateToDelete(candidate)}
+                          />
+                        ))}
+                        {!stageCandidates.length ? (
+                          <Text
+                            as="p"
+                            variant="caption"
+                            tone="muted"
+                            className="rounded-[9px] border border-dashed border-stone-200 p-4 text-center"
+                          >
+                            No candidates
+                          </Text>
+                        ) : null}
+                      </div>
+                    </section>
+                  )
+                })}
+              </div>
             </div>
-          </div>
-        </section>
-      ) : null}
-
-      <section aria-labelledby="intelligence-title" className="space-y-3">
-        <div>
-          <Text id="intelligence-title" as="h2" variant="h2" weight="extrabold">
-            Recruitment tools
-          </Text>
-          <Text as="p" variant="body" tone="muted" className="mt-1 max-w-3xl">
-            Build reusable scouting standards, replacement scenarios, alerts and club-specific fit
-            models.
-          </Text>
-        </div>
-        <RecruitmentToolsPanel players={playersQuery.data ?? []} candidates={candidates} />
-      </section>
+          </section>
+        ) : null}
+      </RecruitmentToolsPanel>
 
       <ConfirmDialog
         open={Boolean(candidateToDelete)}

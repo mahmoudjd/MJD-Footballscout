@@ -33,7 +33,7 @@ import { LoginRequiredState } from "@/components/ui/login-required-state"
 import { watchlistGuideSections } from "@/features/watchlists/components/watchlists-guide"
 import { queryKeys } from "@/lib/react-query/query-keys"
 
-export function WatchlistsPageView() {
+export function WatchlistsPageView({ initialList = "" }: { initialList?: string }) {
   const { status, data: session } = useSession()
   const isLoggedIn = Boolean(session?.user?.id)
   const queryClient = useQueryClient()
@@ -123,9 +123,11 @@ export function WatchlistsPageView() {
   useEffect(() => {
     if (watchlists.length === 0) return
     if (!selectedWatchlistId || !watchlists.some((item) => item._id === selectedWatchlistId)) {
-      setSelectedWatchlistId(watchlists[0]._id)
+      setSelectedWatchlistId(
+        watchlists.find((list) => list._id === initialList)?._id ?? watchlists[0]._id,
+      )
     }
-  }, [watchlists, selectedWatchlistId])
+  }, [watchlists, selectedWatchlistId, initialList])
 
   useEffect(() => {
     const details = watchlistDetailsQuery.data
@@ -223,6 +225,7 @@ export function WatchlistsPageView() {
           icon="HeartIcon"
         />
         <LoginRequiredState
+          level="h2"
           callbackUrl="/watchlists"
           description="You need an account to manage personal watchlists."
           className="mt-4"
@@ -430,6 +433,7 @@ export function WatchlistsPageView() {
                     isLoggedIn
                     label={`Players on ${selectedWatchlist.name}`}
                     extraColumn={{
+                      wide: true,
                       header: "Order",
                       render: (player) => {
                         const index = selectedWatchlist.players.findIndex(

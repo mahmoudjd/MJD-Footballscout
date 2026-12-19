@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState, type FormEvent } from "react"
+import { useMemo, useState, type ReactNode, type FormEvent } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -25,8 +25,9 @@ import type {
   SavedRecruitmentSearchType,
 } from "@/lib/types/type"
 
-type ToolTab = "templates" | "replacements" | "searches" | "fit"
+type ToolTab = "pipeline" | "templates" | "replacements" | "searches" | "fit"
 const tabs: Array<{ id: ToolTab; label: string }> = [
+  { id: "pipeline", label: "Pipeline" },
   { id: "templates", label: "Scouting Templates" },
   { id: "replacements", label: "Replacement Planner" },
   { id: "searches", label: "Saved Searches & Alerts" },
@@ -139,14 +140,16 @@ function FitResults({
 }
 
 export function RecruitmentToolsPanel({
+  children,
   players,
   candidates,
 }: {
+  children: ReactNode
   players: PlayerType[]
   candidates: RecruitmentCandidateType[]
 }) {
-  const [tab, setTab] = useState<ToolTab>("templates")
-  const query = useRecruitmentWorkspace(true)
+  const [tab, setTab] = useState<ToolTab>("pipeline")
+  const query = useRecruitmentWorkspace(tab !== "pipeline")
   const mutation = useRecruitmentWorkspaceMutation()
   const toast = useToast()
   const workspace = query.data
@@ -167,64 +170,61 @@ export function RecruitmentToolsPanel({
     )
   }
 
-  if (query.isLoading)
-    return (
-      <Panel>
-        <StatusState tone="loading" title="Loading recruitment tools…" />
-      </Panel>
-    )
-  if (!workspace || query.isError)
-    return (
-      <Panel>
-        <StatusState tone="error" title="Recruitment tools could not be loaded" />
-      </Panel>
-    )
-
   return (
-    <Panel spacing="none" className="overflow-hidden">
-      <Tabs value={tab} onValueChange={(value) => setTab(value as ToolTab)}>
-        <div className="border-b border-stone-200 bg-[#f5f7f6] p-3 sm:p-4">
-          <TabsList
-            className="flex w-full gap-1 overflow-x-auto bg-white/80 shadow-sm xl:grid xl:grid-cols-4"
-            aria-label="Recruitment intelligence tools"
-          >
-            {tabs.map((item) => (
-              <TabsTrigger key={item.id} value={item.id} className="shrink-0 xl:w-full">
-                {item.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-        <TabsContent value="templates" className="m-0 p-4 sm:p-6">
-          <TemplatesPanel
-            templates={workspace.templates}
-            onSave={(templates) => save({ templates }, "Scouting templates updated")}
-          />
-        </TabsContent>
-        <TabsContent value="replacements" className="m-0 p-4 sm:p-6">
-          <ReplacementPanel
-            players={players}
-            plans={workspace.replacementPlans}
-            onSave={(replacementPlans) => save({ replacementPlans }, "Replacement plan updated")}
-          />
-        </TabsContent>
-        <TabsContent value="searches" className="m-0 p-4 sm:p-6">
-          <SearchesPanel
-            players={players}
-            searches={workspace.savedSearches}
-            onSave={(savedSearches) => save({ savedSearches }, "Saved searches updated")}
-          />
-        </TabsContent>
-        <TabsContent value="fit" className="m-0 p-4 sm:p-6">
-          <FitPanel
-            players={players}
-            candidates={candidates}
-            profiles={workspace.fitProfiles}
-            onSave={(fitProfiles) => save({ fitProfiles }, "Fit profile updated")}
-          />
-        </TabsContent>
-      </Tabs>
-    </Panel>
+    <Tabs value={tab} onValueChange={(value) => setTab(value as ToolTab)}>
+      <TabsList className="w-full" aria-label="Recruitment intelligence tools">
+        {tabs.map((item) => (
+          <TabsTrigger key={item.id} value={item.id}>
+            {item.label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      <TabsContent value="pipeline" forceMount className="space-y-6 data-[state=inactive]:hidden">
+        {children}
+      </TabsContent>
+      {tab !== "pipeline" ? (
+        <Panel spacing="none" className="mt-4 overflow-hidden">
+          {query.isLoading ? (
+            <StatusState tone="loading" title="Loading recruitment tools…" />
+          ) : !workspace || query.isError ? (
+            <StatusState tone="error" title="Recruitment tools could not be loaded" />
+          ) : (
+            <>
+              <TabsContent value="templates" className="m-0 p-4 sm:p-6">
+                <TemplatesPanel
+                  templates={workspace.templates}
+                  onSave={(templates) => save({ templates }, "Scouting templates updated")}
+                />
+              </TabsContent>
+              <TabsContent value="replacements" className="m-0 p-4 sm:p-6">
+                <ReplacementPanel
+                  players={players}
+                  plans={workspace.replacementPlans}
+                  onSave={(replacementPlans) =>
+                    save({ replacementPlans }, "Replacement plan updated")
+                  }
+                />
+              </TabsContent>
+              <TabsContent value="searches" className="m-0 p-4 sm:p-6">
+                <SearchesPanel
+                  players={players}
+                  searches={workspace.savedSearches}
+                  onSave={(savedSearches) => save({ savedSearches }, "Saved searches updated")}
+                />
+              </TabsContent>
+              <TabsContent value="fit" className="m-0 p-4 sm:p-6">
+                <FitPanel
+                  players={players}
+                  candidates={candidates}
+                  profiles={workspace.fitProfiles}
+                  onSave={(fitProfiles) => save({ fitProfiles }, "Fit profile updated")}
+                />
+              </TabsContent>
+            </>
+          )}
+        </Panel>
+      ) : null}
+    </Tabs>
   )
 }
 
