@@ -15,7 +15,7 @@ import {
 } from "@/features/players/components/player-utils"
 import { getPlayerImageSrc } from "@/lib/player-image"
 
-const cardWidthClassName = "w-[62%] shrink-0 sm:w-[calc((100%-40px)/3)] lg:w-[calc((100%-60px)/4)]"
+const cardWidthClassName = "w-[200px] shrink-0"
 
 const arrowClassName =
   "inline-flex h-10 w-10 items-center justify-center rounded-lg text-stone-500 transition-colors hover:bg-emerald-50 hover:text-emerald-950 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
@@ -71,7 +71,9 @@ export function RadarRow() {
         {isLoading
           ? Array.from({ length: 3 }).map((_, index) => (
               <li key={index} className={cardWidthClassName}>
-                <Skeleton className="aspect-[4/5] w-full rounded-xl" />
+                <Skeleton className="h-[200px] w-[200px] rounded-xl" />
+                <Skeleton className="mt-3 h-5 w-3/4 rounded" />
+                <Skeleton className="mt-2 h-4 w-1/2 rounded" />
               </li>
             ))
           : players.map((player) => {
@@ -80,26 +82,27 @@ export function RadarRow() {
                 <li key={player._id} className={`${cardWidthClassName} snap-start`}>
                   <Link
                     href={`/players/${player._id}`}
-                    className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-emerald-950 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3888fa]"
+                    className="group block rounded-xl focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3888fa]"
                   >
-                    <Image
-                      src={getPlayerImageSrc(player.image)}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 320px, (min-width: 640px) 33vw, 62vw"
-                      className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none"
-                    />
-                    <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 via-black/35 to-transparent p-4 pt-16 text-white">
-                      <span className="font-display block text-[24px] leading-none font-bold tracking-[-0.016em] uppercase">
+                    <span className="relative block h-[200px] w-[200px] overflow-hidden rounded-xl border border-stone-200 bg-emerald-50">
+                      <Image
+                        src={getPlayerImageSrc(player.image)}
+                        alt=""
+                        fill
+                        sizes="200px"
+                        className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+                      />
+                    </span>
+                    <span className="mt-3 block">
+                      <span className="font-display block truncate text-[22px] leading-none font-bold tracking-[-0.016em] text-emerald-950 uppercase group-hover:text-emerald-700">
                         {name}
                       </span>
-                      <span className="mt-1.5 flex items-center gap-2 text-[12px] font-medium text-white/85">
-                        <span className="truncate">{toText(player.currentClub, "Free agent")}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{normalizePosition(player.position)}</span>
-                        <span className="ml-auto rounded-[5px] bg-white/15 px-2 py-0.5 font-bold text-white tabular-nums">
-                          ELO {formatElo(player.elo)}
-                        </span>
+                      <span className="mt-1.5 block truncate text-[12px] font-medium text-stone-500">
+                        {toText(player.currentClub, "Free agent")} ·{" "}
+                        {normalizePosition(player.position)}
+                      </span>
+                      <span className="mt-2 inline-block rounded-[5px] bg-[#e3f6eb] px-2 py-0.5 text-[12px] font-bold text-[#00673e] tabular-nums">
+                        ELO {formatElo(player.elo)}
                       </span>
                     </span>
                   </Link>
