@@ -77,7 +77,7 @@ export function Select({
       <SelectPrimitive.Trigger
         id={id}
         className={cn(
-          "inline-flex min-h-[43px] w-full touch-manipulation items-center justify-between rounded-[9px] border px-3 py-2.5 text-base font-normal sm:text-sm transition-[border-color,box-shadow,background-color] [-webkit-tap-highlight-color:transparent] focus-visible:border-emerald-600 focus-visible:ring-3 focus-visible:ring-emerald-600/15 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-stone-100 disabled:opacity-70",
+          "inline-flex min-h-[43px] w-full touch-manipulation items-center justify-between rounded-[9px] border px-3 py-2.5 text-base font-normal transition-[border-color,box-shadow,background-color] [-webkit-tap-highlight-color:transparent] focus-visible:border-emerald-600 focus-visible:ring-3 focus-visible:ring-emerald-600/15 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-stone-100 disabled:opacity-70 sm:text-sm",
           toneClasses.trigger,
           triggerClassName,
         )}

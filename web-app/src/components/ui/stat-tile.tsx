@@ -23,21 +23,11 @@ export function StatTile({ label, value, className, tone = "default" }: StatTile
   }[tone]
 
   return (
-    <div
-      className={cn(
-        "rounded-xl border p-4",
-        toneClasses.container,
-        className,
-      )}
-    >
+    <div className={cn("rounded-xl border p-4", toneClasses.container, className)}>
       <Text as="p" variant="overline" className={toneClasses.label}>
         {label}
       </Text>
-      <Text
-        as="p"
-        variant="h2"
-        className={cn("mt-2 tabular-nums", toneClasses.value)}
-      >
+      <Text as="p" variant="h2" className={cn("mt-2 tabular-nums", toneClasses.value)}>
         {value}
       </Text>
     </div>

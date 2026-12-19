@@ -1,3 +1,4 @@
+import Image from "next/image"
 import type { PropsWithChildren } from "react"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/cn"
@@ -8,33 +9,38 @@ interface AuthCardProps extends PropsWithChildren {
   className?: string
 }
 
+/** v2 `.authbox`: photo on the left from md, form column on the right. */
 export function AuthCard({ title, description, className, children }: AuthCardProps) {
   return (
     <section
       className={cn(
-        "relative mx-auto my-8 w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-xl border border-stone-200 bg-white p-5 pt-7 sm:my-12 sm:p-8 sm:pt-10",
+        "mx-auto my-[4vh] grid w-[calc(100%-2rem)] max-w-[940px] overflow-hidden rounded-[20px] bg-white shadow-[0_16px_65px_#1116220d] md:grid-cols-[40%_60%] lg:grid-cols-2",
         className,
       )}
     >
-      <div
-        className="absolute inset-x-0 top-0 h-1.5 bg-emerald-600"
-        aria-hidden="true"
-      />
-      <header className="mb-7">
-        <Text
-          as="h1"
-          variant="h1"
-          weight="extrabold"
-          className="text-2xl text-emerald-950 sm:text-3xl"
-        >
-          {title}
-        </Text>
-        <Text as="p" variant="body" className="mt-2 text-stone-500">
-          {description}
-        </Text>
-      </header>
-
-      {children}
+      <div className="relative hidden min-h-[510px] md:block" aria-hidden="true">
+        <Image
+          src="/backgrounds/7.jpg"
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 470px, 40vw"
+          className="object-cover object-[76%_10%]"
+        />
+      </div>
+      <div className="grid content-center p-[clamp(22px,4vw,55px)]">
+        <header className="mb-6">
+          <Text as="p" variant="overline" tone="muted">
+            MJD Football Scout
+          </Text>
+          <Text as="h1" variant="h1" className="mt-2">
+            {title}
+          </Text>
+          <Text as="p" variant="body" tone="muted" className="mt-2">
+            {description}
+          </Text>
+        </header>
+        {children}
+      </div>
     </section>
   )
 }

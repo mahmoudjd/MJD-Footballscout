@@ -40,7 +40,10 @@ export function CardSection({
 }) {
   return (
     <section
-      className={cn("min-w-0 rounded-xl border border-stone-200 bg-white p-[18px] sm:p-[23px]", className)}
+      className={cn(
+        "min-w-0 rounded-xl border border-stone-200 bg-white p-[18px] sm:p-[23px]",
+        className,
+      )}
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="text-[26px] lg:text-[32px]">{title}</h2>

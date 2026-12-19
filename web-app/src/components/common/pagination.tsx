@@ -30,7 +30,10 @@ const Pagination = ({ currentPage, totalPages, renderElementsOfPage }: Props) =>
   }
 
   return (
-    <nav className="mt-4 flex flex-wrap items-center justify-center gap-1.5 tabular-nums" aria-label="Pagination">
+    <nav
+      className="mt-4 flex flex-wrap items-center justify-center gap-1.5 tabular-nums"
+      aria-label="Pagination"
+    >
       <Button
         variant="outline"
         size="xs"

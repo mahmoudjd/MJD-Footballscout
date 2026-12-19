@@ -55,14 +55,22 @@ export default function PlayerHistory({ playerId }: { playerId: string }) {
                     <span>{formatDate(entry.timestamp)}</span>
                     <span className="tabular-nums">
                       {delta !== 0 ? (
-                        <span className={cn("mr-2 text-xs", delta > 0 ? "text-emerald-700" : "text-[#b42230]")}>
+                        <span
+                          className={cn(
+                            "mr-2 text-xs",
+                            delta > 0 ? "text-emerald-700" : "text-[#b42230]",
+                          )}
+                        >
                           {formatDelta(delta)}
                         </span>
                       ) : null}
                       <b>{elo}</b>
                     </span>
                   </div>
-                  <div className="mt-[7px] h-[7px] overflow-hidden rounded-lg bg-[#edf0f5]" aria-hidden="true">
+                  <div
+                    className="mt-[7px] h-[7px] overflow-hidden rounded-lg bg-[#edf0f5]"
+                    aria-hidden="true"
+                  >
                     <div
                       className="h-full rounded-lg bg-emerald-600"
                       style={{ width: `${Math.max(0, Math.min(100, elo))}%` }}
@@ -87,7 +95,9 @@ export default function PlayerHistory({ playerId }: { playerId: string }) {
                 <>
                   {entry.newValue || "-"}
                   {entry.oldValue ? (
-                    <span className="block text-xs font-normal text-stone-500">from {entry.oldValue}</span>
+                    <span className="block text-xs font-normal text-stone-500">
+                      from {entry.oldValue}
+                    </span>
                   ) : null}
                 </>
               ),
@@ -118,7 +128,8 @@ export default function PlayerHistory({ playerId }: { playerId: string }) {
                 key={`${alert.type}-${String(alert.timestamp)}-${index}`}
                 className={cn(
                   "rounded-[9px] border px-3 py-2 text-sm",
-                  alertToneClasses[alert.severity as keyof typeof alertToneClasses] ?? alertToneClasses.low,
+                  alertToneClasses[alert.severity as keyof typeof alertToneClasses] ??
+                    alertToneClasses.low,
                 )}
               >
                 <p className="font-medium">{alert.message}</p>

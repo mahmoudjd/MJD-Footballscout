@@ -1,10 +1,8 @@
 import React, { memo, useMemo, useState } from "react"
-import { SolidIcons } from "@/components/icons/solid-icons"
 import { OutlineIcons } from "@/components/icons/outline-icons"
 import { Select } from "@/components/ui/select"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Button } from "@/components/ui/button"
-import { Text } from "@/components/ui/text"
 import { Input } from "@/components/ui/input"
 
 interface Props {

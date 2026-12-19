@@ -157,30 +157,26 @@ export function PlayerSearchPanel() {
       </Panel>
 
       {isPending && (
-        <StatusState
-            tone="loading"
-            title="Searching players"
-            description="Please wait a moment."
-          />
+        <StatusState tone="loading" title="Searching players" description="Please wait a moment." />
       )}
 
       {isSearchingError && !isPending ? (
         <StatusState
-            tone="error"
-            title="Search is temporarily unavailable"
-            description="The search service could not be reached. Please try again."
-            action={
-              <Button type="button" onClick={handleSearch} variant="primary" size="md">
-                Try again
-              </Button>
-            }
-          />
+          tone="error"
+          title="Search is temporarily unavailable"
+          description="The search service could not be reached. Please try again."
+          action={
+            <Button type="button" onClick={handleSearch} variant="primary" size="md">
+              Try again
+            </Button>
+          }
+        />
       ) : hasSearched && results.length === 0 && !isPending ? (
         <StatusState
-            tone="empty"
-            title="No matching players found"
-            description="Please check the spelling and try again."
-          />
+          tone="empty"
+          title="No matching players found"
+          description="Please check the spelling and try again."
+        />
       ) : (
         <SearchResultsList players={results} />
       )}

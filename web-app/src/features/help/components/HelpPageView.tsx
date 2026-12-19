@@ -1,6 +1,5 @@
 import Link from "next/link"
 import { OutlineIcons } from "@/components/icons/outline-icons"
-import { ActionLink } from "@/components/ui/action-link"
 import { Chip } from "@/components/ui/chip"
 import { PageContainer } from "@/components/ui/page-container"
 import { Panel } from "@/components/ui/panel"
@@ -40,40 +39,25 @@ export function HelpPageView() {
   return (
     <PageContainer className="space-y-6" size="wide">
       <SectionHeader
-        title="Help Center"
+        title="Help center"
         description="Learn the scouting workflow, find quick answers and review the latest improvements."
         icon="QuestionMarkCircleIcon"
-        badge="FAQ & Updates"
         level="h1"
       />
 
-      <nav aria-label="Help topics" className="grid gap-3 sm:grid-cols-3">
-        {quickLinks.map((item) => {
-          const Icon = OutlineIcons[item.icon]
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="group flex min-w-0 touch-manipulation items-start gap-3 rounded-xl border border-stone-200 bg-white p-4 transition-[border-color,box-shadow,transform] hover:border-emerald-700/25 focus-visible:ring-2 focus-visible:ring-lime-500 focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transform-none"
-            >
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 transition-colors group-hover:bg-lime-200">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <Text as="span" weight="bold" className="block text-emerald-950">
-                  {item.title}
-                </Text>
-                <Text
-                  as="span"
-                  variant="caption"
-                  className="mt-1 block text-pretty text-stone-500"
-                >
-                  {item.description}
-                </Text>
-              </span>
-            </Link>
-          )
-        })}
+      <nav
+        aria-label="Help topics"
+        className="flex gap-[26px] overflow-x-auto border-b border-stone-200"
+      >
+        {quickLinks.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="-mb-px inline-flex min-h-11 shrink-0 items-center border-b-[3px] border-transparent pt-3 pb-3 text-sm font-semibold whitespace-nowrap text-stone-500 hover:border-emerald-600 hover:text-emerald-700 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+          >
+            {item.title}
+          </Link>
+        ))}
       </nav>
 
       <section
@@ -99,36 +83,23 @@ export function HelpPageView() {
         <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {helpSteps.map((step, index) => (
             <li key={step.title} className="min-w-0">
-              <Panel className="flex h-full flex-col" tone="soft">
-                <div className="flex items-center justify-between gap-3">
-                  <Chip tone="emerald">Step {index + 1}</Chip>
-                  <span
-                    className="text-3xl font-black text-emerald-950/10 tabular-nums"
-                    aria-hidden="true"
-                  >
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </div>
-                <Text
-                  as="h3"
-                  variant="title"
-                  weight="bold"
-                  className="mt-4 text-pretty text-emerald-950"
-                >
+              <Panel className="flex h-full flex-col">
+                <Text as="p" variant="overline" tone="muted">
+                  Step {index + 1}
+                </Text>
+                <Text as="h3" variant="h3" className="mt-3 text-pretty">
                   {step.title}
                 </Text>
                 <Text as="p" className="mt-2 flex-1 text-pretty text-stone-500">
                   {step.description}
                 </Text>
-                <ActionLink
+                <Link
                   href={step.href}
-                  variant="outline"
-                  size="sm"
-                  fullWidth={false}
-                  className="mt-5 self-start"
+                  className="mt-5 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-emerald-700 hover:text-emerald-800 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
                 >
                   {step.action}
-                </ActionLink>
+                  <OutlineIcons.ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
+                </Link>
               </Panel>
             </li>
           ))}
@@ -168,21 +139,21 @@ export function HelpPageView() {
                 </Text>
               </div>
 
-              <div className="space-y-2">
+              <div>
                 {group.items.map((item) => (
                   <details
                     key={item.id}
                     id={item.id}
-                    className="group scroll-mt-28 rounded-xl border border-stone-200 bg-emerald-50/35 open:bg-white open:"
+                    className="group scroll-mt-28 border-b border-stone-200 last:border-0"
                   >
-                    <summary className="flex min-h-12 cursor-pointer touch-manipulation list-none items-center justify-between gap-3 rounded-xl px-4 py-3 font-bold text-emerald-950 transition-colors hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-lime-500 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+                    <summary className="flex min-h-12 cursor-pointer touch-manipulation list-none items-center justify-between gap-3 py-3 font-semibold text-emerald-950 hover:text-emerald-700 focus-visible:outline-3 focus-visible:outline-[#3888fa] [&::-webkit-details-marker]:hidden">
                       <span className="min-w-0 text-pretty">{item.question}</span>
                       <OutlineIcons.ChevronDownIcon
                         className="h-4 w-4 shrink-0 text-emerald-700 transition-transform group-open:rotate-180 motion-reduce:transition-none"
                         aria-hidden="true"
                       />
                     </summary>
-                    <div className="border-t border-stone-200 px-4 py-4">
+                    <div className="pb-4">
                       <Text as="p" className="text-pretty text-stone-600">
                         {item.answer}
                       </Text>
@@ -258,7 +229,7 @@ export function HelpPageView() {
                       {release.highlights.map((highlight) => (
                         <li key={highlight} className="flex min-w-0 items-start gap-2">
                           <span
-                            className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-lime-500"
+                            className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600"
                             aria-hidden="true"
                           />
                           <span className="text-pretty">{highlight}</span>

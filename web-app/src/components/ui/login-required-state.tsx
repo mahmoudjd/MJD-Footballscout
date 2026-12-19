@@ -1,7 +1,6 @@
+import { OutlineIcons } from "@/components/icons/outline-icons"
 import { ActionLink } from "@/components/ui/action-link"
-import { Panel } from "@/components/ui/panel"
-import { StatusState } from "@/components/ui/status-state"
-import { cn } from "@/lib/cn"
+import { PageState } from "@/components/ui/page-state"
 
 interface LoginRequiredStateProps {
   callbackUrl: string
@@ -13,23 +12,27 @@ interface LoginRequiredStateProps {
 
 export function LoginRequiredState({
   callbackUrl,
-  title = "Login required",
-  description = "You need to sign in to continue.",
-  buttonLabel = "Go to login",
+  title = "Sign in to continue",
+  description = "Sign in to manage your watchlists, squads and recruitment.",
+  buttonLabel = "Sign in",
   className,
 }: LoginRequiredStateProps) {
   return (
-    <Panel className={cn("space-y-4 text-center", className)}>
-      <StatusState tone="empty" title={title} description={description} />
-      <ActionLink
-        href={`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`}
-        variant="primary"
-        size="md"
-        fullWidth={false}
-        className="mx-auto"
-      >
-        {buttonLabel}
-      </ActionLink>
-    </Panel>
+    <PageState
+      icon={OutlineIcons.LockClosedIcon}
+      title={title}
+      description={description}
+      className={className}
+      action={
+        <ActionLink
+          href={`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`}
+          size="md"
+          fullWidth={false}
+        >
+          {buttonLabel}
+          <OutlineIcons.ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
+        </ActionLink>
+      }
+    />
   )
 }

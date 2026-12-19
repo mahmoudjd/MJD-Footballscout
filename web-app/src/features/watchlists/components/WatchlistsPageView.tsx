@@ -271,7 +271,9 @@ export function WatchlistsPageView() {
                   aria-current={isActive ? "true" : undefined}
                   className={cn(
                     "flex min-h-11 w-full items-center justify-between gap-3 py-3 text-left text-sm first:pt-0 focus-visible:outline-3 focus-visible:outline-[#3888fa]",
-                    isActive ? "font-bold text-[#05684e]" : "font-medium text-emerald-950 hover:text-emerald-700",
+                    isActive
+                      ? "font-bold text-[#05684e]"
+                      : "font-medium text-emerald-950 hover:text-emerald-700",
                   )}
                 >
                   <span className="min-w-0 truncate">{watchlist.name}</span>
@@ -283,7 +285,10 @@ export function WatchlistsPageView() {
             })}
           </div>
 
-          <form className="space-y-3 border-t border-stone-200 pt-5" onSubmit={handleCreateWatchlist}>
+          <form
+            className="space-y-3 border-t border-stone-200 pt-5"
+            onSubmit={handleCreateWatchlist}
+          >
             <Text as="h3" variant="h3">
               New board
             </Text>
@@ -318,7 +323,6 @@ export function WatchlistsPageView() {
               Create board
             </Button>
           </form>
-
         </Panel>
 
         <Panel className="min-w-0 space-y-5">
@@ -360,31 +364,31 @@ export function WatchlistsPageView() {
                     aria-hidden="true"
                   />
                 </summary>
-              <form className="space-y-3 px-4" onSubmit={handleUpdateWatchlist}>
-                <FormField label="Watchlist Name" htmlFor="edit-watchlist-name" required>
-                  <Input
-                    id="edit-watchlist-name"
-                    name="editWatchlistName"
-                    value={editName}
-                    onChange={(event) => setEditName(event.target.value)}
-                    autoComplete="off"
-                    required
-                  />
-                </FormField>
-                <FormField label="Description" htmlFor="edit-watchlist-description">
-                  <Textarea
-                    id="edit-watchlist-description"
-                    name="editWatchlistDescription"
-                    value={editDescription}
-                    onChange={(event) => setEditDescription(event.target.value)}
-                    autoComplete="off"
-                    className="h-20"
-                  />
-                </FormField>
-                <Button type="submit" variant="primary" disabled={!canUpdate}>
-                  Save changes
-                </Button>
-              </form>
+                <form className="space-y-3 px-4" onSubmit={handleUpdateWatchlist}>
+                  <FormField label="Watchlist Name" htmlFor="edit-watchlist-name" required>
+                    <Input
+                      id="edit-watchlist-name"
+                      name="editWatchlistName"
+                      value={editName}
+                      onChange={(event) => setEditName(event.target.value)}
+                      autoComplete="off"
+                      required
+                    />
+                  </FormField>
+                  <FormField label="Description" htmlFor="edit-watchlist-description">
+                    <Textarea
+                      id="edit-watchlist-description"
+                      name="editWatchlistDescription"
+                      value={editDescription}
+                      onChange={(event) => setEditDescription(event.target.value)}
+                      autoComplete="off"
+                      className="h-20"
+                    />
+                  </FormField>
+                  <Button type="submit" variant="primary" disabled={!canUpdate}>
+                    Save changes
+                  </Button>
+                </form>
               </details>
 
               <div>
@@ -428,7 +432,9 @@ export function WatchlistsPageView() {
                     extraColumn={{
                       header: "Order",
                       render: (player) => {
-                        const index = selectedWatchlist.players.findIndex((p) => p._id === player._id)
+                        const index = selectedWatchlist.players.findIndex(
+                          (p) => p._id === player._id,
+                        )
                         const name = player.name
                         return (
                           <div className="flex items-center gap-0.5">

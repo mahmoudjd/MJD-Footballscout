@@ -37,7 +37,8 @@ const ENTRIES = [
   {
     name: "mjd-login-device-id-v1",
     type: "Local storage",
-    purpose: "Random device ID used to recognise this browser and detect sign-ins from new devices.",
+    purpose:
+      "Random device ID used to recognise this browser and detect sign-ins from new devices.",
     duration: "Until you clear site data",
   },
 ] as const
@@ -51,9 +52,10 @@ export default function CookiePolicyPage() {
       <section>
         <h2>1. What we store in your browser</h2>
         <p>
-          All entries below are strictly necessary and therefore exempt from consent under § 25(2) No. 2 TDDDG /
-          Art. 5(3) ePrivacy Directive. The legal basis for the related processing is Art. 6(1)(b) and (f) GDPR.
-          On HTTPS the session cookies carry a <code>__Secure-</code> or <code>__Host-</code> prefix.
+          All entries below are strictly necessary and therefore exempt from consent under § 25(2)
+          No. 2 TDDDG / Art. 5(3) ePrivacy Directive. The legal basis for the related processing is
+          Art. 6(1)(b) and (f) GDPR. On HTTPS the session cookies carry a <code>__Secure-</code> or{" "}
+          <code>__Host-</code> prefix.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
@@ -83,25 +85,25 @@ export default function CookiePolicyPage() {
       <section>
         <h2>2. Performance measurement</h2>
         <p>
-          Vercel Speed Insights measures page load performance without setting cookies or storing anything on your
-          device. See section 6 of our <a href="/privacy">Privacy Policy</a>.
+          Vercel Speed Insights measures page load performance without setting cookies or storing
+          anything on your device. See section 6 of our <a href="/privacy">Privacy Policy</a>.
         </p>
       </section>
 
       <section>
         <h2>3. Mobile apps</h2>
         <p>
-          The iOS and Android apps use no cookies. Sign-in tokens are stored in the device&apos;s secure
-          keychain/keystore and are removed when you sign out or uninstall the app.
+          The iOS and Android apps use no cookies. Sign-in tokens are stored in the device&apos;s
+          secure keychain/keystore and are removed when you sign out or uninstall the app.
         </p>
       </section>
 
       <section>
         <h2>4. Managing cookies</h2>
         <p>
-          You can view, delete or block cookies and site data in your browser settings at any time. If you block
-          the strictly necessary entries, you will not be able to sign in. More on how we handle your data:{" "}
-          <a href="/privacy">Privacy Policy</a>.
+          You can view, delete or block cookies and site data in your browser settings at any time.
+          If you block the strictly necessary entries, you will not be able to sign in. More on how
+          we handle your data: <a href="/privacy">Privacy Policy</a>.
         </p>
       </section>
     </LegalLayout>

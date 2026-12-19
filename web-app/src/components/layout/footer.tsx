@@ -20,7 +20,9 @@ export function Footer() {
         appShellWidthClassName,
       )}
     >
-      <p className="w-full sm:mr-auto sm:w-auto">&copy; {new Date().getFullYear()} MJD Football Scout</p>
+      <p className="w-full sm:mr-auto sm:w-auto">
+        &copy; {new Date().getFullYear()} MJD Football Scout
+      </p>
       <nav aria-label="Footer" className="contents">
         {footerLinks.map((item) => (
           <Link

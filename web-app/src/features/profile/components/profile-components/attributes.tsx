@@ -22,7 +22,10 @@ export function AttributeBars({ attributes }: { attributes: AttributeType[] }) {
             aria-valuemax={100}
             aria-valuenow={attribute.score}
           >
-            <div className="h-full rounded-lg bg-emerald-600" style={{ width: `${attribute.score}%` }} />
+            <div
+              className="h-full rounded-lg bg-emerald-600"
+              style={{ width: `${attribute.score}%` }}
+            />
           </div>
         </div>
       ))}
