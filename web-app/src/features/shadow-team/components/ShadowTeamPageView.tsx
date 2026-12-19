@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState, type FormEvent } from "react"
-import Image from "next/image"
+import { PlayerPortrait } from "@/components/ui/player-portrait"
 import Link from "next/link"
 import { useSession } from "next-auth/react"
 import { useDebounce } from "@/lib/hooks/useDebounce"
@@ -24,7 +24,6 @@ import {
 } from "@/features/shadow-team/hooks/useShadowTeams"
 import { cn } from "@/lib/cn"
 import { useToast } from "@/lib/hooks/useToast"
-import { getPlayerImageSrc } from "@/lib/player-image"
 import type {
   PlayerReferenceType,
   ShadowTeamAssignmentType,
@@ -93,7 +92,7 @@ function PitchSlot({
       aria-pressed={selected}
       aria-label={`${slot.label}: ${primary ? playerLabel(primary) : "empty"}`}
       className={cn(
-        "group absolute z-10 flex w-[5.4rem] -translate-x-1/2 -translate-y-1/2 touch-manipulation flex-col items-center gap-[3px] rounded-[9px] p-1 text-center text-white focus-visible:outline-3 focus-visible:outline-[#3888fa] sm:w-[6.5rem]",
+        "group absolute z-10 flex w-[16%] max-w-[6.5rem] -translate-x-1/2 -translate-y-1/2 touch-manipulation flex-col items-center gap-[3px] rounded-[9px] py-0.5 text-center text-white focus-visible:outline-3 focus-visible:outline-[#3888fa]",
         selected && "bg-white/12",
       )}
       style={{ left: `${slot.x}%`, top: `${slot.y}%` }}
@@ -102,16 +101,15 @@ function PitchSlot({
         <>
           <span
             className={cn(
-              "relative block h-10 w-10 rounded-full outline-2 outline-white sm:h-12 sm:w-12",
+              "relative block size-9 rounded-full outline-2 outline-white sm:h-12 sm:w-12",
               selected ? "outline-[3px] outline-[#9ff2c6]" : "group-hover:outline-[#9ff2c6]",
             )}
           >
-            <Image
-              src={getPlayerImageSrc(primary.image)}
-              alt=""
-              fill
-              sizes="(min-width: 640px) 48px, 40px"
-              className="rounded-full bg-white object-cover object-top"
+            <PlayerPortrait
+              image={primary.image}
+              name={primary.name}
+              sizes="(min-width: 640px) 48px, 36px"
+              className="size-full rounded-full bg-white text-sm"
             />
             <span className="absolute -right-1 -bottom-1 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[10px] leading-none font-bold text-emerald-950">
               {playerNumber(primary)}
@@ -126,7 +124,7 @@ function PitchSlot({
         <>
           <span
             className={cn(
-              "flex h-10 w-10 items-center justify-center rounded-full border border-dashed border-white/80 text-lg leading-none sm:h-12 sm:w-12",
+              "flex size-9 items-center justify-center rounded-full border border-dashed border-white/80 text-lg leading-none sm:h-12 sm:w-12",
               selected && "border-solid border-[#9ff2c6] bg-white/10",
             )}
             aria-hidden="true"
@@ -137,7 +135,7 @@ function PitchSlot({
         </>
       )}
       {players.length > 1 ? (
-        <span className="rounded-[5px] bg-white/90 px-1.5 text-[10px] font-bold text-emerald-950">
+        <span className="absolute -top-1 -right-1 rounded-[5px] bg-white/90 px-1.5 text-[10px] font-bold text-emerald-950">
           +{players.length - 1}
         </span>
       ) : null}
@@ -275,6 +273,7 @@ export function ShadowTeamPageView() {
           icon="Squares2X2Icon"
         />
         <LoginRequiredState
+          level="h2"
           callbackUrl="/shadow-team"
           description="Sign in to create and save your squads."
         />
@@ -291,7 +290,7 @@ export function ShadowTeamPageView() {
         badge={`${teams.length} ${teams.length === 1 ? "team" : "teams"}`}
       />
 
-      <div className="grid gap-6 xl:grid-cols-[19rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[19rem_minmax(0,1fr)]">
         <aside className="space-y-4">
           <Panel>
             <Text as="h2" variant="h3" weight="bold">
@@ -385,7 +384,7 @@ export function ShadowTeamPageView() {
           </Panel>
         </aside>
 
-        <main className="min-w-0 space-y-5">
+        <div className="min-w-0 space-y-5">
           {!selectedTeamId && !teamsQuery.isLoading ? (
             <Panel>
               <StatusState
@@ -491,7 +490,7 @@ export function ShadowTeamPageView() {
                 />
               </div>
 
-              <div className="grid gap-5 2xl:grid-cols-[minmax(0,1.35fr)_minmax(21rem,0.65fr)]">
+              <div className="grid grid-cols-1 gap-5 2xl:grid-cols-[minmax(0,1.35fr)_minmax(21rem,0.65fr)]">
                 <Panel spacing="compact">
                   <div className="mb-3 flex items-center justify-between gap-3 px-1">
                     <div>
@@ -506,7 +505,7 @@ export function ShadowTeamPageView() {
                       {detail.formation}
                     </span>
                   </div>
-                  <div className="relative aspect-[3/4] min-h-[34rem] overflow-hidden rounded-xl bg-[repeating-linear-gradient(#ffffff08_0_10%,transparent_10%_20%),linear-gradient(#14624d,#14624d)] sm:aspect-[1.17] sm:min-h-[420px]">
+                  <div className="relative min-h-[39rem] w-full min-w-0 overflow-hidden rounded-xl bg-[repeating-linear-gradient(#ffffff08_0_10%,transparent_10%_20%),linear-gradient(#14624d,#14624d)] sm:aspect-[1.17] sm:min-h-[43rem]">
                     <div
                       className="absolute inset-[4%] border border-white/35"
                       aria-hidden="true"
@@ -732,7 +731,7 @@ export function ShadowTeamPageView() {
               </div>
             </>
           ) : null}
-        </main>
+        </div>
       </div>
 
       <ConfirmDialog

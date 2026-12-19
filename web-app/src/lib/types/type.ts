@@ -21,7 +21,35 @@ export const TransferSchema = z.object({
   amount: z.string(),
 })
 
+export const PerformanceSchema = z.object({
+  asOf: z.string(),
+  appearances: z.number(),
+  minutes: z.number(),
+  goals: z.number(),
+  assists: z.number(),
+  yellowCards: z.number(),
+  redCards: z.number(),
+  ratedGames: z.number(),
+  starts: z.number(),
+  captainGames: z.number(),
+  wins: z.number(),
+  scoringGames: z.number(),
+  cardFree: z.number(),
+  rawElo: z.number().optional(),
+  matchIndicators: z.boolean().optional(),
+})
+
+export const ExternalRatingSchema = z.object({
+  playerId: z.string(),
+  elo: z.number(),
+  fetchedAt: z.string(),
+})
+
 export const PlayerSchema = z.object({
+  performance: PerformanceSchema.optional(),
+  playerElo: ExternalRatingSchema.optional(),
+  transfermarktId: z.string().optional(),
+  transfermarktLastSeason: z.string().optional(),
   _id: z.string(),
   title: z.string(),
   name: z.string(),
@@ -412,6 +440,7 @@ export type AwardType = z.infer<typeof AwardSchema>
 export type TransferType = z.infer<typeof TransferSchema>
 export type TitleType = z.infer<typeof TitleSchema>
 export type PlayerType = z.infer<typeof PlayerSchema>
+export type SearchPlayerType = Omit<PlayerType, "_id"> & { _id?: string }
 export type PlayerReferenceType = z.infer<typeof PlayerReferenceSchema>
 export type PositionStatType = z.infer<typeof PositionStatSchema>
 export type CountryStatType = z.infer<typeof CountryStatSchema>

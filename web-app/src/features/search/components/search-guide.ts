@@ -6,7 +6,7 @@ export const searchGuideSections: GuideSection[] = [
     label: "1. Type",
     description: "Start typing a player name to get instant local suggestions.",
     points: [
-      "Local matching updates while you type.",
+      "Signed-in users also see matching Transfermarkt players after three characters.",
       "Use at least 3 characters for backend search.",
       "Try full name or short name for better matching.",
     ],
@@ -14,11 +14,11 @@ export const searchGuideSections: GuideSection[] = [
   {
     id: "search",
     label: "2. Search",
-    description: "Run a server-side search to fetch fresh results.",
+    description: "Search the Transfermarkt snapshot and saved players.",
     points: [
-      "Click Search or press Enter.",
+      "Click Search or press Enter to include PlayerElo when configured.",
       "If you are not logged in, you will be redirected to login first.",
-      "The app refreshes players cache after successful search.",
+      "If the catalogue has no matches, Search checks other configured sources.",
     ],
   },
   {
@@ -26,9 +26,9 @@ export const searchGuideSections: GuideSection[] = [
     label: "3. Review",
     description: "Use the result list to open profiles and continue scouting.",
     points: [
-      "Empty state helps when no players match your query.",
-      "Loading state shows ongoing server processing.",
-      "Open player cards to inspect details faster.",
+      "Open Stats & honours to check recorded matches, awards and attributes. MJD Elo is our results-based score out of 100.",
+      "The year next to Transfermarkt is the last season recorded in the dataset.",
+      "Choose Save to add a player, or Show profile to open a saved player.",
     ],
   },
 ]

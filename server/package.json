@@ -4,6 +4,9 @@
   "description": "Express and MongoDB API for the MJD Football Scout player intelligence and recruitment platform.",
   "main": "index.js",
   "scripts": {
+    "transfermarkt:sync": "node --import tsx src/scraper/sync-transfermarkt.ts",
+    "websites:sync": "node --import tsx src/scraper/sync-websites.ts",
+    "performance:sync": "node --import tsx src/scraper/sync-performance.ts",
     "dev": "tsx watch src/index.ts",
     "dev:local": "DOTENV_CONFIG_PATH=.env.development.local tsx watch src/index.ts",
     "build": "esbuild src/index.ts --bundle --platform=node --outfile=dist/index.js --external:express --external:cors --external:mongoose",
@@ -19,6 +22,7 @@
     "compression": "^1.8.2",
     "cookie-parser": "1.4.7",
     "cors": "2.8.6",
+    "csv-parse": "^6.2.1",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "helmet": "8.3.0",

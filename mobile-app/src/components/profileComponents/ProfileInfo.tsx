@@ -25,7 +25,7 @@ const ProfileInfo = ({ player }: Props) => {
   const twoColumns = width >= 430;
 
   const openWebsite = React.useCallback(async () => {
-    if (!player.website) return;
+    if (!/^https?:\/\//i.test(player.website)) return;
     const canOpen = await Linking.canOpenURL(player.website);
     if (canOpen) {
       await Linking.openURL(player.website);
@@ -68,7 +68,7 @@ const ProfileInfo = ({ player }: Props) => {
     { icon: "swap-horizontal-outline", label: "Caps", value: capsValue, tone: TONE.performance },
     { icon: "barbell-outline", label: "Weight", value: weightValue, tone: TONE.physical },
     { icon: "resize-outline", label: "Height", value: heightValue, tone: TONE.physical },
-    { icon: "link-outline", label: "Website", value: player.website || "-", tone: TONE.identity, onPress: openWebsite },
+    { icon: "link-outline", label: "Official website", value: player.website || "-", tone: TONE.identity, onPress: openWebsite },
     { icon: "pulse-outline", label: "Status", value: player.status || "-", tone: TONE.identity },
   ];
 

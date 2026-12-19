@@ -10,6 +10,12 @@ const ALLOWED_REMOTE_HOSTS = new Set([
 function isAllowedRemoteImage(url: string) {
   try {
     const parsedUrl = new URL(url)
+    if (parsedUrl.hostname === "img.a.transfermarkt.technology")
+      return (
+        parsedUrl.protocol === "https:" &&
+        !parsedUrl.port &&
+        parsedUrl.pathname.startsWith("/portrait/header/")
+      )
     return parsedUrl.protocol === "https:" && ALLOWED_REMOTE_HOSTS.has(parsedUrl.hostname)
   } catch {
     return false

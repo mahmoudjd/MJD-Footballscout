@@ -1,3 +1,5 @@
+import { HeadToHead } from "./head-to-head"
+import { formatMarketValue } from "@/features/players/components/player-utils"
 import type { CompareMetricsType, PlayerType } from "@/lib/types/type"
 import { Panel } from "@/components/ui/panel"
 import { StatusState } from "@/components/ui/status-state"
@@ -63,7 +65,7 @@ function MetricLeaders({
       <Text as="h3" variant="body-lg" weight="semibold" className="text-stone-900">
         Leaders
       </Text>
-      <div className="grid grid-cols-1 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-lg border border-stone-200 bg-stone-50 p-3">
           <Text as="p" variant="overline" weight="semibold" tone="subtle">
             Highest ELO
@@ -162,7 +164,7 @@ function ScoreboardCards({
                 Market value
               </Text>
               <Text as="p" weight="semibold" className="mt-0.5">
-                {player.value} {player.currency}
+                {formatMarketValue(player.value, player.currency)}
               </Text>
             </div>
           </div>
@@ -221,7 +223,7 @@ function ScoreboardTable({
               <td
                 className={metricTableCellClass(isWinner(metrics?.highestMarketValue, player._id))}
               >
-                {player.value} {player.currency}
+                {formatMarketValue(player.value, player.currency)}
               </td>
               <td className="hidden px-3 py-2 text-stone-700 lg:table-cell">
                 {player.currentClub || "-"}
@@ -348,8 +350,23 @@ export function CompareResultsPanel({
       {hasActiveComparison &&
         !isComparisonLoading &&
         !isComparisonError &&
-        comparedPlayers.length > 0 && (
+        comparedPlayers.length < 2 && (
+          <Panel>
+            <StatusState
+              tone="empty"
+              title="Not enough players available"
+              description="Choose two available players in Selection."
+            />
+          </Panel>
+        )}
+      {hasActiveComparison &&
+        !isComparisonLoading &&
+        !isComparisonError &&
+        comparedPlayers.length >= 2 && (
           <>
+            {comparedPlayers.length === 2 ? (
+              <HeadToHead left={comparedPlayers[0]} right={comparedPlayers[1]} />
+            ) : null}
             <MetricLeaders metrics={metrics} playersById={playersById} />
             <Scoreboard
               visibleComparedPlayers={visibleComparedPlayers}

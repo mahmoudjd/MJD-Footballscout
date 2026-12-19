@@ -4,6 +4,7 @@ import { PageState } from "@/components/ui/page-state"
 
 interface LoginRequiredStateProps {
   callbackUrl: string
+  level?: "h1" | "h2"
   title?: string
   description?: string
   buttonLabel?: string
@@ -12,6 +13,7 @@ interface LoginRequiredStateProps {
 
 export function LoginRequiredState({
   callbackUrl,
+  level,
   title = "Sign in to continue",
   description = "Sign in to manage your watchlists, squads and recruitment.",
   buttonLabel = "Sign in",
@@ -19,6 +21,7 @@ export function LoginRequiredState({
 }: LoginRequiredStateProps) {
   return (
     <PageState
+      level={level}
       icon={OutlineIcons.LockClosedIcon}
       title={title}
       description={description}

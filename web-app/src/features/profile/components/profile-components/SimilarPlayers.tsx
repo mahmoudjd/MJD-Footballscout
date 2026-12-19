@@ -70,7 +70,7 @@ export default function SimilarPlayers({ playerId }: { playerId: string }) {
                     {match.similarityScore}%
                   </span>
                   {match.reasons.length ? (
-                    <span className="mt-1 block max-w-[16rem] text-xs font-normal whitespace-normal text-stone-500">
+                    <span className="mt-1 hidden max-w-[16rem] text-xs font-normal whitespace-normal text-stone-500 @2xl:block">
                       {match.reasons.join(" · ")}
                     </span>
                   ) : null}

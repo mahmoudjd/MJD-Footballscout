@@ -6,10 +6,11 @@ import { Panel } from "@/components/ui/panel"
 import { StatusState } from "@/components/ui/status-state"
 import { RankedList } from "@/components/ui/ranked-list"
 import { HomeInsightsSkeleton } from "@/components/ui/skeleton"
+import { SquadPreview } from "./squad-preview"
 import { PlayerRankings } from "@/features/home/components/player-rankings"
 
 /** Database figures, rankings and distributions from the live API (docs/web-design-v2 `.stats`). */
-export function HomeStats() {
+export function HomeStats({ signedIn }: { signedIn: boolean }) {
   const statsQuery = usePlayerStatsQuery()
   const highlightsQuery = usePlayerHighlightsQuery()
 
@@ -39,8 +40,15 @@ export function HomeStats() {
     { label: "Average ELO", value: stats.averageElo },
   ]
 
+  const ranking = <PlayerRankings highlights={highlightsQuery.data} />
   return (
     <div className="space-y-[26px]">
+      {signedIn ? (
+        <div className="grid grid-cols-1 gap-[26px] lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          {ranking}
+          <SquadPreview />
+        </div>
+      ) : null}
       <div className="grid grid-cols-1 gap-x-8 gap-y-4 rounded-xl bg-[#f2f7f4] px-[26px] py-[22px] sm:grid-cols-3">
         {figures.map((figure) => (
           <div key={figure.label}>
@@ -52,9 +60,13 @@ export function HomeStats() {
         ))}
       </div>
 
-      <div className="grid gap-[26px] lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <PlayerRankings highlights={highlightsQuery.data} />
-        <Panel className="space-y-6">
+      <div
+        className={
+          signedIn ? "" : "grid grid-cols-1 gap-[26px] lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
+        }
+      >
+        {!signedIn ? ranking : null}
+        <Panel className={signedIn ? "grid grid-cols-1 gap-6 sm:grid-cols-2" : "space-y-6"}>
           <RankedList
             title="Top positions"
             emptyText="No position data available."

@@ -9,7 +9,7 @@ export const compareGuideSections: GuideSection[] = [
   {
     id: "select",
     label: "1. Select",
-    description: "Pick players from the left side before running the comparison.",
+    description: "Pick players in Selection before running the comparison.",
     points: [
       "Use search to quickly find players by name, club, country, or position.",
       "Click Add/Selected to include or remove players from your set.",
@@ -23,7 +23,7 @@ export const compareGuideSections: GuideSection[] = [
     points: [
       "Use Compare selected players for your current set.",
       "Use Compare all players for a full ranking over available players.",
-      "You can keep editing selection while results stay visible.",
+      "Switch back to Selection to edit your set and compare again.",
     ],
   },
   {

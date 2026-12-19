@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Candidate details · MJD Football Scout</title>
+    <link rel="stylesheet" href="assets/design.css" />
+    <script defer src="assets/ui.js"></script>
+  </head>
+  <body data-page="recruitment" class="app">
+    <a class="skip" href="#content">Skip to content</a>
+    <main id="content">
+      <a href="recruitment.html" class="textlink back"
+        ><i data-icon="ArrowLeft" aria-hidden="true"></i>Pipeline</a
+      >
+      <div class="heading">
+        <div class="row">
+          <div><h1>Candidate details</h1></div>
+        </div>
+      </div>
+      <div class="split">
+        <section class="card">
+          <div class="row"><h2>Assignment</h2></div>
+          <div class="stack">
+            <label
+              >Player<select id="candidate">
+                <option>Caio Rocha</option>
+                <option>Felix Berg</option>
+                <option>Malik Traoré</option>
+                <option>Luca Riva</option>
+                <option>Min-jae Lee</option>
+                <option>Rafa Silva</option>
+                <option>Jonas Klein</option>
+                <option>Ty Ellis</option>
+                <option>Diego Mora</option>
+                <option>Moussa Koné</option>
+                <option>Marco Leone</option>
+                <option>Mateo Paz</option>
+                <option>Emil Dahl</option>
+                <option>André Reis</option>
+                <option>Yasin Kaya</option>
+                <option>Amadou Sarr</option>
+              </select></label
+            >
+            <div class="two">
+              <label
+                >Stage<select id="stage">
+                  <option>Discovered</option>
+                  <option>Video review</option>
+                  <option>Live scouting</option>
+                  <option>Shortlist</option>
+                  <option>Approval</option>
+                  <option>Negotiation</option>
+                  <option>Rejected</option>
+                </select></label
+              ><label
+                >Priority<select id="priority">
+                  <option>High</option>
+                  <option>Critical</option>
+                  <option>Normal</option>
+                  <option>Low</option>
+                </select></label
+              >
+            </div>
+            <div class="two">
+              <label
+                >Assignee<input name="assignee" type="text" value="Alex Morgan" autocomplete="off" /></label
+              ><label
+                >Deadline<input name="deadline" type="date" value="2026-12-22" autocomplete="off"
+              /></label>
+            </div>
+            <label
+              >Notes<textarea rows="3">Review the last three matches before the window opens.</textarea>
+            </label>
+            <div class="row">
+              <button type="button" class="btn red" data-action="delete">
+                <i data-icon="Trash" aria-hidden="true"></i>Remove</button
+              ><button type="button" class="btn dark" data-action="save-candidate">
+                <i data-icon="Check" aria-hidden="true"></i>Save candidate
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="row"><h2>Next steps</h2></div>
+          <div class="stack">
+            <a href="scouting.html" class="textlink"
+              >Scouting report<i data-icon="ArrowRight" aria-hidden="true"></i></a
+            ><a href="compare.html" class="textlink"
+              >Compare players<i data-icon="ArrowRight" aria-hidden="true"></i></a
+            ><a href="fit.html" class="textlink"
+              >Review fit<i data-icon="ArrowRight" aria-hidden="true"></i
+            ></a>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

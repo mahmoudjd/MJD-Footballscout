@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
 interface Props {
+  query: string
+  onQueryChange: (value: string) => void
   selectedPosition: string
   selectedAgeGroup: string
   selectedNationality: string
@@ -90,6 +92,8 @@ function FilterLabel({ label, hint, htmlFor }: { label: string; hint: string; ht
 }
 
 const PlayerFilters = memo(function PlayerFilters({
+  query,
+  onQueryChange,
   selectedPosition,
   selectedAgeGroup,
   selectedNationality,
@@ -135,10 +139,21 @@ const PlayerFilters = memo(function PlayerFilters({
       maxElo,
       minValue,
       maxValue,
-      sortBy !== "default" ? "sort" : "",
-      sortOrder !== "desc" ? "order" : "",
+      selectedAgeGroup,
+      selectedNationality,
+      clubQuery,
     ].filter((value) => value !== "" && value !== undefined).length
-  }, [minAge, maxAge, minElo, maxElo, minValue, maxValue, sortBy, sortOrder])
+  }, [
+    minAge,
+    maxAge,
+    minElo,
+    maxElo,
+    minValue,
+    maxValue,
+    selectedAgeGroup,
+    selectedNationality,
+    clubQuery,
+  ])
 
   const [showAdvanced, setShowAdvanced] = useState(false)
 
@@ -146,8 +161,24 @@ const PlayerFilters = memo(function PlayerFilters({
     <TooltipProvider>
       <div className="w-full">
         <div className="flex flex-wrap items-end gap-3">
-          <div className="grid min-w-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-1.5">
+          <div className="grid w-full min-w-0 grid-cols-2 gap-3 sm:grid-cols-4 lg:flex-1 lg:grid-cols-[minmax(13rem,2fr)_repeat(3,minmax(0,1fr))]">
+            <label className="col-span-2 flex items-center self-end rounded-[9px] border border-stone-300 bg-stone-50 px-3 focus-within:ring-2 focus-within:ring-emerald-600 sm:col-span-1 lg:col-span-1">
+              <OutlineIcons.MagnifyingGlassIcon
+                className="mr-2 size-5 shrink-0 text-stone-500"
+                aria-hidden="true"
+              />
+              <Input
+                type="search"
+                aria-label="Search by name, club or country"
+                name="query"
+                autoComplete="off"
+                value={query}
+                onChange={(event) => onQueryChange(event.target.value)}
+                placeholder="Name, club or country…"
+                className="h-[42px] min-h-0 min-w-0 flex-1 border-0 bg-transparent p-0 focus-visible:ring-0"
+              />
+            </label>
+            <div className="col-span-2 space-y-1.5 sm:col-span-1">
               <FilterLabel
                 label="Position"
                 htmlFor="filter-position"
@@ -164,6 +195,71 @@ const PlayerFilters = memo(function PlayerFilters({
               />
             </div>
 
+            <div className="space-y-1.5">
+              <FilterLabel
+                label="Sort By"
+                htmlFor="filter-sort-by"
+                hint="Choose which metric defines the table order."
+              />
+              <Select
+                id="filter-sort-by"
+                name="sortBy"
+                ariaLabel="Sort players by"
+                value={sortBy}
+                onValueChange={(value) => onSortByChange(value as Props["sortBy"])}
+                options={sortByOptions}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <FilterLabel
+                label="Order"
+                htmlFor="filter-sort-order"
+                hint="Set ascending or descending sort direction."
+              />
+              <Select
+                id="filter-sort-order"
+                name="sortOrder"
+                ariaLabel="Player sort order"
+                value={sortOrder}
+                onValueChange={(value) => onSortOrderChange(value as Props["sortOrder"])}
+                options={sortOrderOptions}
+              />
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button
+              type="button"
+              onClick={() => setShowAdvanced((prev) => !prev)}
+              variant="outline"
+              size="md"
+              aria-expanded={showAdvanced}
+              aria-controls="advanced-filters"
+            >
+              <span className="flex items-center gap-2">
+                <OutlineIcons.AdjustmentsVerticalIcon className="h-4 w-4" aria-hidden="true" />
+                Filters
+                {advancedActiveCount > 0 ? (
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1.5 text-[11px] font-bold text-white tabular-nums">
+                    {advancedActiveCount}
+                  </span>
+                ) : null}
+              </span>
+            </Button>
+            <button
+              type="button"
+              onClick={onReset}
+              className="min-h-[30px] px-1 text-[13px] font-semibold text-emerald-700 underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+        {showAdvanced ? (
+          <div
+            id="advanced-filters"
+            className="mt-4 grid grid-cols-1 gap-3 border-t border-stone-200 pt-4 sm:grid-cols-2 lg:grid-cols-4"
+          >
             <div className="space-y-1.5">
               <FilterLabel
                 label="Age Group"
@@ -214,40 +310,6 @@ const PlayerFilters = memo(function PlayerFilters({
                 inputSize="sm"
               />
             </div>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <Button
-              type="button"
-              onClick={() => setShowAdvanced((prev) => !prev)}
-              variant="outline"
-              size="md"
-              aria-expanded={showAdvanced}
-              aria-controls="advanced-filters"
-            >
-              <span className="flex items-center gap-2">
-                <OutlineIcons.AdjustmentsVerticalIcon className="h-4 w-4" aria-hidden="true" />
-                Filters
-                {advancedActiveCount > 0 ? (
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1.5 text-[11px] font-bold text-white tabular-nums">
-                    {advancedActiveCount}
-                  </span>
-                ) : null}
-              </span>
-            </Button>
-            <button
-              type="button"
-              onClick={onReset}
-              className="min-h-[30px] px-1 text-[13px] font-semibold text-emerald-700 underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-[#3888fa]"
-            >
-              Reset
-            </button>
-          </div>
-        </div>
-        {showAdvanced ? (
-          <div
-            id="advanced-filters"
-            className="mt-4 grid grid-cols-1 gap-3 border-t border-stone-200 pt-4 sm:grid-cols-2 lg:grid-cols-4"
-          >
             <div className="space-y-1.5">
               <FilterLabel
                 label="Min Age"
@@ -283,38 +345,6 @@ const PlayerFilters = memo(function PlayerFilters({
                 placeholder="e.g. 32…"
                 autoComplete="off"
                 inputSize="sm"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <FilterLabel
-                label="Sort By"
-                htmlFor="filter-sort-by"
-                hint="Choose which metric defines the table order."
-              />
-              <Select
-                id="filter-sort-by"
-                name="sortBy"
-                ariaLabel="Sort players by"
-                value={sortBy}
-                onValueChange={(value) => onSortByChange(value as Props["sortBy"])}
-                options={sortByOptions}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <FilterLabel
-                label="Order"
-                htmlFor="filter-sort-order"
-                hint="Set ascending or descending sort direction."
-              />
-              <Select
-                id="filter-sort-order"
-                name="sortOrder"
-                ariaLabel="Player sort order"
-                value={sortOrder}
-                onValueChange={(value) => onSortOrderChange(value as Props["sortOrder"])}
-                options={sortOrderOptions}
               />
             </div>
 

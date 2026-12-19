@@ -4,13 +4,13 @@ import { useState, useCallback, useMemo } from "react"
 import { convert } from "@/lib/convert"
 import { usePlayersQuery } from "@/features/players/hooks/usePlayersQuery"
 import {
+  useCatalogueSuggestions,
   usePlayerSearchMutation,
   useSearchNoticeQuery,
 } from "@/features/search/hooks/usePlayerSearchMutation"
 import { useDebounce } from "@/lib/hooks/useDebounce"
-import type { PlayerType } from "@/lib/types/type"
+import type { SearchPlayerType } from "@/lib/types/type"
 import { SearchResultsList } from "@/features/search/components/search-results-list"
-import { useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
 import { useToast } from "@/lib/hooks/useToast"
@@ -22,30 +22,30 @@ import { FeatureGuide } from "@/components/ui/feature-guide"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { searchGuideSections } from "@/features/search/components/search-guide"
-import { queryKeys } from "@/lib/react-query/query-keys"
 
-export function PlayerSearchPanel() {
+export function PlayerSearchPanel({ initialQuery }: { initialQuery: string }) {
   // A failed background players load only degrades local filtering — the server
   // search still works, so we never throw it up to the global error page.
   const { data: players } = usePlayersQuery()
-  const [name, setName] = useState("")
+  const [name, setName] = useState(initialQuery)
   const [showServerResults, setShowServerResults] = useState(false)
   const [hasSearched, setHasSearched] = useState(false)
   const [validationMessage, setValidationMessage] = useState("")
-  const queryClient = useQueryClient()
-  const debouncedName = useDebounce(convert(name.trim()), 300)
+  const debouncedName = useDebounce(name.trim(), 300)
   const router = useRouter()
   const { data: session } = useSession()
   const toast = useToast()
   const loggedIn = !!session?.user?.email
+  const suggestions = useCatalogueSuggestions(debouncedName, loggedIn && !showServerResults)
   const { data: searchNotice } = useSearchNoticeQuery()
 
   const localResults = useMemo(() => {
     if (!players || debouncedName.length === 0) return []
 
-    const searchTerm = debouncedName.toLowerCase()
+    const searchTerm = convert(debouncedName).toLowerCase()
+    if (!searchTerm) return []
     return players?.filter((player) =>
-      [player.name, player.fullName]
+      [player.name, player.fullName, player.title, player.currentClub, player.country]
         .map((p) => convert(p).toLowerCase())
         .some((p) => p.includes(searchTerm)),
     )
@@ -70,7 +70,7 @@ export function PlayerSearchPanel() {
       router.push("/login?callbackUrl=" + encodeURIComponent("/search"))
       return
     }
-    const query = convert(name.trim())
+    const query = name.trim()
 
     if (query.length < 3) {
       const message = "Please enter at least 3 characters."
@@ -82,18 +82,45 @@ export function PlayerSearchPanel() {
     setValidationMessage("")
     setHasSearched(true)
     setShowServerResults(true)
-    mutate(query, {
-      onSuccess: () => queryClient.refetchQueries({ queryKey: queryKeys.players.all }),
-    })
-  }, [name, mutate, loggedIn, router, queryClient, toast])
+    mutate(query)
+  }, [name, mutate, loggedIn, router, toast])
 
-  const results: PlayerType[] = showServerResults ? (serverResults ?? []) : localResults
+  const results = useMemo(() => {
+    const matches: SearchPlayerType[] = showServerResults
+      ? (serverResults ?? [])
+      : loggedIn && debouncedName.length >= 3
+        ? (suggestions.data ?? [])
+        : []
+    if (!showServerResults && debouncedName !== name.trim()) return []
+    const savedIds = new Set(matches.map((player) => player._id).filter(Boolean))
+    const sourceIds = new Set(matches.map((player) => player.transfermarktId).filter(Boolean))
+    return [
+      ...matches,
+      ...localResults.filter(
+        (player) =>
+          !savedIds.has(player._id) &&
+          !(player.transfermarktId && sourceIds.has(player.transfermarktId)),
+      ),
+    ]
+  }, [
+    showServerResults,
+    serverResults,
+    loggedIn,
+    debouncedName,
+    suggestions.data,
+    localResults,
+    name,
+  ])
 
   return (
     <PageContainer className="space-y-5" size="wide">
       <SectionHeader
         title="Search"
-        description="Matches from the database appear while you type. Search fetches fresh profiles."
+        description={
+          loggedIn
+            ? "Find saved players and Transfermarkt profiles."
+            : "Search saved players or sign in to find Transfermarkt profiles."
+        }
         icon="SparklesIcon"
         badge={
           name.trim() ? `${results.length} match${results.length === 1 ? "" : "es"}` : undefined
@@ -133,6 +160,7 @@ export function PlayerSearchPanel() {
             onChange={handleChange}
             value={name}
             placeholder="Enter player name…"
+            maxLength={100}
             autoComplete="off"
             spellCheck={false}
             aria-invalid={Boolean(validationMessage)}
@@ -156,11 +184,21 @@ export function PlayerSearchPanel() {
         )}
       </Panel>
 
+      {!showServerResults && suggestions.isFetching ? (
+        <p role="status" className="text-sm text-stone-500">
+          Searching Transfermarkt…
+        </p>
+      ) : null}
+      {!showServerResults && loggedIn && suggestions.isError ? (
+        <p role="status" className="text-sm text-stone-500">
+          Suggestions unavailable. Press Search to try again.
+        </p>
+      ) : null}
       {isPending && (
         <StatusState tone="loading" title="Searching players" description="Please wait a moment." />
       )}
 
-      {isSearchingError && !isPending ? (
+      {showServerResults && isSearchingError && !isPending ? (
         <StatusState
           tone="error"
           title="Search is temporarily unavailable"

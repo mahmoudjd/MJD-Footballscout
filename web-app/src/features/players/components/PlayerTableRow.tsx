@@ -1,12 +1,12 @@
 "use client"
 
 import { memo, useCallback, type ReactNode } from "react"
-import Image from "next/image"
+import { PlayerPortrait } from "@/components/ui/player-portrait"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { OutlineIcons } from "@/components/icons/outline-icons"
 import type { PlayerType } from "@/lib/types/type"
-import { getPlayerImageSrc } from "@/lib/player-image"
+import { AddToWatchlistMenu } from "@/features/watchlists/components/add-to-watchlist-menu"
 import {
   formatAge,
   formatElo,
@@ -57,20 +57,22 @@ const PlayerTableRow = memo(
     return (
       <tr className="transition-colors hover:bg-[#f7fbf9]">
         {rank !== undefined ? (
-          <td className={`${cell} w-8 pl-3 text-[13px] text-stone-500 tabular-nums`}>{rank}</td>
+          <td
+            className={`${cell} hidden w-8 pl-3 text-[13px] text-stone-500 tabular-nums @2xl:table-cell`}
+          >
+            {rank}
+          </td>
         ) : null}
         <td className={`${cell} ${rank !== undefined ? "" : "pl-3"}`}>
           <Link
             href={profileHref}
             className="flex max-w-[14rem] min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-3 focus-visible:outline-[#3888fa] sm:max-w-[18rem]"
           >
-            <Image
-              src={getPlayerImageSrc(player.image)}
-              alt=""
-              width={36}
-              height={36}
-              className="h-9 w-9 shrink-0 rounded-full bg-stone-100 object-cover"
+            <PlayerPortrait
+              image={player.image}
+              name={displayName}
               sizes="36px"
+              className="hidden size-9 rounded-full text-xs @[330px]:inline-flex"
             />
             <span className="min-w-0">
               <b className="block truncate text-[13px] font-semibold text-emerald-950 sm:text-[15px]">
@@ -82,43 +84,53 @@ const PlayerTableRow = memo(
             </span>
           </Link>
         </td>
-        <td className={`${cell} hidden text-stone-500 md:table-cell`}>
+        <td className={`${cell} hidden max-w-36 truncate text-stone-500 @2xl:table-cell`}>
           {toText(player.country, "—")}
         </td>
-        <td className={`${cell} text-stone-500`}>{normalizePosition(player.position)}</td>
-        <td className={`${cell} hidden tabular-nums sm:table-cell`}>{formatAge(player.age)}</td>
+        <td className={`${cell} hidden text-stone-500 @[490px]:table-cell`}>
+          {normalizePosition(player.position)}
+        </td>
+        <td className={`${cell} hidden tabular-nums @[550px]:table-cell`}>
+          {formatAge(player.age)}
+        </td>
         <td className={cell}>
           <span className="inline-flex rounded-[5px] bg-[#e3f6eb] px-2 py-1 text-[13px] font-bold text-[#00673e] tabular-nums">
             {formatElo(player.elo)}
           </span>
         </td>
         {extra !== undefined ? <td className={cell}>{extra}</td> : null}
-        <td className={`${cell} hidden tabular-nums md:table-cell`}>
+        <td className={`${cell} hidden tabular-nums @2xl:table-cell`}>
           {formatMarketValue(player.value, player.currency)}
         </td>
-        <td className={`${cell} pr-2 text-right`}>
-          <div className="inline-flex items-center justify-end">
-            <Link
-              href={profileHref}
-              aria-label={`Open ${displayName}`}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-stone-500 transition-colors hover:bg-emerald-50 hover:text-emerald-950 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
-            >
-              <OutlineIcons.ChevronRightIcon className="h-[18px] w-[18px]" aria-hidden="true" />
-            </Link>
-            {isAdmin && onRequestDelete ? (
-              <Button
-                onClick={onDelete}
-                title={`Delete ${displayName}`}
-                variant="ghost"
-                size="icon-sm"
-                className="text-[#b42230] hover:bg-[#ffe8eb] hover:text-[#b42230]"
-                aria-label={`Delete ${displayName}`}
-              >
-                <OutlineIcons.TrashIcon className="h-[18px] w-[18px]" aria-hidden="true" />
-              </Button>
-            ) : null}
-          </div>
-        </td>
+        {extra === undefined || (isAdmin && onRequestDelete) ? (
+          <td className={`${cell} pr-2 text-right`}>
+            <div className="inline-flex items-center justify-end">
+              {isLoggedIn ? (
+                <AddToWatchlistMenu playerId={player._id} compactLabel={displayName} />
+              ) : (
+                <Link
+                  href={profileHref}
+                  aria-label={`Open ${displayName}`}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-stone-500 transition-colors hover:bg-emerald-50 hover:text-emerald-950 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+                >
+                  <OutlineIcons.ChevronRightIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+                </Link>
+              )}
+              {isAdmin && onRequestDelete ? (
+                <Button
+                  onClick={onDelete}
+                  title={`Delete ${displayName}`}
+                  variant="ghost"
+                  size="icon-sm"
+                  className="text-[#b42230] hover:bg-[#ffe8eb] hover:text-[#b42230]"
+                  aria-label={`Delete ${displayName}`}
+                >
+                  <OutlineIcons.TrashIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+                </Button>
+              ) : null}
+            </div>
+          </td>
+        ) : null}
       </tr>
     )
   },

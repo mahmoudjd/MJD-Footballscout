@@ -12,6 +12,10 @@ RUN npm install
 
 COPY src/ ./src
 
+ARG INCLUDE_TRANSFERMARKT=false
+RUN if [ "$INCLUDE_TRANSFERMARKT" = "true" ]; then npm run transfermarkt:sync && npm run performance:sync; fi
+RUN if [ "$INCLUDE_TRANSFERMARKT" = "true" ]; then npm run websites:sync || echo "Continuing without optional website data"; fi
+
 RUN npm run build
 
 EXPOSE 8080
