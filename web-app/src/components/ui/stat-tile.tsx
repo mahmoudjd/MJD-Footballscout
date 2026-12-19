@@ -11,8 +11,8 @@ interface StatTileProps {
 export function StatTile({ label, value, className, tone = "default" }: StatTileProps) {
   const toneClasses = {
     default: {
-      container: "border-emerald-950/8 bg-linear-to-br from-white to-emerald-50/50",
-      label: "text-emerald-950/55",
+      container: "border-transparent bg-[#f2f7f4]",
+      label: "text-stone-500",
       value: "text-emerald-950",
     },
     glass: {
@@ -25,7 +25,7 @@ export function StatTile({ label, value, className, tone = "default" }: StatTile
   return (
     <div
       className={cn(
-        "rounded-2xl border p-4 shadow-[0_18px_34px_-28px_rgba(10,15,41,0.42)]",
+        "rounded-xl border p-4",
         toneClasses.container,
         className,
       )}
@@ -36,7 +36,6 @@ export function StatTile({ label, value, className, tone = "default" }: StatTile
       <Text
         as="p"
         variant="h2"
-        weight="extrabold"
         className={cn("mt-2 tabular-nums", toneClasses.value)}
       >
         {value}

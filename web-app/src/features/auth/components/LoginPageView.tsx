@@ -1,6 +1,7 @@
 "use client"
 
 import { type ChangeEvent, type FormEvent, useState } from "react"
+import { safeCallbackUrl } from "@/lib/safe-callback-url"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -45,7 +46,7 @@ export function LoginPageView() {
   const [mfaCode, setMfaCode] = useState("")
   const [isResendingVerification, setIsResendingVerification] = useState(false)
 
-  const callbackUrl = searchParams.get("callbackUrl") || "/"
+  const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"))
   const providerError = getLoginAuthErrorMessage(searchParams.get("error"))
   const accountNotice = searchParams.get("verified")
     ? "Your email is verified. You can now sign in."
@@ -137,14 +138,14 @@ export function LoginPageView() {
         <div
           role="status"
           aria-live="polite"
-          className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
+          className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
         >
           {accountNotice}
         </div>
       ) : null}
       <form onSubmit={handleCredentialsSubmit} className="w-full space-y-4" noValidate>
         {mfaChallengeToken ? (
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
             <p className="font-bold">Multi-factor authentication</p>
             <p className="mt-1 text-emerald-950/65">
               Enter the 6-digit code from your authenticator app or one recovery code.
@@ -210,7 +211,7 @@ export function LoginPageView() {
           <p
             id="login-form-error"
             role="alert"
-            className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+            className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
           >
             {error || providerError}
           </p>

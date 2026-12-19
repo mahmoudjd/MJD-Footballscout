@@ -22,6 +22,7 @@ import { FeatureGuide } from "@/components/ui/feature-guide"
 import { StatusState } from "@/components/ui/status-state"
 import { OutlineIcons } from "@/components/icons/outline-icons"
 import { Button } from "@/components/ui/button"
+import { ActionLink } from "@/components/ui/action-link"
 import { Text } from "@/components/ui/text"
 import { playersGuideSections } from "@/features/players/components/players-guide"
 import { Chip } from "@/components/ui/chip"
@@ -114,8 +115,8 @@ export default function PlayersPageView() {
     : isError
       ? "Player data is unavailable right now."
       : filteredPlayers.length === 0
-      ? `No players match your current criteria. ${totalPlayersCount} records are available in total.`
-      : `Showing ${pagination.firstItemIndex}-${pagination.lastItemIndex} of ${filteredPlayers.length} filtered players from ${totalPlayersCount} total records.`
+        ? `No players match your current criteria. ${totalPlayersCount} records are available in total.`
+        : `Showing ${pagination.firstItemIndex}-${pagination.lastItemIndex} of ${filteredPlayers.length} filtered players from ${totalPlayersCount} total records.`
 
   const playerToDeleteName = playerToDeleteId
     ? playersById.get(playerToDeleteId)?.name || null
@@ -207,8 +208,16 @@ export default function PlayersPageView() {
     maxAge && { key: "maxAge", label: `Max age: ${maxAge}`, onRemove: () => setMaxAge("") },
     minElo && { key: "minElo", label: `Min ELO: ${minElo}`, onRemove: () => setMinElo("") },
     maxElo && { key: "maxElo", label: `Max ELO: ${maxElo}`, onRemove: () => setMaxElo("") },
-    minValue && { key: "minValue", label: `Min value: ${minValue}`, onRemove: () => setMinValue("") },
-    maxValue && { key: "maxValue", label: `Max value: ${maxValue}`, onRemove: () => setMaxValue("") },
+    minValue && {
+      key: "minValue",
+      label: `Min value: ${minValue}`,
+      onRemove: () => setMinValue(""),
+    },
+    maxValue && {
+      key: "maxValue",
+      label: `Max value: ${maxValue}`,
+      onRemove: () => setMaxValue(""),
+    },
     sortBy !== "default" && {
       key: "sortBy",
       label: `Sort: ${sortBy}`,
@@ -224,7 +233,7 @@ export default function PlayersPageView() {
   return (
     <PageContainer className="space-y-6" size="wide">
       <SectionHeader
-        title="All Players"
+        title="Players"
         description={headerDescription}
         icon="UserIcon"
         badge={
@@ -248,17 +257,22 @@ export default function PlayersPageView() {
                 type="button"
                 onClick={() => setIsUpdateAllDialogOpen(true)}
                 disabled={isUpdatingAllPlayers}
-                variant="primary"
+                variant="outline"
                 size="md"
               >
-                {isUpdatingAllPlayers ? "Updating All…" : "Update All Players"}
+                <OutlineIcons.ArrowPathIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+                {isUpdatingAllPlayers ? "Updating all…" : "Update all players"}
               </Button>
             ) : null}
+            <ActionLink href="/compare" size="md" fullWidth={false}>
+              <OutlineIcons.ArrowsRightLeftIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+              Compare players
+            </ActionLink>
           </div>
         }
       />
 
-      <Panel tone="soft" className="p-4">
+      <Panel>
         <PlayerFilters
           selectedPosition={selectedPosition}
           selectedAgeGroup={selectedAgeGroup}
@@ -289,46 +303,54 @@ export default function PlayersPageView() {
         />
       </Panel>
 
-      <Panel tone="soft" className="flex flex-col gap-3">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <Chip tone="amber" className="gap-1">
-              <OutlineIcons.ChartBarIcon className="h-3.5 w-3.5" aria-hidden="true" />
-              {filteredPlayers.length} matched
-            </Chip>
-            <Chip tone="neutral" className="gap-1">
-              <OutlineIcons.ArrowPathIcon className="h-3.5 w-3.5" aria-hidden="true" />
-              Showing {pagination.firstItemIndex}-{pagination.lastItemIndex}
-            </Chip>
-            {hasActiveFilters ? <Chip tone="amber">{activeFilterCount} active filters</Chip> : null}
+      <Panel spacing="none" className="overflow-hidden">
+        <div className="flex flex-col gap-3 border-b border-stone-200 px-4 py-3.5 sm:px-[18px]">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <Chip tone="emerald" className="gap-1">
+                <OutlineIcons.ChartBarIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                {filteredPlayers.length} matched
+              </Chip>
+              <Chip tone="neutral" className="gap-1">
+                <OutlineIcons.ArrowPathIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                Showing {pagination.firstItemIndex}-{pagination.lastItemIndex}
+              </Chip>
+              {hasActiveFilters ? (
+                <Chip tone="slate">{activeFilterCount} active filters</Chip>
+              ) : null}
+            </div>
+            <Text as="p" variant="caption" tone="muted">
+              Open profiles directly from rows, and use quick actions for admin maintenance.
+            </Text>
           </div>
-          <Text as="p" variant="caption" tone="muted">
-            Open profiles directly from rows, and use quick actions for admin maintenance.
-          </Text>
+
+          {activeFilterChips.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2 border-t border-stone-200 pt-3">
+              {activeFilterChips.map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  onClick={chip.onRemove}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#e3f6eb] px-2 py-1 text-xs font-semibold text-[#00673e] transition-colors hover:bg-emerald-100 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+                  aria-label={`Remove filter ${chip.label}`}
+                >
+                  {chip.label}
+                  <OutlineIcons.XMarkIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              ))}
+              <Button
+                type="button"
+                onClick={resetFilters}
+                variant="ghost"
+                size="sm"
+                className="text-xs"
+              >
+                Clear all
+              </Button>
+            </div>
+          ) : null}
         </div>
 
-        {activeFilterChips.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-2 border-t border-emerald-950/8 pt-3">
-            {activeFilterChips.map((chip) => (
-              <button
-                key={chip.key}
-                type="button"
-                onClick={chip.onRemove}
-                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 transition-colors hover:border-emerald-300 hover:bg-emerald-100 focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:outline-none"
-                aria-label={`Remove filter ${chip.label}`}
-              >
-                {chip.label}
-                <OutlineIcons.XMarkIcon className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            ))}
-            <Button type="button" onClick={resetFilters} variant="ghost" size="sm" className="text-xs">
-              Clear all
-            </Button>
-          </div>
-        ) : null}
-      </Panel>
-
-      <Panel className="overflow-hidden p-0">
         {isLoading ? (
           <PlayersTableSkeleton rows={Math.max(3, itemsPerPage)} />
         ) : isError ? (
@@ -366,6 +388,34 @@ export default function PlayersPageView() {
             isAdmin={isAdmin}
           />
         )}
+        <div className="flex flex-col gap-4 border-t border-stone-200 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-[18px]">
+          <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+            <Text as="span" variant="body" weight="medium" tone="muted">
+              Items per page
+            </Text>
+            <div className="w-36">
+              <Select
+                value={String(itemsPerPage)}
+                onValueChange={(value) => handleItemsPerPageChange(Number(value))}
+                options={PAGE_SIZE_OPTIONS.map((size) => ({
+                  value: String(size),
+                  label: `${size} / page`,
+                }))}
+              />
+            </div>
+            <Text as="span" variant="caption" weight="semibold" tone="muted">
+              Page {currentPage} of {pagination.totalPages}
+            </Text>
+          </div>
+
+          {pagination.totalPages > 1 && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={pagination.totalPages}
+              renderElementsOfPage={handlePageChange}
+            />
+          )}
+        </div>
       </Panel>
 
       <ConfirmDialog
@@ -391,38 +441,6 @@ export default function PlayersPageView() {
         onConfirm={handleUpdateAllPlayers}
         isConfirming={isUpdatingAllPlayers}
       />
-
-      <Panel
-        tone="soft"
-        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
-      >
-        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
-          <Text as="span" variant="body" weight="medium" className="text-stone-700">
-            Items per page
-          </Text>
-          <div className="w-36">
-            <Select
-              value={String(itemsPerPage)}
-              onValueChange={(value) => handleItemsPerPageChange(Number(value))}
-              options={PAGE_SIZE_OPTIONS.map((size) => ({
-                value: String(size),
-                label: `${size} / page`,
-              }))}
-            />
-          </div>
-          <Text as="span" variant="caption" weight="semibold" tone="muted">
-            Page {currentPage} of {pagination.totalPages}
-          </Text>
-        </div>
-
-        {pagination.totalPages > 1 && (
-          <Pagination
-            currentPage={currentPage}
-            totalPages={pagination.totalPages}
-            renderElementsOfPage={handlePageChange}
-          />
-        )}
-      </Panel>
     </PageContainer>
   )
 }

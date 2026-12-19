@@ -8,7 +8,8 @@ interface PageContainerProps {
   spacing?: "default" | "compact" | "relaxed"
 }
 
-export const appShellWidthClassName = "max-w-[92rem] 2xl:max-w-[104rem]"
+/** docs/web-design-v2: 1330px content + side padding. */
+export const appShellWidthClassName = "max-w-[1394px]"
 
 const sizeClasses: Record<NonNullable<PageContainerProps["size"]>, string> = {
   default: "",
@@ -17,7 +18,7 @@ const sizeClasses: Record<NonNullable<PageContainerProps["size"]>, string> = {
 }
 
 const spacingClasses: Record<NonNullable<PageContainerProps["spacing"]>, string> = {
-  default: "px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10",
+  default: "px-4 py-6 sm:px-6 sm:py-8 lg:px-8",
   compact: "px-4 py-5 sm:px-6 sm:py-6 lg:px-8",
   relaxed: "px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14",
 }

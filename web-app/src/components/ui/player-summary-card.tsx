@@ -15,7 +15,7 @@ interface PlayerSummaryCardProps {
 
 const toneClasses: Record<NonNullable<PlayerSummaryCardProps["tone"]>, string> = {
   default: "border-stone-200 bg-white",
-  soft: "border-stone-200 bg-linear-to-br from-white to-stone-50/80",
+  soft: "border-stone-200 bg-white",
 }
 
 export function PlayerSummaryCard({
@@ -28,7 +28,7 @@ export function PlayerSummaryCard({
   return (
     <article
       className={cn(
-        "rounded-xl border p-4 shadow-[0_12px_24px_-22px_rgba(15,23,42,0.5)]",
+        "rounded-xl border p-4",
         toneClasses[tone],
         className,
       )}

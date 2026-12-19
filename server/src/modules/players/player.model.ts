@@ -1,6 +1,12 @@
 import {z} from "zod";
 import {ObjectIdSchema} from "./object-id.schema";
 
+/**
+ * Drops the per-player history arrays. Only the profile endpoint (/players/:id)
+ * renders them; list, filter, compare and similarity views never do.
+ */
+export const PLAYER_LIST_PROJECTION = {transfers: 0, titles: 0, awards: 0, playerAttributes: 0} as const;
+
 export const AttributeSchema = z.object({
     name: z.string(),
     value: z.string(),

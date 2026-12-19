@@ -12,15 +12,15 @@ interface StatusStateProps {
 }
 
 const toneStyles: Record<NonNullable<StatusStateProps["tone"]>, string> = {
-  loading: "border-lime-300/70 bg-lime-50 text-emerald-950",
-  error: "border-rose-200 bg-rose-50/80 text-rose-900",
-  empty: "border-emerald-950/10 bg-emerald-50/45 text-emerald-950",
+  loading: "border-stone-200 bg-white text-emerald-950",
+  error: "border-[#f3c6cc] bg-[#fff5f6] text-[#9e2433]",
+  empty: "border-stone-200 bg-white text-emerald-950",
 }
 
 const toneIconStyles: Record<NonNullable<StatusStateProps["tone"]>, string> = {
-  loading: "bg-lime-200 text-emerald-800",
-  error: "bg-rose-100 text-rose-700",
-  empty: "bg-emerald-100 text-emerald-700",
+  loading: "bg-emerald-50 text-emerald-700",
+  error: "bg-[#ffe8eb] text-[#b42230]",
+  empty: "bg-emerald-50 text-emerald-700",
 }
 
 export function StatusState({
@@ -40,7 +40,7 @@ export function StatusState({
   return (
     <div
       className={cn(
-        "rounded-2xl border p-4 shadow-[0_16px_32px_-28px_currentColor] sm:p-5",
+        "rounded-xl border p-4 sm:p-5",
         toneStyles[tone],
         className,
       )}
@@ -51,7 +51,7 @@ export function StatusState({
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <span
             className={cn(
-              "mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+              "mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
               toneIconStyles[tone],
             )}
             aria-hidden

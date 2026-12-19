@@ -51,11 +51,11 @@ export function Select({
   const toneClasses = {
     default: {
       trigger:
-        "border-emerald-950/15 bg-white text-emerald-950 shadow-[0_9px_22px_-18px_rgba(10,15,41,0.42)] data-[placeholder]:text-stone-500 hover:border-emerald-900/30",
+        "border-[#d6dbe4] bg-white text-emerald-950 data-[placeholder]:text-stone-500 hover:border-stone-400",
       icon: "text-stone-500",
-      content: "border-emerald-950/10 bg-white",
+      content: "border-stone-200 bg-white",
       scroll: "bg-white text-stone-600",
-      item: "text-stone-700 data-[highlighted]:bg-emerald-50 data-[highlighted]:text-emerald-950 data-[state=checked]:font-semibold data-[state=checked]:text-emerald-900",
+      item: "text-stone-700 data-[highlighted]:bg-emerald-50 data-[highlighted]:text-emerald-950 data-[state=checked]:font-semibold data-[state=checked]:text-emerald-700",
     },
     glass: {
       trigger:
@@ -77,7 +77,7 @@ export function Select({
       <SelectPrimitive.Trigger
         id={id}
         className={cn(
-          "inline-flex h-11 w-full touch-manipulation items-center justify-between rounded-xl border px-3.5 py-2.5 text-sm font-medium transition-[border-color,box-shadow,background-color] [-webkit-tap-highlight-color:transparent] focus-visible:border-emerald-700 focus-visible:ring-3 focus-visible:ring-lime-300/35 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-stone-100 disabled:opacity-70",
+          "inline-flex min-h-[43px] w-full touch-manipulation items-center justify-between rounded-[9px] border px-3 py-2.5 text-base font-normal sm:text-sm transition-[border-color,box-shadow,background-color] [-webkit-tap-highlight-color:transparent] focus-visible:border-emerald-600 focus-visible:ring-3 focus-visible:ring-emerald-600/15 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-stone-100 disabled:opacity-70",
           toneClasses.trigger,
           triggerClassName,
         )}
@@ -94,7 +94,7 @@ export function Select({
           position="popper"
           sideOffset={6}
           className={cn(
-            "z-50 max-h-72 w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl border p-1 shadow-[0_24px_55px_-28px_rgba(10,15,41,0.42)]",
+            "z-50 max-h-72 w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-1rem)] overflow-hidden rounded-[10px] border p-1 shadow-[0_12px_32px_-18px_rgba(20,26,25,0.35)]",
             toneClasses.content,
             contentClassName,
           )}
@@ -115,7 +115,7 @@ export function Select({
                 value={toInternalValue(option.value)}
                 disabled={option.disabled}
                 className={cn(
-                  "relative flex min-h-10 max-w-full min-w-0 cursor-pointer items-center rounded-xl py-2 pr-2 pl-9 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+                  "relative flex min-h-10 max-w-full min-w-0 cursor-pointer items-center rounded-lg py-2 pr-2 pl-9 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
                   toneClasses.item,
                 )}
               >

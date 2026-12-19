@@ -23,16 +23,16 @@ import {
 } from "@/components/layout/header/nav-links"
 import { cn } from "@/lib/cn"
 
+/* docs/web-design-v2 `.mobile`: flat bar, active tab gets a green top rule. */
 const tabClassName =
-  "inline-flex min-w-0 flex-1 touch-manipulation flex-col items-center gap-1 rounded-2xl border border-transparent px-2 py-2 transition-[background-color,border-color,color,box-shadow,transform] focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:outline-none active:scale-[0.98] motion-reduce:transform-none"
+  "inline-flex h-[66px] min-w-0 flex-1 touch-manipulation flex-col items-center justify-center gap-[3px] text-[11px] font-semibold transition-colors focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-[#3888fa]"
 
-const tabActiveClassName = "border-emerald-900 bg-emerald-950 text-white shadow-sm"
+const tabActiveClassName = "text-emerald-600 shadow-[inset_0_3px_0_var(--color-emerald-600)]"
 
-const tabIdleClassName =
-  "text-stone-600 hover:border-emerald-100 hover:bg-emerald-50 hover:text-emerald-950"
+const tabIdleClassName = "text-stone-500 hover:text-emerald-950"
 
 const sheetLinkClassName =
-  "inline-flex min-h-11 touch-manipulation items-center gap-2 rounded-2xl border border-emerald-950/10 bg-white px-3 py-2.5 text-sm font-semibold text-emerald-950/75 transition-[background-color,border-color,color] hover:border-emerald-700/20 hover:bg-emerald-50 hover:text-emerald-950 focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:outline-none"
+  "inline-flex min-h-11 touch-manipulation items-center gap-[13px] rounded-[9px] px-3.5 text-sm font-medium text-emerald-950 transition-colors hover:bg-emerald-50 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
 
 /** Account routes are not product navigation, but they still live in the sheet. */
 const accountRoutes = ["/profile", "/login", "/signup", "/forgot-password", "/reset-password"]
@@ -53,11 +53,8 @@ export function MobileTabBar() {
 
   return (
     <>
-      <div className="fixed inset-x-0 bottom-0 z-40 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
-        <nav
-          aria-label="Mobile tab navigation"
-          className="mx-auto flex w-full max-w-xl items-center justify-between rounded-3xl border border-emerald-950/10 bg-[#f7f8fc]/95 px-2 py-2 shadow-[0_18px_40px_rgba(10,15,41,0.16)] backdrop-blur-xl"
-        >
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <nav aria-label="Primary" className="mx-auto flex w-full max-w-xl items-stretch">
           {mobileTabLinks.map((tab) => {
             const Icon = OutlineIcons[tab.icon]
             const isActive = isNavPathActive(pathname, tab.href)
@@ -69,10 +66,8 @@ export function MobileTabBar() {
                 aria-current={isActive ? "page" : undefined}
                 className={cn(tabClassName, isActive ? tabActiveClassName : tabIdleClassName)}
               >
-                <Icon className="h-5 w-5" aria-hidden="true" />
-                <Text as="span" variant="caption" tone="inherit" className="truncate text-[11px]">
-                  {navLinkShortLabel(tab)}
-                </Text>
+                <Icon className="h-[21px] w-[21px]" aria-hidden="true" />
+                <span className="truncate">{navLinkShortLabel(tab)}</span>
               </Link>
             )
           })}
@@ -83,10 +78,8 @@ export function MobileTabBar() {
             className={cn(tabClassName, moreActive ? tabActiveClassName : tabIdleClassName)}
             aria-label="Open more actions"
           >
-            <OutlineIcons.Bars4Icon className="h-5 w-5" aria-hidden="true" />
-            <Text as="span" variant="caption" tone="inherit" className="text-[11px]">
-              More
-            </Text>
+            <OutlineIcons.Bars4Icon className="h-[21px] w-[21px]" aria-hidden="true" />
+            <span>More</span>
           </button>
         </nav>
       </div>
@@ -94,14 +87,14 @@ export function MobileTabBar() {
       <Dialog open={isMoreOpen} onOpenChange={setIsMoreOpen}>
         <DialogContent
           size="sm"
-          className="top-auto bottom-[calc(6.25rem+env(safe-area-inset-bottom))] max-h-[70vh] w-[calc(100%-1rem)] max-w-md -translate-y-0 rounded-3xl p-5"
+          className="top-auto bottom-[calc(4.75rem+env(safe-area-inset-bottom))] max-h-[70vh] w-[calc(100%-1rem)] max-w-md -translate-y-0 rounded-xl p-5"
         >
           <DialogHeader>
             <DialogTitle>More</DialogTitle>
             <DialogDescription>Account and other sections</DialogDescription>
           </DialogHeader>
 
-          <div className="mt-4 grid gap-2">
+          <div className="mt-4 grid gap-[5px]">
             {mobileMoreLinks.map((link) => {
               const Icon = OutlineIcons[link.icon]
               return (
@@ -112,7 +105,7 @@ export function MobileTabBar() {
                   onClick={() => setIsMoreOpen(false)}
                   className={sheetLinkClassName}
                 >
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  <Icon className="h-5 w-5 text-stone-500" aria-hidden="true" />
                   {link.label}
                 </Link>
               )
@@ -125,13 +118,13 @@ export function MobileTabBar() {
                 onClick={() => setIsMoreOpen(false)}
                 className={sheetLinkClassName}
               >
-                <OutlineIcons.UserIcon className="h-5 w-5" aria-hidden="true" />
-                Profile &amp; Security
+                <OutlineIcons.Cog6ToothIcon className="h-5 w-5 text-stone-500" aria-hidden="true" />
+                My account
               </Link>
             ) : null}
 
             {isAuthenticated ? (
-              <div className="rounded-2xl border border-stone-200 bg-stone-50 px-3 py-3">
+              <div className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-3">
                 <Text as="p" variant="body" weight="semibold">
                   {userName}
                 </Text>
@@ -144,7 +137,7 @@ export function MobileTabBar() {
                 as="p"
                 variant="caption"
                 tone="muted"
-                className="rounded-2xl bg-stone-50 px-3 py-2"
+                className="rounded-xl bg-stone-50 px-3 py-2"
               >
                 You are not signed in.
               </Text>
@@ -155,7 +148,7 @@ export function MobileTabBar() {
                 type="button"
                 variant="outline"
                 fullWidth
-                className="justify-start border-stone-300 text-stone-700 hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                className="justify-start text-[#b42230] hover:bg-[#ffe8eb] hover:text-[#b42230]"
                 onClick={() => {
                   setIsMoreOpen(false)
                   signOut({ callbackUrl: "/" })

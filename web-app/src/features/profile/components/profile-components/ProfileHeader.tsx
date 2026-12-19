@@ -36,7 +36,7 @@ export default function ProfileHeader({
   const subtitle = safeDecode(fullName).trim()
 
   return (
-    <header className="relative overflow-hidden rounded-3xl border border-white/10 bg-linear-to-br from-emerald-950 via-emerald-900 to-emerald-700 p-5 text-white shadow-[0_30px_70px_-34px_rgba(20,27,66,0.72)] sm:p-7">
+    <header className="relative overflow-hidden rounded-xl border border-white/10 bg-emerald-700 p-5 text-white sm:p-7">
       <div
         className="pointer-events-none absolute -top-24 -left-16 h-56 w-56 rounded-full bg-lime-300/12 blur-sm"
         aria-hidden="true"
@@ -51,7 +51,7 @@ export default function ProfileHeader({
       />
 
       <div className="relative grid items-center gap-5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-7">
-        <div className="mx-auto flex h-28 w-28 items-center justify-center overflow-hidden rounded-3xl border border-white/25 bg-white/15 p-1.5 shadow-[0_18px_40px_-20px_rgba(0,0,0,0.65)] sm:mx-0 sm:h-32 sm:w-32">
+        <div className="mx-auto flex h-28 w-28 items-center justify-center overflow-hidden rounded-xl border border-white/25 bg-white/15 p-1.5 sm:mx-0 sm:h-32 sm:w-32">
           {image ? (
             <Image
               src={getPlayerImageSrc(image)}
@@ -100,7 +100,7 @@ export default function ProfileHeader({
 
         <div className="mx-auto flex items-center gap-2 sm:mx-0 sm:flex-col sm:items-end">
           {number > 0 ? (
-            <div className="flex h-16 min-w-16 flex-col items-center justify-center rounded-2xl border border-lime-200/25 bg-lime-300/15 px-3 text-lime-50 backdrop-blur-sm sm:h-20 sm:min-w-20">
+            <div className="flex h-16 min-w-16 flex-col items-center justify-center rounded-xl border border-lime-200/25 bg-lime-300/15 px-3 text-lime-50 backdrop-blur-sm sm:h-20 sm:min-w-20">
               <span className="text-[10px] font-bold tracking-[0.16em] text-lime-200 uppercase">
                 Number
               </span>

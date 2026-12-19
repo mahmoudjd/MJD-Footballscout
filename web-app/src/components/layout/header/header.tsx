@@ -1,14 +1,12 @@
 "use client"
+import { useEffect } from "react"
 import Link from "next/link"
-import Image from "next/image"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { OutlineIcons } from "@/components/icons/outline-icons"
 import {
+  desktopNavLinks,
   isNavPathActive,
-  navLinkShortLabel,
-  primaryNavLinks,
   resolveNavHref,
-  secondaryNavLinks,
 } from "@/components/layout/header/nav-links"
 import { useSession, signOut } from "next-auth/react"
 import {
@@ -19,169 +17,143 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Button } from "@/components/ui/button"
-import { Text } from "@/components/ui/text"
+import { buttonVariants } from "@/components/ui/button"
 import { appShellWidthClassName } from "@/components/ui/page-container"
 import { cn } from "@/lib/cn"
 
+/** Shield mark with pitch lines (docs/web-design-v2). */
+export const BrandMark = ({ className }: { className?: string }) => (
+  <svg aria-hidden="true" viewBox="0 0 42 46" fill="none" className={className}>
+    <path fill="currentColor" d="M1 5 21 0l20 5v16q0 15-20 25Q1 36 1 21Z" />
+    <g fill="none" stroke="white" strokeWidth="2.25">
+      <path d="M7 10 21 6l14 4M7 17l14-4 14 4v5q0 9-14 17Q7 31 7 22ZM21 13v26" />
+      <circle cx="21" cy="24" r="5" />
+    </g>
+  </svg>
+)
+
+const toolIconClassName =
+  "inline-flex h-10 w-10 items-center justify-center rounded-full text-emerald-950 transition-colors hover:bg-emerald-50 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+
 const Header = () => {
   const pathname = usePathname()
+  const router = useRouter()
   const { status, data: session } = useSession()
   const isAuthed = status === "authenticated"
   const userName = session?.user?.name || "Account"
-  const userInitial = userName.charAt(0).toUpperCase() || "A"
+  const userInitials =
+    userName
+      .split(/\s+/)
+      .map((part) => part.charAt(0))
+      .join("")
+      .slice(0, 2)
+      .toUpperCase() || "A"
   const userRole = session?.user?.role === "admin" ? "Admin" : "User"
 
-  const isActive = (href: string) => isNavPathActive(pathname, href)
-
-  const moreActive = secondaryNavLinks.some((link) => isActive(link.href))
+  // ⌘K / Ctrl+K opens the player search, as in the design.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault()
+        router.push("/search")
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [router])
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-emerald-950/10 bg-[#f7f8fc]/90 text-emerald-950 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 w-full border-b border-stone-200 bg-white text-emerald-950">
       <div
         className={cn(
-          "mx-auto flex h-14 w-full items-center sm:h-16 justify-between gap-4 px-4 sm:px-6 lg:px-8",
+          "mx-auto flex h-16 w-full items-center gap-6 px-4 sm:px-6 lg:h-[78px] lg:px-8 xl:gap-14",
           appShellWidthClassName,
         )}
       >
-        {/* Brand */}
         <Link
           href="/"
-          className="group flex shrink-0 items-center gap-2.5 rounded-xl focus-visible:ring-2 focus-visible:ring-lime-500/60 focus-visible:outline-none"
+          aria-label="MJD Football Scout"
+          className="flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-3 focus-visible:outline-[#3888fa]"
         >
-          <span className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-emerald-950">
-            <Image src="/mjd-logo.png" alt="MJD Football Scout" width={40} height={40} priority />
-          </span>
-          <span className="block">
-            <Text
-              as="span"
-              weight="bold"
-              className="block leading-none tracking-[-0.02em] text-emerald-950"
-            >
-              MJD Football
-            </Text>
-            <Text
-              as="span"
-              variant="caption"
-              className="mt-0.5 block font-semibold tracking-[0.14em] text-emerald-700 uppercase"
-            >
-              Scout intelligence
-            </Text>
+          <BrandMark className="h-[34px] w-8 text-emerald-700 lg:h-[39px] lg:w-9" />
+          <span className="font-display text-[26px] leading-none font-bold tracking-[-0.04em] whitespace-nowrap uppercase lg:text-[30px]">
+            MJD<span className="text-emerald-700"> Scout</span>
           </span>
         </Link>
 
-        {/* Primary navigation */}
-        <nav className="hidden items-center gap-0.5 text-sm font-semibold md:flex">
-          {primaryNavLinks.map((link) => {
-            const Icon = OutlineIcons[link.icon]
-            const active = isActive(link.href)
+        <nav aria-label="Sections" className="hidden h-full items-stretch gap-5 lg:flex xl:gap-8">
+          {desktopNavLinks(isAuthed).map((link) => {
+            const active = isNavPathActive(pathname, link.href)
             return (
               <Link
                 key={link.href}
                 href={resolveNavHref(link, isAuthed)}
                 aria-current={active ? "page" : undefined}
-                title={link.label}
                 className={cn(
-                  "inline-flex min-h-10 touch-manipulation items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:outline-none",
+                  "relative inline-flex items-center text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-3 focus-visible:outline-[#3888fa]",
                   active
-                    ? "bg-emerald-950 text-white"
-                    : "text-emerald-950/75 hover:bg-emerald-950/5 hover:text-emerald-950",
+                    ? "text-emerald-600 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-emerald-600"
+                    : "text-stone-600 hover:text-emerald-600",
                 )}
               >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                {/* md–xl: icon-only for inactive links so the nav fits; label stays for screen readers */}
-                <Text as="span" tone="inherit" className={active ? undefined : "sr-only xl:not-sr-only"}>
-                  {link.label}
-                </Text>
+                {link.label}
               </Link>
             )
           })}
-
-          {/* More */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                aria-label="More sections"
-                className={cn(
-                  "inline-flex min-h-10 touch-manipulation items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:outline-none",
-                  moreActive
-                    ? "bg-emerald-950 text-white"
-                    : "text-emerald-950/75 hover:bg-emerald-950/5 hover:text-emerald-950",
-                )}
-              >
-                <Text as="span" tone="inherit">
-                  More
-                </Text>
-                <OutlineIcons.ChevronDownIcon className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {secondaryNavLinks.map((link) => {
-                const Icon = OutlineIcons[link.icon]
-                return (
-                  <DropdownMenuItem key={link.href} asChild>
-                    <Link
-                      href={resolveNavHref(link, isAuthed)}
-                      prefetch={false}
-                      className="gap-2"
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                      {navLinkShortLabel(link)}
-                    </Link>
-                  </DropdownMenuItem>
-                )
-              })}
-            </DropdownMenuContent>
-          </DropdownMenu>
         </nav>
 
-        {/* Account */}
-        <div className="flex shrink-0 items-center">
+        <div className="ml-auto flex shrink-0 items-center gap-2 lg:gap-3.5">
           {isAuthed ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="gap-2 border-emerald-950/10 bg-white text-emerald-950 hover:bg-emerald-50"
-                >
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-lime-300 text-xs font-bold text-emerald-950">
-                    {userInitial}
-                  </span>
-                  <Text as="span" tone="inherit" className="hidden max-w-32 truncate lg:inline">
-                    {userName}
-                  </Text>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>{userName}</DropdownMenuLabel>
-                <DropdownMenuLabel className="pt-0">{userRole}</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/profile" prefetch={false}>
-                    Profile & Security
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  tone="danger"
-                  onSelect={(event) => {
-                    event.preventDefault()
-                    signOut({ callbackUrl: "/" })
-                  }}
-                >
-                  Logout
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <>
+              <Link
+                href="/search"
+                className="hidden h-[43px] w-[clamp(190px,17vw,265px)] items-center gap-2.5 rounded-full bg-stone-50 px-4 text-[13px] font-medium text-stone-500 transition-colors hover:bg-stone-100 focus-visible:outline-3 focus-visible:outline-[#3888fa] xl:flex"
+              >
+                <OutlineIcons.MagnifyingGlassIcon className="h-[19px] w-[19px]" aria-hidden="true" />
+                <span className="flex-1">Search players…</span>
+                <kbd className="font-sans text-[11px] font-medium text-stone-500">⌘ K</kbd>
+              </Link>
+              <Link href="/search" aria-label="Search players" className={cn(toolIconClassName, "xl:hidden")}>
+                <OutlineIcons.MagnifyingGlassIcon className="h-[22px] w-[22px]" aria-hidden="true" />
+              </Link>
+              <Link href="/help" aria-label="Help" className={cn(toolIconClassName, "hidden sm:inline-flex")}>
+                <OutlineIcons.QuestionMarkCircleIcon className="h-[22px] w-[22px]" aria-hidden="true" />
+              </Link>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={`${userName} • My account`}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-700 text-[13px] font-bold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3888fa]"
+                  >
+                    {userInitials}
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>{userName}</DropdownMenuLabel>
+                  <DropdownMenuLabel className="pt-0">{userRole}</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/profile" prefetch={false}>
+                      My account
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    tone="danger"
+                    onSelect={(event) => {
+                      event.preventDefault()
+                      signOut({ callbackUrl: "/" })
+                    }}
+                  >
+                    Logout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
           ) : (
-            <Link
-              href="/login"
-              className="inline-flex min-h-10 touch-manipulation items-center rounded-full bg-lime-300 px-4 py-2 text-sm font-bold text-emerald-950 transition-colors hover:bg-lime-200 focus-visible:ring-2 focus-visible:ring-lime-500 focus-visible:ring-offset-2 focus-visible:outline-none"
-            >
-              Login
+            <Link href="/login" className={buttonVariants({ size: "md" })}>
+              Sign in
             </Link>
           )}
         </div>

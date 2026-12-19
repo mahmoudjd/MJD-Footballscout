@@ -60,7 +60,7 @@ export function ForgotPasswordPageView() {
           <p
             id="forgot-password-error"
             role="alert"
-            className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+            className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
           >
             {error}
           </p>
@@ -69,7 +69,7 @@ export function ForgotPasswordPageView() {
           <div
             role="status"
             aria-live="polite"
-            className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+            className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
           >
             <p className="font-semibold">{message}</p>
             {resetUrl ? (

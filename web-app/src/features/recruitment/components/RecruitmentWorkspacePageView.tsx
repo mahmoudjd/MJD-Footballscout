@@ -108,7 +108,7 @@ function PipelineCard({
   const deadline = formatDeadline(candidate.deadline)
   const detailsChanged = assignee !== candidate.assignee || notes !== candidate.notes
   return (
-    <article className="group overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-[0_16px_32px_-26px_rgba(10,15,41,0.52)] transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-emerald-800/20 hover:shadow-[0_22px_38px_-26px_rgba(10,15,41,0.48)] motion-reduce:transform-none">
+    <article className="group overflow-hidden rounded-xl border border-emerald-950/10 bg-white transition-[border-color,box-shadow,transform] hover:border-emerald-800/20 motion-reduce:transform-none">
       <div className="p-3.5">
         <div className="flex min-w-0 items-start gap-3">
           {player ? (
@@ -416,11 +416,11 @@ export function RecruitmentWorkspacePageView() {
 
       <Panel
         tone="soft"
-        className="overflow-hidden border-emerald-900/15 bg-linear-to-br from-emerald-950 via-emerald-900 to-emerald-800 text-white"
+        className="overflow-hidden border-emerald-900/15 bg-emerald-700 text-white"
       >
         <div className="grid gap-5 xl:grid-cols-[18rem_minmax(0,1fr)] xl:items-end">
           <div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-lime-300 text-emerald-950 shadow-lg shadow-emerald-950/20">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-lime-300 text-emerald-950 shadow-emerald-950/20">
               <OutlineIcons.UserGroupIcon className="h-5 w-5" aria-hidden="true" />
             </div>
             <Text as="h2" variant="h2" weight="extrabold" tone="inherit" className="mt-3">
@@ -432,7 +432,7 @@ export function RecruitmentWorkspacePageView() {
           </div>
           <form
             onSubmit={handleCreate}
-            className="grid gap-3 rounded-2xl border border-white/15 bg-white/10 p-3 backdrop-blur-sm lg:grid-cols-[minmax(0,1fr)_12rem_auto] lg:items-end"
+            className="grid gap-3 rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur-sm lg:grid-cols-[minmax(0,1fr)_12rem_auto] lg:items-end"
           >
             <div className="space-y-1.5">
               <label
@@ -530,7 +530,7 @@ export function RecruitmentWorkspacePageView() {
                     key={stage.value}
                     aria-labelledby={`stage-${stage.value}`}
                     className={cn(
-                      "min-w-0 rounded-3xl border border-emerald-950/8 bg-emerald-50/35 p-3",
+                      "min-w-0 rounded-xl border border-emerald-950/8 bg-emerald-50/35 p-3",
                       stage.value === "rejected" && "bg-stone-100/70",
                     )}
                   >
@@ -567,7 +567,7 @@ export function RecruitmentWorkspacePageView() {
                           as="p"
                           variant="caption"
                           tone="muted"
-                          className="rounded-2xl border border-dashed border-emerald-950/15 bg-white/60 p-4 text-center"
+                          className="rounded-xl border border-dashed border-emerald-950/15 bg-white/60 p-4 text-center"
                         >
                           No Candidates
                         </Text>

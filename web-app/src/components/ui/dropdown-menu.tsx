@@ -25,7 +25,7 @@ export function DropdownMenuTrigger(props: DropdownMenuTriggerProps) {
 }
 
 const contentToneClasses: Record<NonNullable<DropdownMenuContentProps["tone"]>, string> = {
-  default: "border-emerald-950/10 bg-white",
+  default: "border-stone-200 bg-white",
   glass: "border-white/30 bg-stone-900/80 text-white backdrop-blur-md",
 }
 
@@ -40,7 +40,7 @@ export function DropdownMenuContent({
       <DropdownMenuPrimitive.Content
         sideOffset={sideOffset}
         className={cn(
-          "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 z-50 min-w-52 overflow-hidden rounded-2xl border p-1.5 shadow-[0_22px_50px_-26px_rgba(10,15,41,0.48)]",
+          "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 z-50 min-w-52 overflow-hidden rounded-[10px] border p-1.5 shadow-[0_12px_32px_-18px_rgba(20,26,25,0.35)]",
           contentToneClasses[tone],
           className,
         )}
@@ -64,7 +64,7 @@ export function DropdownMenuItem({
   return (
     <DropdownMenuPrimitive.Item
       className={cn(
-        "relative flex min-h-10 cursor-pointer items-center rounded-xl px-3 py-2 text-sm font-medium transition-colors outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex min-h-11 cursor-pointer items-center rounded-[9px] px-3.5 py-2 text-sm font-medium transition-colors outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         toneClasses,
         inset && "pl-8",
         className,
@@ -78,7 +78,7 @@ export function DropdownMenuLabel({ className, ...props }: DropdownMenuLabelProp
   return (
     <DropdownMenuPrimitive.Label
       className={cn(
-        "px-2.5 py-2 text-xs font-semibold tracking-wide text-stone-500 uppercase",
+        "px-3.5 py-2 text-[11px] font-semibold tracking-[0.12em] text-stone-500 uppercase",
         className,
       )}
       {...props}

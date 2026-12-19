@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Archivo } from "next/font/google"
+import { Archivo, Barlow_Condensed } from "next/font/google"
 import "./globals.css"
 
 import Header from "@/components/layout/header/header"
@@ -9,6 +9,12 @@ import { Providers } from "./providers"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 
 const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", display: "swap" })
+const barlow = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-barlow",
+  display: "swap",
+})
 
 export const metadata: Metadata = {
   title: {
@@ -28,17 +34,17 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={archivo.variable}>
+    <html lang="en" className={`${archivo.variable} ${barlow.variable}`}>
       <body className="min-h-screen font-sans antialiased">
         <a
           href="#main-content"
-          className="fixed top-3 left-3 z-[100] -translate-y-20 rounded-xl bg-emerald-950 px-4 py-2.5 text-sm font-bold text-white shadow-xl transition-transform focus:translate-y-0"
+          className="fixed top-3 left-3 z-[100] -translate-y-20 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-emerald-950 transition-transform focus:translate-y-0"
         >
           Skip to Content
         </a>
         <Providers>
           <Header />
-          <main id="main-content" className="min-h-[calc(100vh-7.5rem)] pb-28 md:pb-0">
+          <main id="main-content" className="min-h-[calc(100vh-7.5rem)]">
             {children}
           </main>
           <MobileTabBar />

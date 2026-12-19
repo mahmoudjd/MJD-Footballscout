@@ -35,6 +35,14 @@ import {
   MegaphoneIcon,
   RocketLaunchIcon,
   Squares2X2Icon,
+  MagnifyingGlassIcon,
+  BookmarkIcon,
+  BriefcaseIcon,
+  RectangleGroupIcon,
+  Cog6ToothIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ArrowRightIcon,
 } from "@heroicons/react/24/outline"
 export const OutlineIcons = {
   BeakerIcon: BeakerIcon,
@@ -73,4 +81,12 @@ export const OutlineIcons = {
   MegaphoneIcon: MegaphoneIcon,
   RocketLaunchIcon: RocketLaunchIcon,
   Squares2X2Icon: Squares2X2Icon,
+  MagnifyingGlassIcon: MagnifyingGlassIcon,
+  BookmarkIcon: BookmarkIcon,
+  BriefcaseIcon: BriefcaseIcon,
+  RectangleGroupIcon: RectangleGroupIcon,
+  Cog6ToothIcon: Cog6ToothIcon,
+  ChevronLeftIcon: ChevronLeftIcon,
+  ChevronRightIcon: ChevronRightIcon,
+  ArrowRightIcon: ArrowRightIcon,
 }

@@ -271,7 +271,7 @@ export default function ScoutingReports({ playerId }: ScoutingReportsProps) {
               {reports.map((report) => (
                 <article
                   key={report._id}
-                  className="rounded-2xl border border-emerald-950/8 bg-linear-to-br from-white to-emerald-50/35 p-4"
+                  className="rounded-xl border border-emerald-950/8 bg-white p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Text as="p" weight="bold" className="text-emerald-950 tabular-nums">

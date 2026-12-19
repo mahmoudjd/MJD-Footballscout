@@ -140,7 +140,7 @@ export function SignupPageView() {
         <div className="space-y-4">
           <div
             role="status"
-            className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950"
+            className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950"
           >
             <p className="font-bold">Check your inbox</p>
             <p className="mt-1 text-emerald-950/70">{registration.message}</p>
@@ -161,7 +161,7 @@ export function SignupPageView() {
           {resendError ? (
             <p
               role="alert"
-              className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
             >
               {resendError}
             </p>
@@ -240,7 +240,7 @@ export function SignupPageView() {
             <p
               id="signup-form-error"
               role="alert"
-              className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
             >
               {error}
             </p>

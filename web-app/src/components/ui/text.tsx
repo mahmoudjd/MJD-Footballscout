@@ -23,21 +23,22 @@ interface TextProps extends HTMLAttributes<HTMLElement>, TextVariantsInput {
 }
 
 const variantClasses: Record<TextVariant, string> = {
-  display: "text-4xl font-extrabold leading-tight tracking-tight text-balance sm:text-5xl",
-  h1: "text-3xl font-extrabold leading-tight tracking-tight text-balance sm:text-4xl",
-  h2: "text-2xl font-bold leading-tight tracking-tight text-balance",
-  h3: "text-xl font-bold leading-tight text-balance",
+  display:
+    "font-display text-5xl font-bold uppercase leading-none tracking-[-0.016em] text-balance sm:text-6xl",
+  h1: "font-display text-4xl font-bold uppercase leading-none tracking-[-0.016em] text-balance lg:text-5xl",
+  h2: "font-display text-[26px] font-bold uppercase leading-none tracking-[-0.016em] text-balance lg:text-[32px]",
+  h3: "text-lg font-bold leading-tight tracking-[-0.025em] text-balance",
   title: "text-lg font-semibold leading-tight text-balance",
   "body-lg": "text-base leading-relaxed",
   body: "text-sm leading-relaxed",
   caption: "text-xs leading-normal",
-  overline: "text-[11px] font-semibold tracking-wide uppercase",
+  overline: "text-[11px] font-semibold tracking-[0.14em] uppercase",
   mono: "font-mono text-sm",
 }
 
 const toneClasses: Record<TextTone, string> = {
-  default: "text-stone-900",
-  muted: "text-stone-600",
+  default: "text-emerald-950",
+  muted: "text-stone-500",
   subtle: "text-stone-500",
   primary: "text-emerald-700",
   success: "text-emerald-700",

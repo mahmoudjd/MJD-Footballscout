@@ -55,7 +55,7 @@ export default function GlobalError({
   }
   return (
     <PageContainer size="narrow" spacing="relaxed">
-      <Panel className="space-y-5 border-red-200 bg-linear-to-br from-white to-red-50/55">
+      <Panel className="space-y-5 border-red-200 bg-[#fff5f6]">
         <Text as="h1" variant="h1" weight="bold" className="text-emerald-950">
           Something Went Wrong
         </Text>
