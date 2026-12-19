@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111622" />
+    <title>Overview · MJD Football Scout</title>
+    <link rel="stylesheet" href="assets/design.css" />
+    <script defer src="assets/ui.js"></script>
+  </head>
+  <body data-page="index" class="app">
+    <a class="skip" href="#content">Skip to content</a>
+    <main id="content">
+      <div class="heading">
+        <div class="row">
+          <div><h1>Scouting overview</h1></div>
+          <small class="sync">Last sync today, 09:42</small>
+        </div>
+      </div>
+      <div class="split">
+        <section class="hero">
+          <div>
+            <span class="overline"><i data-icon="Sparkles" aria-hidden="true"></i>Player spotlight</span>
+            <h2>Caio Rocha</h2>
+            <p>Left winger &nbsp;·&nbsp; Santos FC &nbsp;·&nbsp; Brazil</p>
+            <div class="nums">
+              <div>Age<b>21</b></div>
+              <div>ELO<b>86</b></div>
+              <div>Market value<b>€42m</b></div>
+            </div>
+            <a href="player.html" class="btn lime"
+              >View profile<i data-icon="ArrowRight" aria-hidden="true"></i
+            ></a>
+          </div>
+        </section>
+        <section class="card db">
+          <div class="row">
+            <h2>Player database</h2>
+            <span class="tag">30 days</span>
+          </div>
+          <div class="list">
+            <div class="row">
+              <div class="flex">
+                <span class="tile"><i data-icon="UserGroup" aria-hidden="true"></i></span>
+                <div><small>Total players</small><strong>12,846</strong></div>
+              </div>
+              <svg viewBox="0 0 90 40" class="spark" aria-hidden="true">
+                <defs>
+                  <linearGradient id="g0" x2="0" y2="1">
+                    <stop stop-color="currentColor" stop-opacity=".22" />
+                    <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <polygon
+                  points="0,40 0,33 9,30 18,31 27,23 36,25 45,17 54,21 63,12 72,13 81,5 90,2 90,40"
+                  fill="url(#g0)"
+                />
+                <polyline
+                  points="0,33 9,30 18,31 27,23 36,25 45,17 54,21 63,12 72,13 81,5 90,2"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  fill="none"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div class="row">
+              <div class="flex">
+                <span class="tile"><i data-icon="CalendarDays" aria-hidden="true"></i></span>
+                <div><small>Average age</small><strong>24.3</strong></div>
+              </div>
+              <svg viewBox="0 0 90 40" class="spark" aria-hidden="true">
+                <defs>
+                  <linearGradient id="g1" x2="0" y2="1">
+                    <stop stop-color="currentColor" stop-opacity=".22" />
+                    <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <polygon
+                  points="0,40 0,8 9,13 18,12 27,23 36,17 45,20 54,18 63,27 72,19 81,23 90,20 90,40"
+                  fill="url(#g1)"
+                />
+                <polyline
+                  points="0,8 9,13 18,12 27,23 36,17 45,20 54,18 63,27 72,19 81,23 90,20"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  fill="none"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div class="row">
+              <div class="flex">
+                <span class="tile"><i data-icon="ChartBar" aria-hidden="true"></i></span>
+                <div><small>Average ELO</small><strong>71.8</strong></div>
+              </div>
+              <svg viewBox="0 0 90 40" class="spark" aria-hidden="true">
+                <defs>
+                  <linearGradient id="g2" x2="0" y2="1">
+                    <stop stop-color="currentColor" stop-opacity=".22" />
+                    <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <polygon
+                  points="0,40 0,32 9,24 18,26 27,24 36,15 45,18 54,8 63,10 72,5 81,9 90,3 90,40"
+                  fill="url(#g2)"
+                />
+                <polyline
+                  points="0,32 9,24 18,26 27,24 36,15 45,18 54,8 63,10 72,5 81,9 90,3"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  fill="none"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="split">
+        <section class="card">
+          <div class="row">
+            <h2>Player rankings</h2>
+            <a href="players.html" class="textlink"
+              >View all<i data-icon="ArrowRight" aria-hidden="true"></i
+            ></a>
+          </div>
+          <div class="switch">
+            <button type="button" class="chosen" data-action="rank-0">Top ELO</button
+            ><button type="button" class="" data-action="rank-1">Young talents</button
+            ><button type="button" class="" data-action="rank-2">Market leaders</button>
+          </div>
+          <div class="table">
+            <table aria-label="Players">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Player</th>
+                  <th scope="col">Pos</th>
+                  <th scope="col">Age</th>
+                  <th scope="col">ELO</th>
+                  <th scope="col">Value</th>
+                  <th scope="col">Save</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-p="2">
+                  <td></td>
+                  <td>
+                    <a class="who" href="player.html?p=2"
+                      ><span class="face" aria-hidden="true" style="--x: 66.66666666666667%; --y: 0%"></span
+                      ><span><b>Malik Traoré</b><small>Lyon</small></span></a
+                    >
+                  </td>
+                  <td><span class="tag">ST</span></td>
+                  <td>24</td>
+                  <td><span class="tag score">91</span></td>
+                  <td>€78m</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="icon"
+                      data-action="bookmark"
+                      aria-label="Save Malik Traoré to watchlist"
+                    >
+                      <i data-icon="Bookmark" aria-hidden="true"></i>
+                    </button>
+                  </td>
+                </tr>
+                <tr data-p="3">
+                  <td></td>
+                  <td>
+                    <a class="who" href="player.html?p=3"
+                      ><span class="face" aria-hidden="true" style="--x: 100%; --y: 0%"></span
+                      ><span><b>Luca Riva</b><small>Milano</small></span></a
+                    >
+                  </td>
+                  <td><span class="tag">CAM</span></td>
+                  <td>25</td>
+                  <td><span class="tag score">90</span></td>
+                  <td>€85m</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="icon"
+                      data-action="bookmark"
+                      aria-label="Save Luca Riva to watchlist"
+                    >
+                      <i data-icon="Bookmark" aria-hidden="true"></i>
+                    </button>
+                  </td>
+                </tr>
+                <tr data-p="11">
+                  <td></td>
+                  <td>
+                    <a class="who" href="player.html?p=11"
+                      ><span
+                        class="face"
+                        aria-hidden="true"
+                        style="--x: 100%; --y: 66.66666666666667%"
+                      ></span
+                      ><span><b>Mateo Paz</b><small>Rosario</small></span></a
+                    >
+                  </td>
+                  <td><span class="tag">RW</span></td>
+                  <td>24</td>
+                  <td><span class="tag score">89</span></td>
+                  <td>€80m</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="icon"
+                      data-action="bookmark"
+                      aria-label="Save Mateo Paz to watchlist"
+                    >
+                      <i data-icon="Bookmark" aria-hidden="true"></i>
+                    </button>
+                  </td>
+                </tr>
+                <tr data-p="9">
+                  <td></td>
+                  <td>
+                    <a class="who" href="player.html?p=9"
+                      ><span
+                        class="face"
+                        aria-hidden="true"
+                        style="--x: 33.333333333333336%; --y: 66.66666666666667%"
+                      ></span
+                      ><span><b>Moussa Koné</b><small>Nice</small></span></a
+                    >
+                  </td>
+                  <td><span class="tag">CB</span></td>
+                  <td>23</td>
+                  <td><span class="tag score">88</span></td>
+                  <td>€60m</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="icon"
+                      data-action="bookmark"
+                      aria-label="Save Moussa Koné to watchlist"
+                    >
+                      <i data-icon="Bookmark" aria-hidden="true"></i>
+                    </button>
+                  </td>
+                </tr>
+                <tr data-p="6">
+                  <td></td>
+                  <td>
+                    <a class="who" href="player.html?p=6"
+                      ><span
+                        class="face"
+                        aria-hidden="true"
+                        style="--x: 66.66666666666667%; --y: 33.333333333333336%"
+                      ></span
+                      ><span><b>Jonas Klein</b><small>Bremen</small></span></a
+                    >
+                  </td>
+                  <td><span class="tag">CB</span></td>
+                  <td>24</td>
+                  <td><span class="tag score">87</span></td>
+                  <td>€51m</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="icon"
+                      data-action="bookmark"
+                      aria-label="Save Jonas Klein to watchlist"
+                    >
+                      <i data-icon="Bookmark" aria-hidden="true"></i>
+                    </button>
+                  </td>
+                </tr>
+                <tr data-p="0">
+                  <td></td>
+                  <td>
+                    <a class="who" href="player.html?p=0"
+                      ><span class="face" aria-hidden="true" style="--x: 0%; --y: 0%"></span
+                      ><span><b>Caio Rocha</b><small>Santos FC</small></span></a
+                    >
+                  </td>
+                  <td><span class="tag">LW</span></td>
+                  <td>21</td>
+                  <td><span class="tag score">86</span></td>
+                  <td>€42m</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="icon"
+                      data-action="bookmark"
+                      aria-label="Save Caio Rocha to watchlist"
+                    >
+                      <i data-icon="Bookmark" aria-hidden="true"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <div class="stack">
+          <section class="card">
+            <div class="row">
+              <h2>Watchlists</h2>
+              <a href="watchlists.html" class="textlink"
+                >View all<i data-icon="ArrowRight" aria-hidden="true"></i
+              ></a>
+            </div>
+            <div class="list">
+              <a class="row board" href="watchlists.html?list=0"
+                ><span><b>Summer targets</b><small>5 players</small></span>
+                <div class="people">
+                  <span class="face" aria-hidden="true" style="--x: 0%; --y: 0%"></span
+                  ><span class="face" aria-hidden="true" style="--x: 100%; --y: 33.333333333333336%"></span
+                  ><span class="face" aria-hidden="true" style="--x: 100%; --y: 0%"></span>
+                </div>
+                <i data-icon="ChevronRight" aria-hidden="true"></i></a
+              ><a class="row board" href="watchlists.html?list=1"
+                ><span><b>U21 prospects</b><small>4 players</small></span>
+                <div class="people">
+                  <span class="face" aria-hidden="true" style="--x: 100%; --y: 100%"></span
+                  ><span class="face" aria-hidden="true" style="--x: 0%; --y: 33.333333333333336%"></span
+                  ><span class="face" aria-hidden="true" style="--x: 33.333333333333336%; --y: 0%"></span>
+                </div>
+                <i data-icon="ChevronRight" aria-hidden="true"></i></a
+              ><a class="row board" href="watchlists.html?list=2"
+                ><span><b>Left wingers</b><small>3 players</small></span>
+                <div class="people">
+                  <span class="face" aria-hidden="true" style="--x: 100%; --y: 33.333333333333336%"></span
+                  ><span class="face" aria-hidden="true" style="--x: 0%; --y: 0%"></span
+                  ><span class="face" aria-hidden="true" style="--x: 100%; --y: 100%"></span>
+                </div>
+                <i data-icon="ChevronRight" aria-hidden="true"></i
+              ></a>
+            </div>
+          </section>
+          <section class="card">
+            <div class="row">
+              <h2>Recruitment</h2>
+              <a href="recruitment.html" class="textlink"
+                >Open<i data-icon="ArrowRight" aria-hidden="true"></i
+              ></a>
+            </div>
+            <div class="list">
+              <div class="row"><span class="muted">Active candidates</span><b>12</b></div>
+              <div class="row"><span class="muted">Ready for review</span><b>3</b></div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="two">
+        <section class="card">
+          <div class="row"><h2>Top positions</h2></div>
+          <div class="stack">
+            <div>
+              <div class="row"><span>Midfielders</span><b>4510</b></div>
+              <div class="track"><div style="width: 90.2%"></div></div>
+            </div>
+            <div>
+              <div class="row"><span>Defenders</span><b>3896</b></div>
+              <div class="track"><div style="width: 77.92%"></div></div>
+            </div>
+            <div>
+              <div class="row"><span>Forwards</span><b>3132</b></div>
+              <div class="track"><div style="width: 62.63999999999999%"></div></div>
+            </div>
+            <div>
+              <div class="row"><span>Goalkeepers</span><b>1308</b></div>
+              <div class="track"><div style="width: 26.16%"></div></div>
+            </div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="row"><h2>Top countries</h2></div>
+          <div class="stack">
+            <div>
+              <div class="row"><span>Brazil</span><b>1082</b></div>
+              <div class="track"><div style="width: 90.16666666666666%"></div></div>
+            </div>
+            <div>
+              <div class="row"><span>France</span><b>937</b></div>
+              <div class="track"><div style="width: 78.08333333333334%"></div></div>
+            </div>
+            <div>
+              <div class="row"><span>Spain</span><b>859</b></div>
+              <div class="track"><div style="width: 71.58333333333333%"></div></div>
+            </div>
+            <div>
+              <div class="row"><span>England</span><b>786</b></div>
+              <div class="track"><div style="width: 65.5%"></div></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
