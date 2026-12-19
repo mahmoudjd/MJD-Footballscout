@@ -4,10 +4,10 @@ import { useEffect } from "react"
 import { signOut } from "next-auth/react"
 import { Spinner } from "@/components/common/spinner"
 import { Button } from "@/components/ui/button"
-import { Text } from "@/components/ui/text"
 import { PageContainer } from "@/components/ui/page-container"
 import { Panel } from "@/components/ui/panel"
-import { StatusState } from "@/components/ui/status-state"
+import { PageState } from "@/components/ui/page-state"
+import { OutlineIcons } from "@/components/icons/outline-icons"
 
 function isUnauthorizedError(error: Error) {
   const normalized = error.message.toLowerCase()
@@ -54,25 +54,26 @@ export default function GlobalError({
     )
   }
   return (
-    <PageContainer size="narrow" spacing="relaxed">
-      <Panel className="space-y-5 border-red-200 bg-linear-to-br from-white to-red-50/55">
-        <Text as="h1" variant="h1" weight="bold" className="text-emerald-950">
-          Something Went Wrong
-        </Text>
-        <StatusState
-          tone="error"
-          title={userFacingMessage}
-          description="Retry the page. If the problem continues, return to the home page."
-        />
-        {error.digest ? (
-          <Text as="p" variant="caption" tone="danger" className="mb-4">
-            Error Code: {error.digest}
-          </Text>
-        ) : null}
-        <Button onClick={reset} variant="danger" size="md">
-          Try Again
-        </Button>
-      </Panel>
+    <PageContainer size="wide">
+      <PageState
+        icon={OutlineIcons.ExclamationCircleIcon}
+        tone="error"
+        title="Couldn’t load the page"
+        description={
+          <>
+            {userFacingMessage}
+            {error.digest ? (
+              <span className="mt-2 block text-xs">Error code: {error.digest}</span>
+            ) : null}
+          </>
+        }
+        action={
+          <Button onClick={reset}>
+            Try again
+            <OutlineIcons.ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        }
+      />
     </PageContainer>
   )
 }

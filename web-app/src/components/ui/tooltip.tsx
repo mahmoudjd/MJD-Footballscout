@@ -25,7 +25,7 @@ export function TooltipTrigger(props: TooltipTriggerProps) {
 
 const toneClasses: Record<NonNullable<TooltipContentProps["tone"]>, string> = {
   dark: "bg-emerald-950 text-white",
-  light: "border border-emerald-950/10 bg-white text-emerald-950",
+  light: "border border-stone-200 bg-white text-emerald-950",
 }
 
 export function TooltipContent({

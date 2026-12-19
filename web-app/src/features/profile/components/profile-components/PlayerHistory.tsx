@@ -1,126 +1,146 @@
 "use client"
 
-import { Panel } from "@/components/ui/panel"
+import { CardSection, DetailList } from "@/components/ui/detail-list"
 import { StatusState } from "@/components/ui/status-state"
 import { usePlayerHistoryQuery } from "@/features/players/hooks/usePlayerHistoryQuery"
-import { Text } from "@/components/ui/text"
+import { cn } from "@/lib/cn"
 
-const historyDateFormatter = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeStyle: "short",
-})
+const dateFormatter = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" })
+const formatDate = (value: Date | string) => dateFormatter.format(new Date(value))
+const formatDelta = (value: number) => (value > 0 ? `+${value}` : `${value}`)
 
-interface PlayerHistoryProps {
-  playerId: string
-}
+const alertToneClasses = {
+  high: "border-[#f3c6cc] bg-[#fff5f6] text-[#9e2433]",
+  medium: "border-amber-200 bg-amber-50 text-amber-900",
+  low: "border-stone-200 bg-stone-50 text-emerald-950",
+} as const
 
-function formatEloDelta(value: number | null | undefined) {
-  if (typeof value !== "number" || value === 0) return "0"
-  return value > 0 ? `+${value}` : `${value}`
-}
-
-export default function PlayerHistory({ playerId }: PlayerHistoryProps) {
+export default function PlayerHistory({ playerId }: { playerId: string }) {
   const historyQuery = usePlayerHistoryQuery(playerId, 40)
 
+  if (historyQuery.isLoading) {
+    return <StatusState tone="loading" title="Loading player history" />
+  }
+  if (historyQuery.isError) {
+    return <StatusState tone="error" title="Player history unavailable" />
+  }
+
+  const history = historyQuery.data?.history ?? []
+  const alerts = historyQuery.data?.alerts ?? []
+  const eloEntries = history.filter((entry) => typeof entry.newElo === "number")
+  const valueEntries = history.filter((entry) => entry.valueChanged)
+  const clubEntries = history.filter((entry) => entry.clubChanged)
+
+  if (history.length === 0 && alerts.length === 0) {
+    return (
+      <StatusState
+        tone="empty"
+        title="No history yet"
+        description="Changes to ELO, market value and club appear here after the next data update."
+      />
+    )
+  }
+
   return (
-    <section className="space-y-4">
-      <Text as="h2" variant="h3" weight="bold" className="text-emerald-950">
-        History & Alerts
-      </Text>
-
-      {historyQuery.isLoading ? (
-        <Panel>
-          <StatusState tone="loading" title="Loading player history" />
-        </Panel>
-      ) : historyQuery.isError ? (
-        <Panel>
-          <StatusState tone="error" title="Player history unavailable" />
-        </Panel>
-      ) : (
-        <>
-          <Panel>
-            <Text as="h4" weight="semibold" className="mb-3 text-stone-900">
-              Recent alerts
-            </Text>
-            {historyQuery.data?.alerts.length ? (
-              <ul className="space-y-2">
-                {historyQuery.data.alerts.map((alert, index) => (
-                  <li
-                    key={`${alert.type}-${alert.timestamp.toString()}-${index}`}
-                    className={`rounded-xl border px-3 py-2 text-sm ${
-                      alert.severity === "high"
-                        ? "border-red-200 bg-red-50 text-red-900"
-                        : alert.severity === "medium"
-                          ? "border-amber-200 bg-amber-50 text-amber-900"
-                          : "border-stone-200 bg-stone-50 text-stone-900"
-                    }`}
+    <div className="grid gap-[26px] lg:grid-cols-2">
+      <CardSection title="ELO history">
+        {eloEntries.length ? (
+          <div className="space-y-[18px]">
+            {eloEntries.map((entry) => {
+              const elo = entry.newElo as number
+              const delta = entry.eloDelta ?? 0
+              return (
+                <div key={entry._id}>
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <span>{formatDate(entry.timestamp)}</span>
+                    <span className="tabular-nums">
+                      {delta !== 0 ? (
+                        <span
+                          className={cn(
+                            "mr-2 text-xs",
+                            delta > 0 ? "text-emerald-700" : "text-[#b42230]",
+                          )}
+                        >
+                          {formatDelta(delta)}
+                        </span>
+                      ) : null}
+                      <b>{elo}</b>
+                    </span>
+                  </div>
+                  <div
+                    className="mt-[7px] h-[7px] overflow-hidden rounded-lg bg-[#edf0f5]"
+                    aria-hidden="true"
                   >
-                    <Text as="p" weight="medium">
-                      {alert.message}
-                    </Text>
-                    <Text as="p" variant="caption" className="mt-0.5 opacity-80">
-                      {historyDateFormatter.format(new Date(alert.timestamp))}
-                    </Text>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <StatusState tone="empty" title="No notable alerts yet" />
-            )}
-          </Panel>
+                    <div
+                      className="h-full rounded-lg bg-emerald-600"
+                      style={{ width: `${Math.max(0, Math.min(100, elo))}%` }}
+                    />
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        ) : (
+          <p className="text-sm text-stone-500">No ELO changes recorded.</p>
+        )}
+      </CardSection>
 
-          <Panel className="overflow-x-auto p-0">
-            <table className="min-w-full divide-y divide-emerald-950/8 text-sm tabular-nums">
-              <thead className="bg-emerald-50/70">
-                <tr>
-                  <th scope="col" className="px-4 py-3 text-left font-bold text-emerald-950">
-                    Timestamp
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-left font-bold text-emerald-950">
-                    ELO Delta
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-left font-bold text-emerald-950">
-                    Value
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-left font-bold text-emerald-950">
-                    Club
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-stone-100">
-                {(historyQuery.data?.history || []).map((entry) => (
-                  <tr key={entry._id}>
-                    <td className="px-4 py-3 text-stone-700">
-                      {historyDateFormatter.format(new Date(entry.timestamp))}
-                    </td>
-                    <td
-                      className={`px-4 py-3 font-medium ${
-                        (entry.eloDelta || 0) > 0
-                          ? "text-emerald-700"
-                          : (entry.eloDelta || 0) < 0
-                            ? "text-red-700"
-                            : "text-stone-700"
-                      }`}
-                    >
-                      {formatEloDelta(entry.eloDelta)}
-                    </td>
-                    <td className="px-4 py-3 text-stone-700">
-                      {entry.valueChanged
-                        ? `${entry.oldValue || "-"} → ${entry.newValue || "-"}`
-                        : "-"}
-                    </td>
-                    <td className="px-4 py-3 text-stone-700">
-                      {entry.clubChanged
-                        ? `${entry.oldClub || "-"} → ${entry.newClub || "-"}`
-                        : "-"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Panel>
-        </>
-      )}
-    </section>
+      <CardSection title="Market value">
+        {valueEntries.length ? (
+          <DetailList
+            items={valueEntries.map((entry) => ({
+              key: entry._id,
+              label: formatDate(entry.timestamp),
+              value: (
+                <>
+                  {entry.newValue || "-"}
+                  {entry.oldValue ? (
+                    <span className="block text-xs font-normal text-stone-500">
+                      from {entry.oldValue}
+                    </span>
+                  ) : null}
+                </>
+              ),
+            }))}
+          />
+        ) : (
+          <p className="text-sm text-stone-500">No market value changes recorded.</p>
+        )}
+      </CardSection>
+
+      {clubEntries.length ? (
+        <CardSection title="Club changes">
+          <DetailList
+            items={clubEntries.map((entry) => ({
+              key: entry._id,
+              label: formatDate(entry.timestamp),
+              value: `${entry.oldClub || "-"} → ${entry.newClub || "-"}`,
+            }))}
+          />
+        </CardSection>
+      ) : null}
+
+      <CardSection title="Alerts" className={clubEntries.length ? undefined : "lg:col-span-2"}>
+        {alerts.length ? (
+          <ul className="space-y-2">
+            {alerts.map((alert, index) => (
+              <li
+                key={`${alert.type}-${String(alert.timestamp)}-${index}`}
+                className={cn(
+                  "rounded-[9px] border px-3 py-2 text-sm",
+                  alertToneClasses[alert.severity as keyof typeof alertToneClasses] ??
+                    alertToneClasses.low,
+                )}
+              >
+                <p className="font-medium">{alert.message}</p>
+                <p className="mt-0.5 text-xs opacity-80">{formatDate(alert.timestamp)}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-stone-500">No notable alerts yet.</p>
+        )}
+      </CardSection>
+    </div>
   )
 }

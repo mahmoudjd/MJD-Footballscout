@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { useSession } from "next-auth/react"
+import { useDebounce } from "@/lib/hooks/useDebounce"
 import { usePlayersQuery } from "@/features/players/hooks/usePlayersQuery"
 import { usePlayerComparisonQuery } from "@/features/compare/hooks/usePlayerComparisonQuery"
 import { PageContainer } from "@/components/ui/page-container"
@@ -60,9 +61,12 @@ export function ComparePageView() {
     }
   }, [searchParams])
 
+  // Filtering scans the whole player list, so wait until typing pauses.
+  const debouncedSearch = useDebounce(search, 250)
+
   useEffect(() => {
     setCandidateLimit(INITIAL_CANDIDATE_LIMIT)
-  }, [search])
+  }, [debouncedSearch])
 
   useEffect(() => {
     setResultLimit(INITIAL_RESULT_LIMIT)
@@ -76,7 +80,7 @@ export function ComparePageView() {
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds])
 
   const filteredCandidates = useMemo(() => {
-    const term = search.trim().toLowerCase()
+    const term = debouncedSearch.trim().toLowerCase()
     if (!term) return allPlayers
 
     return allPlayers.filter((player) =>
@@ -84,7 +88,7 @@ export function ComparePageView() {
         .toLowerCase()
         .includes(term),
     )
-  }, [allPlayers, search])
+  }, [allPlayers, debouncedSearch])
 
   const visibleCandidates = useMemo(
     () => filteredCandidates.slice(0, candidateLimit),
@@ -103,7 +107,10 @@ export function ComparePageView() {
   const selectedPreview = selectedPlayers.slice(0, 8)
   const selectedOverflow = Math.max(0, selectedPlayers.length - selectedPreview.length)
 
-  const comparedPlayers = useMemo(() => compareQuery.data?.players ?? [], [compareQuery.data?.players])
+  const comparedPlayers = useMemo(
+    () => compareQuery.data?.players ?? [],
+    [compareQuery.data?.players],
+  )
   const ranking = useMemo(() => compareQuery.data?.ranking ?? [], [compareQuery.data?.ranking])
 
   const rankOrderById = useMemo(

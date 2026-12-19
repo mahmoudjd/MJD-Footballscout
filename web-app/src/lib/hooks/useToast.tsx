@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/cn"
 import { Text } from "@/components/ui/text"
 
-const baseStyles = "rounded-md px-4 py-3 shadow-lg flex items-center justify-between gap-3 text-sm"
+const baseStyles = "rounded-md px-4 py-3 flex items-center justify-between gap-3 text-sm"
 const variants = {
   info: "bg-yellow-100 text-yellow-800",
   success: "bg-green-100 text-green-800",

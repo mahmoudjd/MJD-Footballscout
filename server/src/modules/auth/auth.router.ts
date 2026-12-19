@@ -107,10 +107,8 @@ export default function createAuthRouter(context: AppContext) {
     if (!isEmailVerified(payload.email_verified)) {
       throw new Error("Google token email is not verified");
     }
-    if (
-      GOOGLE_CLIENT_IDS.length > 0 &&
-      !GOOGLE_CLIENT_IDS.includes(payload.aud)
-    ) {
+    // Fail closed: a token issued for any other OAuth client must never log in here.
+    if (!GOOGLE_CLIENT_IDS.includes(payload.aud)) {
       throw new Error("Google token audience mismatch");
     }
     return {

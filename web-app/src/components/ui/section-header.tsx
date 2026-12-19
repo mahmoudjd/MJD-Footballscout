@@ -1,5 +1,5 @@
 import { ReactNode } from "react"
-import { OutlineIcons } from "@/components/icons/outline-icons"
+import type { OutlineIcons } from "@/components/icons/outline-icons"
 import { cn } from "@/lib/cn"
 import { Text } from "@/components/ui/text"
 
@@ -14,85 +14,51 @@ interface SectionHeaderProps {
   level?: "h1" | "h2"
 }
 
+/** docs/web-design-v2 `.heading`: a plain title row, no card and no icon tile.
+ *  `icon` is kept for API compatibility and intentionally not rendered. */
 export function SectionHeader({
   title,
   description,
   right,
   className,
-  icon = "SparklesIcon",
   badge,
   tone = "default",
   level = "h1",
 }: SectionHeaderProps) {
-  const Icon = OutlineIcons[icon]
-  const toneClasses = {
-    default: {
-      container:
-        "border-emerald-950/8 bg-linear-to-br from-white via-white to-emerald-50/45 shadow-[0_24px_50px_-36px_rgba(10,15,41,0.38)]",
-      iconWrap: "border-emerald-800/10 bg-emerald-100/70 text-emerald-800 shadow-inner",
-      title: "text-emerald-950",
-      description: "text-emerald-950/65",
-      badge: "border-lime-300/70 bg-lime-100/70 text-emerald-900",
-    },
-    glass: {
-      container:
-        "border-white/30 bg-white/12 shadow-[0_16px_40px_-24px_rgba(2,6,23,0.75)] backdrop-blur-md",
-      iconWrap: "border-white/25 bg-white/20 text-lime-100",
-      title: "text-white",
-      description: "text-stone-100/90",
-      badge: "border-white/35 bg-white/20 text-lime-50",
-    },
-  }[tone]
+  const glass = tone === "glass"
 
   return (
-    <header
-      className={cn(
-        "overflow-hidden rounded-3xl border p-4 sm:p-6",
-        toneClasses.container,
-        className,
-      )}
-    >
+    <header className={cn("pb-1", className)}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
-          <div
-            className={cn(
-              "mt-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border",
-              toneClasses.iconWrap,
-            )}
-          >
-            <Icon className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <Text
-                as={level}
-                variant="h1"
-                weight="extrabold"
-                className={cn("text-2xl sm:text-3xl", toneClasses.title)}
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <Text
+              as={level}
+              variant={level === "h1" ? "h1" : "h2"}
+              className={glass ? "text-white" : "text-emerald-950"}
+            >
+              {title}
+            </Text>
+            {badge ? (
+              <span
+                className={cn(
+                  "inline-flex rounded-md px-2 py-1 text-xs font-bold tabular-nums",
+                  glass ? "bg-white/20 text-white" : "bg-[#e3f6eb] text-[#00673e]",
+                )}
               >
-                {title}
-              </Text>
-              {badge ? (
-                <span
-                  className={cn(
-                    "inline-flex rounded-full border px-2.5 py-1 text-[11px] font-bold tracking-wide tabular-nums",
-                    toneClasses.badge,
-                  )}
-                >
-                  {badge}
-                </span>
-              ) : null}
-            </div>
-            {description ? (
-              <Text
-                as="p"
-                variant="body"
-                className={cn("mt-1.5 max-w-3xl", toneClasses.description)}
-              >
-                {description}
-              </Text>
+                {badge}
+              </span>
             ) : null}
           </div>
+          {description ? (
+            <Text
+              as="p"
+              variant="body"
+              className={cn("mt-2 max-w-3xl", glass ? "text-stone-100/90" : "text-stone-500")}
+            >
+              {description}
+            </Text>
+          ) : null}
         </div>
         {right ? (
           <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:self-end">{right}</div>

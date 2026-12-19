@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useSession } from "next-auth/react"
+import { useDebounce } from "@/lib/hooks/useDebounce"
 import { OutlineIcons } from "@/components/icons/outline-icons"
 import { Button } from "@/components/ui/button"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
@@ -59,7 +60,7 @@ function assignmentFor(assignments: ShadowTeamAssignmentType[], slotId: string) 
 
 function MetricCard({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <div className="rounded-2xl border border-emerald-950/8 bg-white/85 p-4 shadow-[0_16px_28px_-26px_rgba(10,15,41,0.5)]">
+    <div className="rounded-xl border border-stone-200 bg-white/85 p-4">
       <Text as="p" variant="caption" tone="muted" className="font-semibold tracking-wide uppercase">
         {label}
       </Text>
@@ -92,41 +93,51 @@ function PitchSlot({
       aria-pressed={selected}
       aria-label={`${slot.label}: ${primary ? playerLabel(primary) : "empty"}`}
       className={cn(
-        "absolute z-10 flex w-[5.4rem] -translate-x-1/2 -translate-y-1/2 touch-manipulation flex-col items-center rounded-2xl border px-1.5 py-1.5 text-center shadow-lg transition-[background-color,border-color,color,box-shadow,transform] focus-visible:ring-3 focus-visible:ring-lime-300 focus-visible:outline-none sm:w-[6.5rem] sm:px-2 sm:py-2",
-        selected
-          ? "scale-105 border-lime-300 bg-emerald-950 text-white shadow-[0_16px_30px_-16px_rgba(20,27,66,0.9)]"
-          : primary
-            ? "border-white/70 bg-white/95 text-emerald-950 hover:border-lime-300 hover:bg-lime-50"
-            : "border-dashed border-white/70 bg-emerald-950/72 text-white hover:bg-emerald-950/88",
+        "group absolute z-10 flex w-[5.4rem] -translate-x-1/2 -translate-y-1/2 touch-manipulation flex-col items-center gap-[3px] rounded-[9px] p-1 text-center text-white focus-visible:outline-3 focus-visible:outline-[#3888fa] sm:w-[6.5rem]",
+        selected && "bg-white/12",
       )}
       style={{ left: `${slot.x}%`, top: `${slot.y}%` }}
     >
-      <span className="text-[10px] font-extrabold tracking-wider uppercase opacity-75">
-        {slot.shortLabel}
-      </span>
       {primary ? (
         <>
-          <span className="relative mt-1 block h-10 w-10 sm:h-12 sm:w-12">
+          <span
+            className={cn(
+              "relative block h-10 w-10 rounded-full outline-2 outline-white sm:h-12 sm:w-12",
+              selected ? "outline-[3px] outline-[#9ff2c6]" : "group-hover:outline-[#9ff2c6]",
+            )}
+          >
             <Image
               src={getPlayerImageSrc(primary.image)}
               alt=""
               fill
               sizes="(min-width: 640px) 48px, 40px"
-              className="rounded-full border-2 border-white/90 bg-white object-cover object-top shadow-sm"
+              className="rounded-full bg-white object-cover object-top"
             />
-            <span className="absolute -right-1 -bottom-1 flex min-h-5 min-w-5 items-center justify-center rounded-full border border-white bg-lime-300 px-1 text-[10px] leading-none font-black text-emerald-950 shadow-sm">
+            <span className="absolute -right-1 -bottom-1 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[10px] leading-none font-bold text-emerald-950">
               {playerNumber(primary)}
             </span>
           </span>
-          <span className="mt-1 line-clamp-1 max-w-full text-[11px] leading-tight font-bold sm:text-xs">
+          <span className="text-xs font-semibold">{slot.shortLabel}</span>
+          <span className="line-clamp-1 max-w-full text-[11px] leading-tight text-white/80">
             {playerLabel(primary)}
           </span>
         </>
       ) : (
-        <span className="mt-1 text-xs font-bold sm:text-sm">Add player</span>
+        <>
+          <span
+            className={cn(
+              "flex h-10 w-10 items-center justify-center rounded-full border border-dashed border-white/80 text-lg leading-none sm:h-12 sm:w-12",
+              selected && "border-solid border-[#9ff2c6] bg-white/10",
+            )}
+            aria-hidden="true"
+          >
+            +
+          </span>
+          <span className="text-xs font-semibold">{slot.shortLabel}</span>
+        </>
       )}
       {players.length > 1 ? (
-        <span className="mt-0.5 rounded-full bg-lime-300 px-1.5 text-[10px] font-extrabold text-emerald-950">
+        <span className="rounded-[5px] bg-white/90 px-1.5 text-[10px] font-bold text-emerald-950">
           +{players.length - 1}
         </span>
       ) : null}
@@ -180,9 +191,10 @@ export function ShadowTeamPageView() {
         playersById.get(playerId) ?? detail?.players.find((player) => player._id === playerId),
     )
     .filter((player): player is PlayerReferenceType => Boolean(player))
+  const debouncedPlayerSearch = useDebounce(playerSearch, 250)
   const matchingPlayers = useMemo(() => {
     if (!selectedSlot) return []
-    const query = playerSearch.trim().toLocaleLowerCase()
+    const query = debouncedPlayerSearch.trim().toLocaleLowerCase()
     return (playersQuery.data ?? [])
       .filter((player) => player.position === selectedSlot.positionGroup)
       .filter((player) => !selectedIds.includes(player._id))
@@ -195,7 +207,7 @@ export function ShadowTeamPageView() {
       )
       .sort((a, b) => (b.elo || 0) - (a.elo || 0))
       .slice(0, 20)
-  }, [playerSearch, playersQuery.data, selectedIds, selectedSlot])
+  }, [debouncedPlayerSearch, playersQuery.data, selectedIds, selectedSlot])
   const selectedAlternatives =
     detail?.alternatives.find((item) => item.slotId === selectedSlotId)?.players ?? []
 
@@ -258,7 +270,7 @@ export function ShadowTeamPageView() {
     return (
       <PageContainer className="space-y-4">
         <SectionHeader
-          title="Squad Builder"
+          title="Squad builder"
           description="Build formations and assess recruitment gaps."
           icon="Squares2X2Icon"
         />
@@ -273,7 +285,7 @@ export function ShadowTeamPageView() {
   return (
     <PageContainer size="wide" className="space-y-6">
       <SectionHeader
-        title="Squad Builder"
+        title="Squad builder"
         description="Build your future squad, compare candidates and turn positional gaps into a recruitment plan."
         icon="Squares2X2Icon"
         badge={`${teams.length} ${teams.length === 1 ? "team" : "teams"}`}
@@ -356,10 +368,10 @@ export function ShadowTeamPageView() {
                   onClick={() => setSelectedTeamId(team._id)}
                   aria-pressed={team._id === selectedTeamId}
                   className={cn(
-                    "w-full rounded-2xl border p-3 text-left transition-[background-color,border-color,color,box-shadow] focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:outline-none",
+                    "w-full rounded-xl border p-3 text-left transition-[background-color,border-color,color,box-shadow] focus-visible:outline-3 focus-visible:outline-[#3888fa]",
                     team._id === selectedTeamId
-                      ? "border-emerald-900 bg-emerald-950 text-white shadow-md"
-                      : "border-emerald-950/10 bg-white text-emerald-950 hover:border-emerald-700/25 hover:bg-emerald-50",
+                      ? "border-emerald-600 bg-emerald-50 text-emerald-700"
+                      : "border-stone-200 bg-white text-emerald-950 hover:border-emerald-700/25 hover:bg-emerald-50",
                   )}
                 >
                   <span className="block truncate text-sm font-bold">{team.name}</span>
@@ -490,29 +502,29 @@ export function ShadowTeamPageView() {
                         Select a position to manage its shortlist.
                       </Text>
                     </div>
-                    <span className="rounded-full border border-lime-300 bg-lime-100 px-3 py-1 text-sm font-extrabold text-emerald-950">
+                    <span className="inline-flex rounded-md bg-[#eef4f1] px-2 py-1 text-[13px] font-semibold text-[#485550]">
                       {detail.formation}
                     </span>
                   </div>
-                  <div className="relative aspect-[3/4] min-h-[34rem] overflow-hidden rounded-[2rem] border-4 border-white bg-emerald-700 shadow-inner sm:aspect-[4/3] sm:min-h-[38rem]">
+                  <div className="relative aspect-[3/4] min-h-[34rem] overflow-hidden rounded-xl bg-[repeating-linear-gradient(#ffffff08_0_10%,transparent_10%_20%),linear-gradient(#14624d,#14624d)] sm:aspect-[1.17] sm:min-h-[420px]">
                     <div
-                      className="absolute inset-4 rounded-[1.5rem] border-2 border-white/55"
+                      className="absolute inset-[4%] border border-white/35"
                       aria-hidden="true"
                     />
                     <div
-                      className="absolute top-1/2 right-4 left-4 border-t-2 border-white/55"
+                      className="absolute top-1/2 right-4 left-4 border-t border-white/35"
                       aria-hidden="true"
                     />
                     <div
-                      className="absolute top-1/2 left-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/55"
+                      className="absolute top-1/2 left-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/35"
                       aria-hidden="true"
                     />
                     <div
-                      className="absolute top-4 left-1/2 h-20 w-1/2 -translate-x-1/2 border-2 border-t-0 border-white/55"
+                      className="absolute top-4 left-1/2 h-20 w-1/2 -translate-x-1/2 border border-t-0 border-white/35"
                       aria-hidden="true"
                     />
                     <div
-                      className="absolute bottom-4 left-1/2 h-20 w-1/2 -translate-x-1/2 border-2 border-b-0 border-white/55"
+                      className="absolute bottom-4 left-1/2 h-20 w-1/2 -translate-x-1/2 border border-b-0 border-white/35"
                       aria-hidden="true"
                     />
                     {detail.slots.map((slot) => {
@@ -554,7 +566,7 @@ export function ShadowTeamPageView() {
                             {selectedSlot.label}
                           </Text>
                         </div>
-                        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800">
+                        <span className="inline-flex rounded-md bg-[#e3f6eb] px-2 py-1 text-xs font-bold text-[#00673e] tabular-nums">
                           {selectedIds.length}/5
                         </span>
                       </div>
@@ -564,7 +576,7 @@ export function ShadowTeamPageView() {
                           selectedPlayers.map((player, index) => (
                             <div
                               key={player._id}
-                              className="flex items-center gap-3 rounded-2xl border border-emerald-950/10 bg-white p-3"
+                              className="flex items-center gap-3 rounded-xl border border-stone-200 bg-white p-3"
                             >
                               <div className="min-w-0 flex-1">
                                 <Text as="p" variant="body" weight="bold" className="truncate">
@@ -607,7 +619,7 @@ export function ShadowTeamPageView() {
                         )}
                       </div>
 
-                      <div className="mt-6 border-t border-emerald-950/10 pt-5">
+                      <div className="mt-6 border-t border-stone-200 pt-5">
                         <div className="space-y-1.5">
                           <label
                             htmlFor="shadow-player-search"
@@ -664,7 +676,7 @@ export function ShadowTeamPageView() {
                         </div>
                       </div>
 
-                      <div className="mt-6 border-t border-emerald-950/10 pt-5">
+                      <div className="mt-6 border-t border-stone-200 pt-5">
                         <Text as="h3" variant="h3" weight="bold">
                           Best alternatives
                         </Text>
@@ -675,7 +687,7 @@ export function ShadowTeamPageView() {
                           {selectedAlternatives.map((item) => (
                             <div
                               key={item.player._id}
-                              className="rounded-2xl border border-lime-200 bg-lime-50/60 p-3"
+                              className="rounded-xl border border-stone-200 bg-white p-3"
                             >
                               <div className="flex items-start gap-3">
                                 <div className="min-w-0 flex-1">
@@ -689,7 +701,7 @@ export function ShadowTeamPageView() {
                                     {item.player.currentClub || item.player.country}
                                   </Text>
                                 </div>
-                                <span className="rounded-full bg-emerald-950 px-2 py-1 text-xs font-extrabold text-white tabular-nums">
+                                <span className="inline-flex rounded-[5px] bg-[#e3f6eb] px-2 py-1 text-[13px] font-bold text-[#00673e] tabular-nums">
                                   {item.score}%
                                 </span>
                               </div>

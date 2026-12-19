@@ -22,26 +22,17 @@ interface PlayersTableSkeletonProps {
 
 export function PlayersTableSkeleton({ rows = 6 }: PlayersTableSkeletonProps) {
   return (
-    <div className="grid gap-3 p-3 sm:grid-cols-2 lg:block lg:space-y-0 lg:p-0">
+    <div className="px-3 py-2" aria-hidden="true">
       {Array.from({ length: rows }).map((_, index) => (
-        <div
-          key={index}
-          className="rounded-3xl border border-emerald-950/8 bg-white p-4 lg:grid lg:min-h-20 lg:grid-cols-12 lg:items-center lg:gap-4 lg:rounded-none lg:border-x-0 lg:border-t-0 lg:px-5 lg:py-3"
-        >
-          <div className="flex items-center gap-3 lg:col-span-3">
-            <Skeleton className="h-14 w-14 shrink-0 rounded-2xl" />
-            <div className="min-w-0 flex-1 space-y-2">
-              <Skeleton className="h-4 w-4/5" />
-              <Skeleton className="h-3 w-1/2" />
-            </div>
+        <div key={index} className="flex items-center gap-3 border-b border-stone-200 py-2.5">
+          <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Skeleton className="h-3.5 w-40 max-w-full" />
+            <Skeleton className="h-3 w-24" />
           </div>
-          <div className="mt-4 grid grid-cols-3 gap-2 lg:col-span-7 lg:mt-0 lg:grid-cols-4 lg:gap-4">
-            <Skeleton className="h-10 rounded-xl" />
-            <Skeleton className="h-10 rounded-xl" />
-            <Skeleton className="h-10 rounded-xl" />
-            <Skeleton className="hidden h-10 rounded-xl lg:block" />
-          </div>
-          <Skeleton className="mt-3 h-10 w-full rounded-xl lg:col-span-2 lg:mt-0" />
+          <Skeleton className="hidden h-3.5 w-20 md:block" />
+          <Skeleton className="h-6 w-10 rounded-[5px]" />
+          <Skeleton className="hidden h-3.5 w-16 md:block" />
         </div>
       ))}
     </div>
@@ -84,70 +75,20 @@ export function WatchlistDetailsSkeleton({ rows = 3 }: WatchlistDetailsSkeletonP
   )
 }
 
-interface HomeInsightsSkeletonProps {
-  statTiles?: number
-  listRows?: number
-  spotlightRows?: number
-}
-
-export function HomeInsightsSkeleton({
-  statTiles = 3,
-  listRows = 4,
-  spotlightRows = 3,
-}: HomeInsightsSkeletonProps) {
+/** Mirrors the home layout: figure band, ranking table, distribution list. */
+export function HomeInsightsSkeleton() {
   return (
-    <div className="w-full animate-pulse">
-      <Skeleton className="h-7 w-56 bg-white/25" />
-      <Skeleton className="mt-2 h-4 w-80 max-w-full bg-white/20" />
-
-      <div className="mt-6 grid w-full grid-cols-1 gap-3 sm:grid-cols-3">
-        {Array.from({ length: statTiles }).map((_, index) => (
-          <div key={index} className="rounded-xl border border-white/20 bg-black/20 p-4">
-            <Skeleton className="h-3 w-20 bg-white/20" />
-            <Skeleton className="mt-3 h-8 w-24 bg-white/25" />
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-6 grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
-        {Array.from({ length: 2 }).map((_, index) => (
-          <div key={index} className="rounded-xl border border-white/20 bg-black/20 p-4">
-            <Skeleton className="h-4 w-32 bg-white/20" />
-            <div className="mt-3 space-y-2">
-              {Array.from({ length: listRows }).map((__, rowIndex) => (
-                <div key={rowIndex} className="flex items-center justify-between gap-2">
-                  <Skeleton className="h-3 w-28 bg-white/15" />
-                  <Skeleton className="h-5 w-10 bg-amber-300/35" />
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-6 grid w-full grid-cols-1 gap-4 lg:grid-cols-3">
+    <div className="space-y-6" aria-hidden="true">
+      <div className="grid gap-4 rounded-xl bg-[#f2f7f4] p-5 sm:grid-cols-3">
         {Array.from({ length: 3 }).map((_, index) => (
-          <div key={index} className="rounded-xl border border-white/20 bg-black/20 p-4">
-            <Skeleton className="h-4 w-32 bg-white/20" />
-            <div className="mt-3 space-y-3">
-              {Array.from({ length: spotlightRows }).map((__, rowIndex) => (
-                <div key={rowIndex} className="flex items-center justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <Skeleton className="h-3 w-32 bg-white/20" />
-                    <Skeleton className="mt-1 h-2.5 w-24 bg-white/15" />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Skeleton className="h-5 w-14 bg-amber-300/35" />
-                    <Skeleton className="h-5 w-10 bg-amber-200/30" />
-                  </div>
-                </div>
-              ))}
-            </div>
+          <div key={index}>
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="mt-3 h-9 w-28" />
           </div>
         ))}
       </div>
-
-      <Skeleton className="mt-5 h-3 w-40 bg-white/20" />
+      <Skeleton className="h-7 w-52" />
+      <PlayersTableSkeleton rows={5} />
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import {ObjectId} from "mongodb";
+import {PLAYER_LIST_PROJECTION} from "./player.model";
 import {z} from "zod";
 import {AppContext} from "../../context/types";
 import {parseCompactCurrency} from "./players.controller";
@@ -98,7 +99,7 @@ export async function getAdvancedPlayers(context: AppContext, query: Record<stri
         throw new Error("minValue cannot be greater than maxValue");
     }
 
-    const players = await context.players.find().toArray();
+    const players = await context.players.find({}, {projection: PLAYER_LIST_PROJECTION}).toArray();
     const searchedPosition = normalizeForSearch(normalizePosition(parsedQuery.position));
     const searchedCountry = normalizeForSearch(parsedQuery.country);
     const searchedClub = normalizeForSearch(parsedQuery.club);
@@ -250,11 +251,13 @@ export async function comparePlayers(context: AppContext, query: Record<string, 
     let orderedPlayers: any[] = [];
 
     if (compareAll) {
-        orderedPlayers = await context.players.find().toArray();
+        orderedPlayers = await context.players.find({}, {projection: PLAYER_LIST_PROJECTION}).toArray();
     } else {
         const ids = parseCompareIds(query);
         const objectIds = ids.map((id) => new ObjectId(id));
-        const players = await context.players.find({_id: {$in: objectIds}}).toArray();
+        const players = await context.players
+            .find({_id: {$in: objectIds}}, {projection: PLAYER_LIST_PROJECTION})
+            .toArray();
 
         if (players.length < 2) {
             throw new Error("Not enough players found for comparison");
@@ -348,7 +351,9 @@ export async function findSimilarPlayers(context: AppContext, playerId: string, 
     }
 
     const sourceInput = toSimilarityInput(sourcePlayer);
-    const candidates = await context.players.find({_id: {$ne: objectId}}).toArray();
+    const candidates = await context.players
+        .find({_id: {$ne: objectId}}, {projection: PLAYER_LIST_PROJECTION})
+        .toArray();
     const items = candidates
         .map((player) => {
             const similarity = calculatePlayerSimilarity(sourceInput, toSimilarityInput(player));

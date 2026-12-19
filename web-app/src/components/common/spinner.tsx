@@ -15,7 +15,7 @@ const sizeClasses: Record<NonNullable<SpinnerProps["size"]>, string> = {
 }
 
 const toneClasses: Record<NonNullable<SpinnerProps["tone"]>, string> = {
-  brand: "border-emerald-950/15 border-t-emerald-700",
+  brand: "border-stone-200 border-t-emerald-700",
   light: "border-white/30 border-t-white",
 }
 

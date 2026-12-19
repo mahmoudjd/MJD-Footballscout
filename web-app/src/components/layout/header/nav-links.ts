@@ -11,7 +11,7 @@ export type NavLink = {
   shortLabel?: string
   icon: keyof typeof OutlineIcons
   authRequired?: boolean
-  /** Collapsed into the desktop "More" dropdown instead of shown inline. */
+  /** Kept out of the signed-in desktop nav; reachable from the header tools instead. */
   secondary?: boolean
   /**
    * Shown as a tab in the mobile bottom bar. Capped at four — the fifth slot is
@@ -30,41 +30,40 @@ export type NavLink = {
  * (Squad Builder) → analyse (Compare) → track (Watchlists).
  */
 export const navLinks: NavLink[] = [
-  { href: "/", label: "Home", icon: "GlobeAltIcon", mobileTab: true },
-  { href: "/search", label: "Search", icon: "SparklesIcon", mobileTab: true },
+  { href: "/", label: "Discover", icon: "Squares2X2Icon", mobileTab: true },
+  { href: "/search", label: "Search", icon: "MagnifyingGlassIcon", mobileTab: true },
   { href: "/players", label: "Players", icon: "UserGroupIcon", mobileTab: true },
   {
     href: "/shadow-team",
-    label: "Squad Builder",
+    label: "Squad builder",
     shortLabel: "Squad",
-    icon: "Squares2X2Icon",
+    icon: "RectangleGroupIcon",
     authRequired: true,
     mobileTab: true,
   },
   { href: "/compare", label: "Compare", icon: "ArrowsRightLeftIcon", authRequired: true },
-  { href: "/watchlists", label: "Watchlists", icon: "HeartIcon", authRequired: true },
+  { href: "/watchlists", label: "Watchlists", icon: "BookmarkIcon", authRequired: true },
   {
     href: "/recruitment",
-    label: "Recruitment Workspace",
-    shortLabel: "Recruitment",
-    icon: "RocketLaunchIcon",
+    label: "Recruitment",
+    icon: "BriefcaseIcon",
     authRequired: true,
-    secondary: true,
   },
   {
     href: "/help",
-    label: "Help & What’s New",
+    label: "Help center",
     shortLabel: "Help",
     icon: "QuestionMarkCircleIcon",
     secondary: true,
   },
 ]
 
-/** Shown inline in the desktop header. */
-export const primaryNavLinks = navLinks.filter((link) => !link.secondary)
-
-/** Collapsed into the desktop "More" dropdown. */
-export const secondaryNavLinks = navLinks.filter((link) => link.secondary)
+/** Desktop header (docs/web-design-v2): workspaces when signed in, entry points for guests.
+ *  Search and Help live in the header tools when signed in. */
+export const desktopNavLinks = (isAuthenticated: boolean) =>
+  isAuthenticated
+    ? navLinks.filter((link) => link.href !== "/search" && !link.secondary)
+    : navLinks.filter((link) => ["/search", "/players", "/help"].includes(link.href))
 
 /** The four tabs in the mobile bottom bar. */
 export const mobileTabLinks = navLinks.filter((link) => link.mobileTab)

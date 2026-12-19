@@ -49,13 +49,7 @@ export function PlayerSpotlightList({
   }[tone]
 
   return (
-    <div
-      className={cn(
-        "rounded-2xl border p-4 shadow-[0_14px_26px_-24px_rgba(15,23,42,0.5)]",
-        toneClasses.container,
-        className,
-      )}
-    >
+    <div className={cn("rounded-xl border p-4", toneClasses.container, className)}>
       <Text
         as="h4"
         variant="overline"

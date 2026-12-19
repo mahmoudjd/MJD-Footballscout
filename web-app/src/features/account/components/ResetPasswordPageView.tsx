@@ -58,7 +58,7 @@ export function ResetPasswordPageView() {
           <div
             role="status"
             aria-live="polite"
-            className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900"
+            className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900"
           >
             {message}
           </div>
@@ -107,7 +107,7 @@ export function ResetPasswordPageView() {
             <p
               id="reset-password-error"
               role="alert"
-              className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
             >
               {error}
             </p>
@@ -123,7 +123,7 @@ export function ResetPasswordPageView() {
           </Button>
         </form>
       )}
-      <p className="mt-5 text-center text-sm text-emerald-950/65">
+      <p className="mt-5 text-center text-sm text-stone-500">
         Need another link?{" "}
         <Link
           href="/forgot-password"

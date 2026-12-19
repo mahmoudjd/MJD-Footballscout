@@ -1,9 +1,10 @@
 import { ReactNode } from "react"
-import Link from "next/link"
 import { LEGAL } from "@/lib/legal"
+import { PageContainer } from "@/components/ui/page-container"
+import { LegalTabs } from "@/components/layout/legal-tabs"
 
-// Shared wrapper for the static legal pages (privacy / terms / delete-account).
-// Plain semantic HTML styled to the app's stone/emerald palette — no prose plugin needed.
+// Shared wrapper for the static legal pages (v2 `.legal.card`). The root layout already
+// renders <main>, so this is a plain container.
 export function LegalLayout({
   title,
   intro,
@@ -20,61 +21,44 @@ export function LegalLayout({
   })
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-      <nav className="mb-8 text-sm">
-        <Link
-          href="/"
-          className="font-semibold text-emerald-800 hover:text-emerald-900 focus-visible:ring-2 focus-visible:ring-lime-500 focus-visible:outline-none"
-        >
-          ← {LEGAL.appName}
-        </Link>
-      </nav>
+    <PageContainer size="wide" className="space-y-[26px]">
+      <LegalTabs />
 
-      <header className="mb-8 border-b border-emerald-950/10 pb-6">
-        <h1 className="text-3xl font-black tracking-tight text-emerald-950">{title}</h1>
-        <p className="mt-2 text-sm text-stone-500">Last updated: {updated}</p>
-        {intro ? <p className="mt-4 text-base leading-relaxed text-stone-700">{intro}</p> : null}
-      </header>
-
-      <div
-        className={[
-          "space-y-6 text-[15px] leading-relaxed text-stone-700",
-          "[&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-emerald-950",
-          "[&_h3]:mt-4 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-emerald-900",
-          "[&_a]:font-semibold [&_a]:text-emerald-800 [&_a]:underline hover:[&_a]:text-emerald-900",
-          "[&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-6",
-          "[&_strong]:font-semibold [&_strong]:text-emerald-950",
-        ].join(" ")}
+      <article
+        lang="en"
+        className="mx-auto max-w-[800px] rounded-xl border border-stone-200 bg-white p-[clamp(20px,4vw,60px)] text-base leading-[1.7] [overflow-wrap:anywhere]"
       >
-        {children}
-      </div>
+        <header>
+          <h1 className="text-4xl lg:text-5xl">{title}</h1>
+          <p className="mt-3 text-sm text-stone-500">Last updated: {updated}</p>
+          {intro ? <p className="mt-4 text-[#39455a]">{intro}</p> : null}
+        </header>
 
-      <footer className="mt-12 border-t border-emerald-950/10 pt-6 text-sm text-stone-500">
-        <p>
+        <div
+          className={[
+            "mt-6 text-[#39455a]",
+            "[&_p]:mt-4",
+            "[&_h2]:mt-[1.7em] [&_h2]:mb-[0.6em] [&_h2]:text-emerald-950",
+            "[&_h3]:mt-4 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-emerald-950",
+            "[&_a]:font-semibold [&_a]:text-emerald-700 [&_a]:underline hover:[&_a]:text-emerald-800",
+            "[&_ul]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2.5 [&_ul]:pl-6",
+            "[&_strong]:font-semibold [&_strong]:text-emerald-950",
+          ].join(" ")}
+        >
+          {children}
+        </div>
+
+        <p className="mt-10 border-t border-stone-200 pt-6 text-sm text-stone-500">
           Questions? Contact{" "}
-          <a href={`mailto:${LEGAL.contactEmail}`} className="font-semibold text-emerald-800 underline">
+          <a
+            href={`mailto:${LEGAL.contactEmail}`}
+            className="font-semibold text-emerald-700 underline"
+          >
             {LEGAL.contactEmail}
           </a>
           .
         </p>
-        <nav className="mt-3 flex flex-wrap gap-4">
-          <Link href="/privacy" className="hover:text-emerald-900">
-            Privacy
-          </Link>
-          <Link href="/terms" className="hover:text-emerald-900">
-            Terms
-          </Link>
-          <Link href="/cookies" className="hover:text-emerald-900">
-            Cookies
-          </Link>
-          <Link href="/impressum" className="hover:text-emerald-900">
-            Impressum
-          </Link>
-          <Link href="/delete-account" className="hover:text-emerald-900">
-            Delete account
-          </Link>
-        </nav>
-      </footer>
-    </main>
+      </article>
+    </PageContainer>
   )
 }
