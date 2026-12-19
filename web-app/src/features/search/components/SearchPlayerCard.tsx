@@ -9,7 +9,6 @@ import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
 import { useToast } from "@/lib/hooks/useToast"
 import { Button } from "@/components/ui/button"
-import { Text } from "@/components/ui/text"
 import { queryKeys } from "@/lib/react-query/query-keys"
 import { getPlayerImageSrc } from "@/lib/player-image"
 
@@ -59,69 +58,48 @@ export function SearchPlayerCard({ player }: SearchPlayerCardProps) {
   }
 
   return (
-    <div className="flex flex-col gap-3 p-4 transition-colors hover:bg-stone-50/80 sm:flex-row sm:items-center">
+    <div className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[#f7fbf9] sm:px-[18px]">
       <Image
         src={getPlayerImageSrc(player.image)}
-        alt={player.name || "Player image"}
-        width={96}
-        height={96}
-        className="h-20 w-20 rounded-full object-cover sm:h-24 sm:w-24"
+        alt=""
+        width={48}
+        height={48}
+        className="h-12 w-12 shrink-0 rounded-full bg-stone-100 object-cover"
       />
 
-      <div className="flex min-w-0 flex-1 flex-col space-y-1">
-        <Text as="h3" variant="title" weight="semibold" className="truncate sm:text-lg">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[15px] font-semibold text-emerald-950">
           {player.name}
-          <Text
-            as="span"
-            variant="caption"
-            weight="semibold"
-            className="ml-2 rounded-full border border-stone-200 bg-stone-100 px-2 py-0.5 text-stone-700"
-          >
-            #{player.number || "-"}
-          </Text>
-        </Text>
-        <Text as="p" variant="body" tone="muted" className="truncate">
-          {player.fullName}
-        </Text>
-        <Text as="p" variant="body" tone="muted" className="truncate">
-          {player.country}
-          {player.currentClub ? ` • ${player.currentClub}` : ""}
-        </Text>
-        <Text as="p" variant="body" tone="subtle">
-          {player.age} years old
-        </Text>
+          {player.number ? (
+            <span className="ml-2 text-[13px] font-medium text-stone-500">#{player.number}</span>
+          ) : null}
+        </p>
+        <p className="truncate text-[13px] text-stone-500">
+          {[player.currentClub, player.country, player.age ? `${player.age} years` : null]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
       </div>
 
-      <div className="flex w-full flex-col space-y-2 sm:w-auto sm:items-end">
-        {isSaved ? (
-          <Button
-            onClick={toProfile}
-            title="Show profile"
-            variant="outline"
-            size="sm"
-            className="border-stone-300 bg-stone-50 text-stone-700 hover:bg-stone-100"
-          >
-            <OutlineIcons.EyeIcon className="h-5 w-5" aria-hidden="true" />
-            <Text as="span" weight="semibold">
-              Show profile
-            </Text>
-          </Button>
-        ) : (
-          <Button
-            onClick={handleAddToFavorites}
-            disabled={isSaving}
-            title="Add to player list"
-            variant="outline"
-            size="sm"
-            className="border-stone-300 bg-stone-50 text-stone-700 hover:bg-stone-100"
-          >
-            <OutlineIcons.HeartIcon className="h-5 w-5" aria-hidden="true" />
-            <Text as="span" weight="semibold">
-              Add to player list
-            </Text>
-          </Button>
-        )}
-      </div>
+      {isSaved ? (
+        <Button onClick={toProfile} variant="outline" size="sm" className="shrink-0">
+          <OutlineIcons.EyeIcon className="h-4 w-4" aria-hidden="true" />
+          <span className="hidden sm:inline">Show profile</span>
+          <span className="sr-only sm:hidden">Show profile of {player.name}</span>
+        </Button>
+      ) : (
+        <Button
+          onClick={handleAddToFavorites}
+          disabled={isSaving}
+          variant="primary"
+          size="sm"
+          className="shrink-0"
+        >
+          <OutlineIcons.BookmarkIcon className="h-4 w-4" aria-hidden="true" />
+          <span className="hidden sm:inline">{isSaving ? "Saving…" : "Add to database"}</span>
+          <span className="sr-only sm:hidden">Add {player.name} to database</span>
+        </Button>
+      )}
     </div>
   )
 }

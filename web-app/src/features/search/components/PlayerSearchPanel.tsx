@@ -92,8 +92,8 @@ export function PlayerSearchPanel() {
   return (
     <PageContainer className="space-y-5" size="wide">
       <SectionHeader
-        title="Search Players"
-        description="Search locally while typing and query fresh backend data on demand."
+        title="Search"
+        description="Matches from the database appear while you type. Search fetches fresh profiles."
         icon="SparklesIcon"
         badge={
           name.trim() ? `${results.length} match${results.length === 1 ? "" : "es"}` : undefined
@@ -110,12 +110,10 @@ export function PlayerSearchPanel() {
       />
 
       {searchNotice ? (
-        <Panel tone="soft">
-          <StatusState tone="error" title="Player search is limited" description={searchNotice} />
-        </Panel>
+        <StatusState tone="error" title="Player search is limited" description={searchNotice} />
       ) : null}
 
-      <Panel tone="soft" className="space-y-3">
+      <Panel tone="soft" className="space-y-3 sm:p-[26px]">
         <form
           className="flex w-full flex-col items-stretch justify-center gap-2 sm:flex-row"
           onSubmit={(event) => {
@@ -131,7 +129,7 @@ export function PlayerSearchPanel() {
             id="player-search"
             name="playerName"
             type="search"
-            className="h-12 rounded-2xl px-4 py-2 text-stone-800"
+            className="h-12 px-4"
             onChange={handleChange}
             value={name}
             placeholder="Enter player name…"
@@ -144,7 +142,7 @@ export function PlayerSearchPanel() {
             type="submit"
             variant="primary"
             size="md"
-            className="h-12 w-full rounded-2xl sm:w-40"
+            className="h-12 w-full sm:w-40"
             disabled={isPending}
           >
             {isPending ? "Searching…" : "Search"}
@@ -159,36 +157,26 @@ export function PlayerSearchPanel() {
       </Panel>
 
       {isPending && (
-        <Panel tone="soft">
-          <StatusState
-            tone="loading"
-            title="Searching players"
-            description="Please wait a moment."
-          />
-        </Panel>
+        <StatusState tone="loading" title="Searching players" description="Please wait a moment." />
       )}
 
       {isSearchingError && !isPending ? (
-        <Panel tone="soft">
-          <StatusState
-            tone="error"
-            title="Search is temporarily unavailable"
-            description="The search service could not be reached. Please try again."
-            action={
-              <Button type="button" onClick={handleSearch} variant="primary" size="md">
-                Try again
-              </Button>
-            }
-          />
-        </Panel>
+        <StatusState
+          tone="error"
+          title="Search is temporarily unavailable"
+          description="The search service could not be reached. Please try again."
+          action={
+            <Button type="button" onClick={handleSearch} variant="primary" size="md">
+              Try again
+            </Button>
+          }
+        />
       ) : hasSearched && results.length === 0 && !isPending ? (
-        <Panel tone="soft">
-          <StatusState
-            tone="empty"
-            title="No matching players found"
-            description="Please check the spelling and try again."
-          />
-        </Panel>
+        <StatusState
+          tone="empty"
+          title="No matching players found"
+          description="Please check the spelling and try again."
+        />
       ) : (
         <SearchResultsList players={results} />
       )}

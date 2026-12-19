@@ -12,26 +12,25 @@ interface ChipProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const toneClasses: Record<ChipTone, string> = {
-  slate: "border-stone-200 bg-stone-100/90 text-stone-700",
-  cyan: "border-sky-200 bg-sky-50 text-sky-700",
-  emerald: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  amber: "border-lime-300 bg-lime-100/70 text-emerald-900",
-  violet: "border-indigo-200 bg-indigo-50 text-indigo-700",
-  rose: "border-rose-200 bg-rose-50 text-rose-700",
-  danger: "border-red-200 bg-red-50 text-red-700",
-  success: "border-emerald-200 bg-emerald-100 text-emerald-800",
-  neutral:
-    "border-emerald-950/10 bg-white text-stone-700 shadow-[0_5px_14px_-12px_rgba(10,15,41,0.45)]",
+  slate: "bg-[#eef4f1] text-[#485550]",
+  cyan: "bg-sky-50 text-sky-700",
+  emerald: "bg-[#e3f6eb] text-[#00673e]",
+  amber: "bg-amber-50 text-amber-800",
+  violet: "bg-indigo-50 text-indigo-700",
+  rose: "bg-rose-50 text-rose-700",
+  danger: "bg-[#ffe8eb] text-[#b42230]",
+  success: "bg-[#e3f6eb] text-[#00673e]",
+  neutral: "border-stone-200 bg-white text-stone-600",
 }
 
 const sizeClasses: Record<ChipSize, string> = {
-  xs: "px-2 py-0.5 text-xs",
-  sm: "px-2.5 py-1 text-xs",
+  xs: "px-1.5 py-0.5 text-[11px]",
+  sm: "px-2 py-1 text-xs",
 }
 
 export function chipVariants({ tone = "slate", size = "sm", className }: ChipProps) {
   return cn(
-    "inline-flex items-center rounded-full border font-semibold tracking-[0.01em] tabular-nums",
+    "inline-flex items-center whitespace-nowrap rounded-md border border-transparent leading-[1.4] font-semibold tabular-nums",
     toneClasses[tone],
     sizeClasses[size],
     className,

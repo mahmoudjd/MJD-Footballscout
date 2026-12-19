@@ -30,7 +30,10 @@ const Pagination = ({ currentPage, totalPages, renderElementsOfPage }: Props) =>
   }
 
   return (
-    <nav className="mt-4 flex flex-wrap items-center justify-center gap-1.5 tabular-nums" aria-label="Pagination">
+    <nav
+      className="mt-4 flex flex-wrap items-center justify-center gap-1.5 tabular-nums"
+      aria-label="Pagination"
+    >
       <Button
         variant="outline"
         size="xs"
@@ -47,7 +50,7 @@ const Pagination = ({ currentPage, totalPages, renderElementsOfPage }: Props) =>
 
       {visiblePages().map((page, idx) =>
         page === "…" ? (
-          <Text key={idx} as="span" className="px-2 text-emerald-950/45" aria-hidden="true">
+          <Text key={idx} as="span" className="px-2 text-stone-500" aria-hidden="true">
             …
           </Text>
         ) : (

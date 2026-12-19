@@ -38,14 +38,16 @@ function metricWinners(ids: string[] | undefined, playersById: Map<string, Playe
 function metricCardValueClass(highlighted: boolean) {
   return cn(
     "rounded-md border px-2 py-1",
-    highlighted ? "border-amber-200 bg-amber-50 text-amber-800" : "border-stone-200 text-stone-700",
+    highlighted
+      ? "border-[#bfe6cf] bg-[#e3f6eb] text-[#00673e]"
+      : "border-stone-200 text-stone-700",
   )
 }
 
 function metricTableCellClass(highlighted: boolean) {
   return cn(
     "px-3 py-2",
-    highlighted ? "bg-amber-50 font-semibold text-amber-800" : "text-stone-700",
+    highlighted ? "bg-[#e3f6eb] font-semibold text-[#00673e]" : "text-stone-700",
   )
 }
 
@@ -128,7 +130,7 @@ function ScoreboardCards({
                 </Chip>
               )}
             </div>
-            <Chip tone="amber" size="xs" className="rounded-md bg-amber-100 text-amber-800">
+            <Chip tone="success" size="xs">
               {scoreById.get(player._id) ?? 0} pts
             </Chip>
           </div>
@@ -216,7 +218,9 @@ function ScoreboardTable({
               <td className={metricTableCellClass(isWinner(metrics?.highestElo, player._id))}>
                 {player.elo}
               </td>
-              <td className={metricTableCellClass(isWinner(metrics?.highestMarketValue, player._id))}>
+              <td
+                className={metricTableCellClass(isWinner(metrics?.highestMarketValue, player._id))}
+              >
                 {player.value} {player.currency}
               </td>
               <td className="hidden px-3 py-2 text-stone-700 lg:table-cell">
@@ -263,12 +267,7 @@ function Scoreboard({
         scoreById={scoreById}
       />
       {hasMoreResults && (
-        <Button
-          type="button"
-          onClick={onLoadMoreResults}
-          variant="outline"
-          size="sm"
-        >
+        <Button type="button" onClick={onLoadMoreResults} variant="outline" size="sm">
           Show more results
         </Button>
       )}
@@ -346,19 +345,22 @@ export function CompareResultsPanel({
         </Panel>
       )}
 
-      {hasActiveComparison && !isComparisonLoading && !isComparisonError && comparedPlayers.length > 0 && (
-        <>
-          <MetricLeaders metrics={metrics} playersById={playersById} />
-          <Scoreboard
-            visibleComparedPlayers={visibleComparedPlayers}
-            metrics={metrics}
-            rankOrderById={rankOrderById}
-            scoreById={scoreById}
-            hasMoreResults={hasMoreResults}
-            onLoadMoreResults={onLoadMoreResults}
-          />
-        </>
-      )}
+      {hasActiveComparison &&
+        !isComparisonLoading &&
+        !isComparisonError &&
+        comparedPlayers.length > 0 && (
+          <>
+            <MetricLeaders metrics={metrics} playersById={playersById} />
+            <Scoreboard
+              visibleComparedPlayers={visibleComparedPlayers}
+              metrics={metrics}
+              rankOrderById={rankOrderById}
+              scoreById={scoreById}
+              hasMoreResults={hasMoreResults}
+              onLoadMoreResults={onLoadMoreResults}
+            />
+          </>
+        )}
     </>
   )
 }

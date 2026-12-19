@@ -1,4 +1,4 @@
-import {PlayerTypeSchemaWithoutID} from "./player.model";
+import {PLAYER_LIST_PROJECTION, PlayerTypeSchemaWithoutID} from "./player.model";
 import {AppContext} from "../../context/types";
 import {ObjectId} from "mongodb";
 import {extractPlayerData} from "../../scraper/scrapingData";
@@ -380,10 +380,16 @@ export async function searchPlayers(context: AppContext, name: string) {
             return []
         }
 
+        // One lookup for all results instead of one findOne per result (N+1).
+        const fullNames = players.map((p) => p?.fullName).filter((value): value is string => Boolean(value));
+        const existingPlayers = await context.players
+            .find({fullName: {$in: fullNames}}, {projection: {_id: 1, fullName: 1}})
+            .toArray();
+        const existingByFullName = new Map(existingPlayers.map((player) => [player.fullName, player]));
+
         const savedPlayers = [];
         for (const p of players) {
-            const existingPlayer = await context.players
-                .findOne({fullName: p?.fullName});
+            const existingPlayer = p?.fullName ? existingByFullName.get(p.fullName) : undefined;
 
             if (!existingPlayer) {
                 const safeData = PlayerTypeSchemaWithoutID.safeParse(p);
@@ -415,7 +421,7 @@ export async function getPlayers(context: AppContext) {
         logger.debug("Fetching all players");
         // List views never render these per-player arrays; profiles load /players/:id.
         const players = await context.players
-            .find({}, {projection: {transfers: 0, titles: 0, awards: 0, playerAttributes: 0}})
+            .find({}, {projection: PLAYER_LIST_PROJECTION})
             .toArray();
         if (players.length === 0) {
             logger.warn("No players found");
@@ -560,7 +566,7 @@ export async function updateAllPlayers(context: AppContext) {
         logger.info("Updating all players");
         // List views never render these per-player arrays; profiles load /players/:id.
         const players = await context.players
-            .find({}, {projection: {transfers: 0, titles: 0, awards: 0, playerAttributes: 0}})
+            .find({}, {projection: PLAYER_LIST_PROJECTION})
             .toArray();
         if (!players || players.length === 0) {
             logger.warn("No players found for update");
