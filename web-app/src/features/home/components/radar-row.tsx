@@ -15,6 +15,8 @@ import {
 } from "@/features/players/components/player-utils"
 import { getPlayerImageSrc } from "@/lib/player-image"
 
+const cardWidthClassName = "w-[62%] shrink-0 sm:w-[calc((100%-40px)/3)] lg:w-[calc((100%-60px)/4)]"
+
 const arrowClassName =
   "inline-flex h-10 w-10 items-center justify-center rounded-lg text-stone-500 transition-colors hover:bg-emerald-50 hover:text-emerald-950 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
 
@@ -68,20 +70,14 @@ export function RadarRow() {
       >
         {isLoading
           ? Array.from({ length: 3 }).map((_, index) => (
-              <li
-                key={index}
-                className="w-[82%] shrink-0 sm:w-[calc(50%-10px)] lg:w-[calc((100%-40px)/3)]"
-              >
+              <li key={index} className={cardWidthClassName}>
                 <Skeleton className="aspect-[4/5] w-full rounded-xl" />
               </li>
             ))
           : players.map((player) => {
               const name = getPlayerDisplayName(player)
               return (
-                <li
-                  key={player._id}
-                  className="w-[82%] shrink-0 snap-start sm:w-[calc(50%-10px)] lg:w-[calc((100%-40px)/3)]"
-                >
+                <li key={player._id} className={`${cardWidthClassName} snap-start`}>
                   <Link
                     href={`/players/${player._id}`}
                     className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-emerald-950 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3888fa]"
@@ -90,14 +86,14 @@ export function RadarRow() {
                       src={getPlayerImageSrc(player.image)}
                       alt=""
                       fill
-                      sizes="(min-width: 1024px) 430px, (min-width: 640px) 50vw, 82vw"
+                      sizes="(min-width: 1024px) 320px, (min-width: 640px) 33vw, 62vw"
                       className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none"
                     />
-                    <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 via-black/35 to-transparent p-5 pt-24 text-white">
-                      <span className="font-display block text-[32px] leading-none font-bold tracking-[-0.016em] uppercase">
+                    <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 via-black/35 to-transparent p-4 pt-16 text-white">
+                      <span className="font-display block text-[24px] leading-none font-bold tracking-[-0.016em] uppercase">
                         {name}
                       </span>
-                      <span className="mt-2 flex items-center gap-2 text-[13px] font-medium text-white/85">
+                      <span className="mt-1.5 flex items-center gap-2 text-[12px] font-medium text-white/85">
                         <span className="truncate">{toText(player.currentClub, "Free agent")}</span>
                         <span aria-hidden="true">·</span>
                         <span>{normalizePosition(player.position)}</span>
