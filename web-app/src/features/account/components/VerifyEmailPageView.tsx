@@ -1,5 +1,6 @@
 "use client"
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import { useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { AuthCard } from "@/features/auth/components/AuthCard"
@@ -46,7 +47,7 @@ export function VerifyEmailPageView() {
       title="Verify your email"
       description="Securely activate your MJD Football Scout account."
     >
-      {status === "loading" ? <StatusState tone="loading" title="Verifying Email…" /> : null}
+      {status === "loading" ? <LoadingSkeleton layout="message" label="Verifying Email…" /> : null}
       {status === "success" ? (
         <div className="space-y-4">
           <StatusState tone="empty" title="Email Verified" description={message} />

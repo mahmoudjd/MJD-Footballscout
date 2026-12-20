@@ -1,6 +1,7 @@
+import Skeleton from "@/src/components/ui/Skeleton";
+import { LoadingSection } from "@/src/components/ui/LoadingState";
 import React from "react";
 import {
-  ActivityIndicator,
   Alert,
   Pressable,
   ScrollView,
@@ -118,24 +119,6 @@ function getDecisionColor(decision: string, isDark: boolean) {
   if (decision === "sign") return isDark ? "#22c55e" : "#15803d";
   if (decision === "reject") return isDark ? "#f87171" : "#dc2626";
   return isDark ? "#c9e265" : "#0e7490";
-}
-
-function SectionSkeleton({ rows = 4, isDark }: { rows?: number; isDark: boolean }) {
-  return (
-    <View style={styles.skeletonWrap}>
-      {Array.from({ length: rows }).map((_, index) => (
-        <View
-          key={`skeleton-${index}`}
-          style={[
-            styles.skeletonRow,
-            {
-              backgroundColor: isDark ? "rgba(140,160,185,0.12)" : "rgba(91,107,127,0.12)",
-            },
-          ]}
-        />
-      ))}
-    </View>
-  );
 }
 
 const defaultReportForm: ReportFormState = {
@@ -427,7 +410,7 @@ const PlayerProfile = ({ person }: Props) => {
       </View>
 
       {isLoadingReports ? (
-        <SectionSkeleton rows={5} isDark={isDark} />
+        <LoadingSection layout="summary" label="Loading scouting reports" rows={3} />
       ) : !reportsData ? (
         <Text style={{ color: palette.notification }}>Reports unavailable.</Text>
       ) : (
@@ -604,7 +587,7 @@ const PlayerProfile = ({ person }: Props) => {
       </View>
 
       {isLoadingHistory ? (
-        <SectionSkeleton rows={6} isDark={isDark} />
+        <LoadingSection layout="list" label="Loading player history" />
       ) : !historyData ? (
         <Text style={{ color: palette.notification }}>Player history unavailable.</Text>
       ) : (
@@ -693,7 +676,7 @@ const PlayerProfile = ({ person }: Props) => {
       </Text>
 
       {isLoadingSimilar ? (
-        <SectionSkeleton rows={5} isDark={isDark} />
+        <LoadingSection label="Loading similar players" />
       ) : similarItems.length === 0 ? (
         <Text style={{ color: palette.notification }}>No similar players found.</Text>
       ) : (
@@ -835,7 +818,7 @@ const PlayerProfile = ({ person }: Props) => {
 
         {isLoading ? (
           <View style={[styles.updatingBanner, { borderColor: palette.border, backgroundColor: palette.card }]}>
-            <ActivityIndicator size="small" color={palette.tint} />
+            <Skeleton height={6} width={40} />
             <Text style={{ color: palette.notification }}>Updating player data...</Text>
           </View>
         ) : null}
@@ -1214,14 +1197,6 @@ const styles = StyleSheet.create({
   reasonText: {
     fontSize: 11,
     fontWeight: "600",
-  },
-  skeletonWrap: {
-    gap: 8,
-  },
-  skeletonRow: {
-    width: "100%",
-    height: 42,
-    borderRadius: 9,
   },
   errorBox: {
     width: "100%",

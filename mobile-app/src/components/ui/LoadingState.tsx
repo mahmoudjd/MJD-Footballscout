@@ -1,60 +1,110 @@
-import React, { useContext } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import Colors from "@/src/constants/Colors";
-import { AppContext } from "@/src/context/AppContext";
-import AppBackground from "@/src/components/ui/AppBackground";
+import React from "react";
+import { StyleSheet, View } from "react-native";
+import ScreenContainer from "./ScreenContainer";
+import Skeleton, { SkeletonGroup } from "./Skeleton";
+
+type Layout = "players" | "list" | "form" | "summary" | "squad" | "profile" | "auth";
 
 type Props = {
-  withTopInset?: boolean;
+  label: string;
+  layout?: Layout;
+  rows?: number;
 };
 
-export default function LoadingState({ withTopInset = false }: Props) {
-  const { isDark } = useContext(AppContext);
-  const colorKey = isDark ? "dark" : "light";
-
+function Row({ avatar }: { avatar: boolean }) {
   return (
-    <SafeAreaView
-      edges={withTopInset ? ["top", "left", "right", "bottom"] : ["left", "right", "bottom"]}
-      style={[
-        styles.container,
-        { backgroundColor: Colors[colorKey].background },
-      ]}
-    >
-      <AppBackground />
-      <View
-        style={[
-          styles.loaderCard,
-          {
-            backgroundColor: Colors[colorKey].card,
-            borderColor: Colors[colorKey].border,
-          },
-        ]}
-      >
-        <ActivityIndicator animating size="large" color={Colors[colorKey].tint} />
-        <Text style={[styles.loaderText, { color: Colors[colorKey].notification }]}>Loading data...</Text>
+    <View style={styles.row}>
+      {avatar && <Skeleton height={46} width={46} radius={12} />}
+      <View style={styles.copy}>
+        <Skeleton height={14} width="72%" />
+        <Skeleton height={11} width="46%" />
       </View>
-    </SafeAreaView>
+      <Skeleton height={26} width={48} />
+    </View>
+  );
+}
+
+function Placeholders({ layout = "players", rows = 4 }: Omit<Props, "label">) {
+  if (layout === "squad") {
+    return (
+      <>
+        <Skeleton height={48} radius={14} />
+        <View style={styles.pitch}>
+          {[3, 3, 4, 1].map((count, index) => (
+            <View style={styles.line} key={index}>
+              {Array.from({ length: count }, (_, i) => <Skeleton key={i} width={42} height={42} radius={21} />)}
+            </View>
+          ))}
+        </View>
+      </>
+    );
+  }
+  if (layout === "auth" || layout === "form") {
+    return (
+      <>
+        {Array.from({ length: rows }, (_, i) => (
+          <View style={styles.field} key={i}>
+            <Skeleton width="34%" height={13} />
+            <Skeleton height={50} radius={15} />
+          </View>
+        ))}
+        <Skeleton height={46} radius={15} />
+      </>
+    );
+  }
+  return (
+    <>
+      {layout === "profile" && (
+        <View style={styles.row}>
+          <Skeleton height={102} width={88} radius={18} />
+          <View style={styles.copy}>
+            <Skeleton height={24} width="90%" />
+            <Skeleton height={14} width="60%" />
+            <Skeleton height={16} width="45%" />
+          </View>
+        </View>
+      )}
+      {(layout === "summary" || layout === "profile") && (
+        <View style={styles.row}>
+          {[0, 1, 2].map(key => <View style={styles.copy} key={key}><Skeleton height={76} radius={14} /></View>)}
+        </View>
+      )}
+      {Array.from({ length: rows }, (_, i) => <Row key={i} avatar={layout === "players" || layout === "summary"} />)}
+    </>
+  );
+}
+
+export function LoadingSection({ label, layout, rows }: Props) {
+  return (
+    <View accessible accessibilityRole="progressbar" aria-busy={true}
+      accessibilityLabel={label} style={styles.section}>
+      <SkeletonGroup><Placeholders layout={layout} rows={rows} /></SkeletonGroup>
+    </View>
+  );
+}
+
+export default function LoadingState({ withTopInset = false, label, layout, rows }: Props & { withTopInset?: boolean }) {
+  return (
+    <ScreenContainer withTopInset={withTopInset} style={styles.container}>
+      <View accessible accessibilityRole="progressbar" aria-busy={true}
+        accessibilityLabel={label} style={[styles.section, layout === "auth" && styles.auth]}>
+        <SkeletonGroup>
+          <Skeleton height={30} width="56%" />
+          <Skeleton height={14} width="82%" />
+          <Placeholders layout={layout} rows={rows} />
+        </SkeletonGroup>
+      </View>
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    width: "100%",
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  loaderCard: {
-    borderWidth: 1,
-    borderRadius: 24,
-    paddingHorizontal: 26,
-    paddingVertical: 20,
-    alignItems: "center",
-    gap: 10,
-  },
-  loaderText: {
-    fontSize: 13,
-    fontWeight: "600",
-  },
+  container: { paddingHorizontal: 16, overflow: "hidden" },
+  auth: { maxWidth: 480, alignSelf: "center", marginVertical: "auto" },
+  section: { width: "100%", gap: 16, paddingTop: 10 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 5 },
+  copy: { flex: 1, gap: 8 },
+  field: { gap: 8 },
+  pitch: { gap: 44, paddingVertical: 24 },
+  line: { flexDirection: "row", justifyContent: "space-around" },
 });

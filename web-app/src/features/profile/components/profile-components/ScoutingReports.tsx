@@ -1,5 +1,6 @@
 "use client"
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import { FormEvent, useEffect, useMemo, useState } from "react"
 import { useSession } from "next-auth/react"
 import { useQueryClient } from "@tanstack/react-query"
@@ -123,7 +124,7 @@ export default function ScoutingReports({ playerId }: ScoutingReportsProps) {
   return (
     <section className="space-y-4">
       {reportsQuery.isLoading ? (
-        <StatusState tone="loading" title="Loading scouting reports" />
+        <LoadingSkeleton layout="summary" label="Loading scouting reports" />
       ) : reportsQuery.isError ? (
         <StatusState tone="error" title="Scouting reports unavailable" />
       ) : (

@@ -1,5 +1,6 @@
 "use client"
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { useSession } from "next-auth/react"
@@ -9,7 +10,6 @@ import { usePlayerComparisonQuery } from "@/features/compare/hooks/usePlayerComp
 import { PageContainer } from "@/components/ui/page-container"
 import { SectionHeader } from "@/components/ui/section-header"
 import { Panel } from "@/components/ui/panel"
-import { StatusState } from "@/components/ui/status-state"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FeatureGuide } from "@/components/ui/feature-guide"
 import { LoginRequiredState } from "@/components/ui/login-required-state"
@@ -177,7 +177,7 @@ export function ComparePageView() {
       <PageContainer className="space-y-6" size="wide">
         <SectionHeader {...compareHeader} />
         <Panel>
-          <StatusState tone="loading" title="Checking session" />
+          <LoadingSkeleton layout="players" label="Checking session" />
         </Panel>
       </PageContainer>
     )

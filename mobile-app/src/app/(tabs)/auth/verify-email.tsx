@@ -1,6 +1,7 @@
+import Skeleton from "@/src/components/ui/Skeleton";
 import React from "react";
 import { Link, router, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Colors from "@/src/constants/Colors";
 import { AppContext } from "@/src/context/AppContext";
@@ -72,8 +73,8 @@ export default function VerifyEmailScreen() {
         subtitle="Hang tight while we confirm your verification link."
         footer={<Text style={[styles.footerText, { color: colors.notification }]}>This only takes a moment.</Text>}
       >
-        <View style={styles.centerBlock}>
-          <ActivityIndicator size="large" color={colors.tint} />
+        <View accessible accessibilityRole="progressbar" accessibilityLabel="Verifying email" style={styles.centerBlock}>
+          <Skeleton height={12} width="85%" />
         </View>
       </AuthScreenCard>
     );
@@ -163,7 +164,7 @@ export default function VerifyEmailScreen() {
             onPress={handleResend}
             style={({ pressed }) => [styles.primaryButton, { backgroundColor: colors.accent, opacity: pressed || resending ? 0.72 : 1 }]}
           >
-            {resending ? <ActivityIndicator size="small" color={colors.accentText} /> : <Ionicons name="paper-plane-outline" size={18} color={colors.accentText} />}
+            {!resending && <Ionicons name="paper-plane-outline" size={18} color={colors.accentText} />}
             <Text style={[styles.primaryButtonText, { color: colors.accentText }]}>{resending ? "Sending…" : "Resend verification email"}</Text>
           </Pressable>
         </>

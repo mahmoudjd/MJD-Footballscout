@@ -1,5 +1,6 @@
 "use client"
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import { useMemo, useState, type ReactNode, type FormEvent } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -185,7 +186,7 @@ export function RecruitmentToolsPanel({
       {tab !== "pipeline" ? (
         <Panel spacing="none" className="mt-4 overflow-hidden">
           {query.isLoading ? (
-            <StatusState tone="loading" title="Loading recruitment tools…" />
+            <LoadingSkeleton layout="summary" label="Loading recruitment tools…" />
           ) : !workspace || query.isError ? (
             <StatusState tone="error" title="Recruitment tools could not be loaded" />
           ) : (

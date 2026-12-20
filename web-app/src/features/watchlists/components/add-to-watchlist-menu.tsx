@@ -1,5 +1,6 @@
 "use client"
 
+import { Skeleton } from "@/components/ui/skeleton"
 import { useState } from "react"
 import Link from "next/link"
 import { useQueryClient } from "@tanstack/react-query"
@@ -56,7 +57,10 @@ export function AddToWatchlistMenu({
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>Add to watchlist</DropdownMenuLabel>
         {isLoading ? (
-          <DropdownMenuItem disabled>Loading watchlists…</DropdownMenuItem>
+          <DropdownMenuItem disabled>
+            <span className="sr-only">Loading watchlists</span>
+            <Skeleton className="h-4 w-32" />
+          </DropdownMenuItem>
         ) : isError ? (
           <DropdownMenuItem disabled>Watchlists unavailable</DropdownMenuItem>
         ) : watchlists.length === 0 ? (

@@ -152,7 +152,7 @@ export default function RecruitmentScreen() {
     }}],
   );
 
-  if (!isAuthReady || (isAuthenticated && loading)) return <LoadingState withTopInset />;
+  if (!isAuthReady || (isAuthenticated && loading)) return <LoadingState withTopInset layout="summary" label="Loading recruitment" />;
   if (!isAuthenticated) return <AuthRequiredState withTopInset callbackUrl="/account/recruitment" message="Sign in to manage your recruitment pipeline." />;
 
   return <ScreenContainer edgeToEdge style={styles.screen}>

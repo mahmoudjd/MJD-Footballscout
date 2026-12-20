@@ -1,6 +1,7 @@
+import LoadingState from "@/src/components/ui/LoadingState";
 import React from "react";
 import { Link, router, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Colors from "@/src/constants/Colors";
 import { AppContext } from "@/src/context/AppContext";
@@ -63,7 +64,7 @@ export default function LoginScreen() {
   };
 
   if (!isAuthReady) {
-    return <View style={[styles.center, { backgroundColor: colors.background }]}><ActivityIndicator size="large" color={colors.tint} /></View>;
+    return <LoadingState layout="auth" label="Loading account" rows={2} withTopInset />;
   }
 
   return (
@@ -88,7 +89,7 @@ export default function LoginScreen() {
       </View>
       {errorMessage ? <View accessibilityLiveRegion="polite" style={styles.errorRow}><Ionicons name="alert-circle-outline" size={17} color="#ef4444" /><Text style={styles.errorText}>{errorMessage}</Text></View> : null}
       <Pressable disabled={isAuthLoading} onPress={handleLogin} style={({ pressed }) => [styles.primaryButton, { backgroundColor: colors.accent, opacity: pressed || isAuthLoading ? 0.72 : 1 }]}>
-        {isAuthLoading ? <ActivityIndicator size="small" color={colors.accentText} /> : <Ionicons name="arrow-forward" size={18} color={colors.accentText} />}
+        {!isAuthLoading && <Ionicons name="arrow-forward" size={18} color={colors.accentText} />}
         <Text style={[styles.primaryButtonText, { color: colors.accentText }]}>{isAuthLoading ? "Signing in…" : "Sign in"}</Text>
       </Pressable>
       <View style={styles.dividerRow}><View style={[styles.divider, { backgroundColor: colors.border }]} /><Text style={[styles.dividerText, { color: colors.notification }]}>OR</Text><View style={[styles.divider, { backgroundColor: colors.border }]} /></View>
@@ -98,7 +99,6 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: "center", justifyContent: "center" },
   field: { gap: 7 }, label: { fontSize: 13, fontWeight: "800" }, forgotLink: { alignSelf: "flex-end", fontSize: 12.5, fontWeight: "800", marginTop: 2 },
   input: { minHeight: 50, borderWidth: 1, borderRadius: 15, paddingHorizontal: 14, fontSize: 15 },
   passwordWrap: { minHeight: 50, borderWidth: 1, borderRadius: 15, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 10 },

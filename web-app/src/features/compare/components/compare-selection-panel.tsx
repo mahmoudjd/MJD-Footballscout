@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import type { PlayerType } from "@/lib/types/type"
 import { StatusState } from "@/components/ui/status-state"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
@@ -121,7 +122,7 @@ export function CompareSelectionPanel({
         )}
       </div>
 
-      {isPlayersLoading && <StatusState tone="loading" title="Loading players" />}
+      {isPlayersLoading && <LoadingSkeleton layout="players" label="Loading players" />}
       {isPlayersError && <StatusState tone="error" title="Unable to load players" />}
 
       {!isPlayersLoading && !isPlayersError && (

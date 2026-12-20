@@ -1,5 +1,6 @@
 "use client"
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import { CardSection, DetailList } from "@/components/ui/detail-list"
 import { StatusState } from "@/components/ui/status-state"
 import { usePlayerHistoryQuery } from "@/features/players/hooks/usePlayerHistoryQuery"
@@ -19,7 +20,7 @@ export default function PlayerHistory({ playerId }: { playerId: string }) {
   const historyQuery = usePlayerHistoryQuery(playerId, 40)
 
   if (historyQuery.isLoading) {
-    return <StatusState tone="loading" title="Loading player history" />
+    return <LoadingSkeleton layout="list" label="Loading player history" />
   }
   if (historyQuery.isError) {
     return <StatusState tone="error" title="Player history unavailable" />

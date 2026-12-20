@@ -1,7 +1,7 @@
+import Skeleton from "@/src/components/ui/Skeleton";
 import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import {
-  ActivityIndicator,
   Alert,
   ScrollView,
   StyleSheet,
@@ -28,7 +28,7 @@ import { PlayerType, WatchlistDetails, WatchlistSummary } from "@/src/data/Types
 import ScreenContainer from "@/src/components/ui/ScreenContainer";
 import AuthRequiredState from "@/src/components/ui/AuthRequiredState";
 import { runAuthorizedRequest } from "@/src/utils/runAuthorizedRequest";
-import LoadingState from "@/src/components/ui/LoadingState";
+import LoadingState, { LoadingSection } from "@/src/components/ui/LoadingState";
 import AppSelect from "@/src/components/ui/AppSelect";
 import { getPlayerDisplayName } from "@/src/utils/playerDisplay";
 import FeatureGuide, { GuideSection } from "@/src/components/ui/FeatureGuide";
@@ -357,7 +357,7 @@ export default function WatchlistsScreen() {
   );
 
   if (!isAuthReady) {
-    return <LoadingState />;
+    return <LoadingState layout="list" label="Loading watchlists" />;
   }
 
   if (!isAuthenticated) {
@@ -458,9 +458,7 @@ export default function WatchlistsScreen() {
           </View>
 
           {isLoadingWatchlists ? (
-            <View style={styles.center}>
-              <ActivityIndicator animating size="small" color={Colors[colorKey].tint} />
-            </View>
+            <LoadingSection layout="list" label="Loading watchlists" rows={3} />
           ) : watchlists.length === 0 ? (
             <View
               style={[
@@ -565,9 +563,7 @@ export default function WatchlistsScreen() {
           ]}
         >
           {isLoadingDetails ? (
-            <View style={styles.center}>
-              <ActivityIndicator animating size="small" color={Colors[colorKey].tint} />
-            </View>
+            <LoadingSection layout="players" label="Loading watchlist details" rows={3} />
           ) : !selectedWatchlist ? (
             <Text style={{ color: Colors[colorKey].notification }}>Select a watchlist.</Text>
           ) : (
@@ -635,9 +631,7 @@ export default function WatchlistsScreen() {
                 />
               </View>
               {isLoadingPlayers ? (
-                <Text style={[styles.helperText, { color: Colors[colorKey].notification }]}>
-                  Loading players...
-                </Text>
+                <View accessible accessibilityRole="progressbar" accessibilityLabel="Loading players"><Skeleton height={8} width="44%" /></View>
               ) : null}
               {!isLoadingPlayers && playersLoadError ? (
                 <Text style={[styles.helperText, { color: "#ef4444" }]}>
@@ -1016,11 +1010,6 @@ const styles = StyleSheet.create({
     height: 24,
     alignItems: "center",
     justifyContent: "center",
-  },
-  center: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 18,
   },
   disabled: {
     opacity: 0.6,
