@@ -34,7 +34,11 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${archivo.variable} ${barlow.variable}`}>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${archivo.variable} ${barlow.variable}`}
+    >
       <body className="min-h-screen font-sans antialiased">
         <a
           href="#main-content"
@@ -44,7 +48,10 @@ export default function RootLayout({
         </a>
         <Providers>
           <Header />
-          <main id="main-content" className="min-h-[calc(100vh-7.5rem)]">
+          <main
+            id="main-content"
+            className="min-h-[calc(100dvh-4rem-1px)] pb-(--mobile-tab-offset) lg:min-h-[calc(100vh-7.5rem)] lg:pb-0"
+          >
             {children}
           </main>
           <MobileTabBar />
