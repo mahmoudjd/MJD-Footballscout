@@ -325,8 +325,7 @@ const createPlayersRouter = (context: AppContext) => {
       const foundedPlayers = await searchPlayers(context, name.trim());
       res.status(200).json(getAuthenticatedUserId(req) ? await addPlayerElo(name.trim(), foundedPlayers) : foundedPlayers);
     } catch (error) {
-      logger.error("Search Failed with error: ", error);
-      res.status(500).json({ error: "Internal server error" });
+      return handleControllerError("players", "search", error, req, res);
     }
   });
 

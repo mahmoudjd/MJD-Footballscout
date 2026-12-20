@@ -83,6 +83,13 @@ export function SearchPlayerCard({ player }: SearchPlayerCardProps) {
               ) : null}
             </p>
           ) : null}
+          {!player.transfermarktId && (player.sportsDbId || !player._id) && (
+            <p className="mt-1 text-xs text-stone-600">
+              {[player.sportsDbId ? "TheSportsDB" : "Online source", player.position, player.born]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          )}
           <RatingLabels player={player} />
           {website && (
             <p className="mt-1 text-xs">

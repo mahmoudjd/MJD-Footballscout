@@ -1,3 +1,4 @@
+import {Readable} from "node:stream";
 import {createReadStream} from "node:fs";
 import {dirname, join, resolve} from "node:path";
 import {readFile, stat} from "node:fs/promises";
@@ -10,20 +11,13 @@ import {normalizePosition} from "./position";
 import {PlayerTypeSchemaWithoutID} from "../modules/players/player.model";
 import logger from "../logger/logger";
 
+export const catalogueSource = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/players.csv.gz";
 export const catalogueFile = () => resolve(process.env.TRANSFERMARKT_FILE || "data/transfermarkt/players.csv.gz");
 
-export function searchText(value: string) {
-    return value
-        .normalize("NFKD")
-        .toLowerCase()
-        .replace(/\p{M}/gu, "")
-        .replace(/ø/g, "o")
-        .replace(/ł/g, "l")
-        .replace(/ß/g, "ss")
-        .replace(/đ/g, "d")
-        .replace(/ı/g, "i")
-        .replace(/[^\p{L}\p{N}]+/gu, "");
-}
+export {searchText} from "./player-identity";
+import {searchText, playerNames, uniqueMatch} from "./player-identity";
+import {normalizeDate} from "./utils";
+import type {PlayerType} from "../modules/players/player.model";
 
 function readRow(row: Record<string, string>) {
     const name = row.name?.trim();
@@ -106,10 +100,10 @@ function toPlayer(entry: Entry, now: Date, details?: string) {
     return PlayerTypeSchemaWithoutID.parse(base);
 }
 
-export async function readCatalogue(file: string) {
+export async function readCatalogue(file: string, stream: Readable = createReadStream(file)) {
     const byId = new Map<string, Entry>();
     await pipeline(
-        createReadStream(file),
+        stream,
         createGunzip(),
         parse({
             bom: true,
@@ -147,6 +141,16 @@ export async function readCatalogue(file: string) {
         if ((error as NodeJS.ErrnoException).code !== "ENOENT") logger.warn("Cannot load player websites");
     }
     const details = await loadDetails(file);
+    // Legacy linking must see all exact names, even outside the first 25 search results.
+    const identities = new Map<string, Entry[]>();
+    for (const entry of byId.values()) {
+        for (const key of new Set([entry.key, entry.fullKey, entry.born])) {
+            if (!key) continue;
+            const list = identities.get(key);
+            if (list) list.push(entry);
+            else identities.set(key, [entry]);
+        }
+    }
     const ranked = [...byId.values()].sort(
         (a, b) =>
             Number(b.transfermarktLastSeason) - Number(a.transfermarktLastSeason) ||
@@ -156,6 +160,18 @@ export async function readCatalogue(file: string) {
 
     return {
         size: byId.size,
+        match(saved: Partial<PlayerType>) {
+            if (saved.transfermarktId) {
+                const exact = byId.get(saved.transfermarktId);
+                return exact && toPlayer(exact, new Date(), details.get(exact.transfermarktId));
+            }
+            const keys = playerNames(saved).map(searchText);
+            const birthday = normalizeDate(saved.born || "");
+            if (birthday) keys.push(birthday);
+            const candidates = [...new Set(keys.flatMap((key) => identities.get(key) || []))];
+            const match = uniqueMatch(saved, candidates);
+            return match && toPlayer(match, new Date(), details.get(match.transfermarktId));
+        },
         website(id: string) {
             return byId.get(id)?.website || "";
         },
@@ -166,6 +182,11 @@ export async function readCatalogue(file: string) {
         search(input: string, now = new Date()) {
             const query = searchText(input);
             if (query.length < 2) return [];
+            const parts = input
+                .trim()
+                .split(/[.\s]+/)
+                .map(searchText)
+                .filter(Boolean);
             const exact: Entry[] = [],
                 prefix: Entry[] = [],
                 partial: Entry[] = [];
@@ -179,7 +200,13 @@ export async function readCatalogue(file: string) {
                     (row.surname.startsWith(query) || row.key.startsWith(query) || row.fullKey.startsWith(query))
                 ) {
                     prefix.push(row);
-                } else if (partial.length < limit && (row.key.includes(query) || row.fullKey.includes(query))) {
+                } else if (
+                    partial.length < limit &&
+                    (row.key.includes(query) ||
+                        row.fullKey.includes(query) ||
+                        (parts.length > 1 &&
+                            parts.every((part) => row.fullKey.includes(part) || row.key.includes(part))))
+                ) {
                     partial.push(row);
                 }
             }
@@ -191,28 +218,40 @@ export async function readCatalogue(file: string) {
 }
 
 export type Catalogue = Awaited<ReturnType<typeof readCatalogue>>;
-let cached: {version: string; data: Promise<Catalogue | undefined>} | undefined;
+let cached: {version: string; data: Promise<Catalogue | undefined>; expires: number} | undefined;
+
+async function downloadCatalogue(file: string) {
+    // Deployments without a bundled snapshot can use the same validated table
+    // in memory. A name query is never sent to the dataset host.
+    const response = await fetch(catalogueSource, {signal: AbortSignal.timeout(10000)});
+    if (!response.ok || !response.body) throw new Error("Catalogue HTTP " + response.status);
+    return readCatalogue(file, Readable.from(Buffer.from(await response.arrayBuffer())));
+}
 
 // Imports replace files atomically. Check their identities before reusing the
 // in-memory index, and share one parse across concurrent requests.
 export async function getCatalogue() {
     const file = catalogueFile();
-    const paths = [file, join(dirname(file),"performance.jsonl.gz"), join(dirname(file),"websites.json")];
-    const stamps = await Promise.all(paths.map(async path=>{
-        try {
-            const meta = await stat(path,{bigint:true});
-            return [meta.ino, meta.mtimeNs, meta.size].join(":");
-        } catch {
-            return "missing";
-        }
-    }));
-    const version = [file,...stamps].join("|");
-    if (cached?.version !== version) {
-        const data = readCatalogue(file).catch((error:Error)=>{
+    const paths = [file, join(dirname(file), "performance.jsonl.gz"), join(dirname(file), "websites.json")];
+    const stamps = await Promise.all(
+        paths.map(async (path) => {
+            try {
+                const meta = await stat(path, {bigint: true});
+                return [meta.ino, meta.mtimeNs, meta.size].join(":");
+            } catch {
+                return "missing";
+            }
+        }),
+    );
+    const version = [file, ...stamps].join("|");
+    if (cached?.version !== version || cached.expires < Date.now()) {
+        const remote = stamps[0] === "missing" && file === resolve("data/transfermarkt/players.csv.gz");
+        const data = (remote ? downloadCatalogue(file) : readCatalogue(file)).catch((error: Error) => {
+            if (cached?.data === data) cached.expires = Date.now() + 60_000;
             logger.warn("Transfermarkt catalogue unavailable: " + error.message);
             return undefined;
         });
-        cached = {version,data};
+        cached = {version, data, expires: remote ? Date.now() + 86_400_000 : Infinity};
     }
     return cached.data;
 }

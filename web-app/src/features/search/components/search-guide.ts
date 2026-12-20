@@ -18,7 +18,7 @@ export const searchGuideSections: GuideSection[] = [
     points: [
       "Click Search or press Enter to include PlayerElo when configured.",
       "If you are not logged in, you will be redirected to login first.",
-      "If the catalogue has no matches, Search checks other configured sources.",
+      "If you have no exact saved match, Search checks TheSportsDB and can use other configured providers.",
     ],
   },
   {

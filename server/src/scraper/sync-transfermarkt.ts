@@ -1,8 +1,6 @@
 import {copyFile, mkdir, rename, unlink, writeFile} from "node:fs/promises";
 import {dirname} from "node:path";
-import {catalogueFile, readCatalogue} from "./transfermarkt";
-
-const source = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/players.csv.gz";
+import {catalogueFile, catalogueSource, readCatalogue} from "./transfermarkt";
 
 async function sync() {
     const target = catalogueFile();
@@ -12,7 +10,7 @@ async function sync() {
         if (process.argv[2]) {
             await copyFile(process.argv[2], temp);
         } else {
-            const response = await fetch(source, {signal: AbortSignal.timeout(60000)});
+            const response = await fetch(catalogueSource, {signal: AbortSignal.timeout(60000)});
             if (!response.ok) throw new Error(`Download failed: HTTP ${response.status}`);
             await writeFile(temp, Buffer.from(await response.arrayBuffer()));
         }
