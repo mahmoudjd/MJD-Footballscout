@@ -74,7 +74,7 @@ export function PlayerSpotlightList({
                   alt={player.name}
                   width={40}
                   height={40}
-                  className="h-10 w-10 rounded-full border border-white/35 bg-stone-200 object-cover"
+                  className="h-10 w-10 rounded-full border border-white/35 bg-stone-200 object-contain"
                   sizes="40px"
                 />
                 <div className="min-w-0">
