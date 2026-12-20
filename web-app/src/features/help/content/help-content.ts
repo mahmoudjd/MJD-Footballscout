@@ -128,10 +128,10 @@ export const faqGroups: FaqGroup[] = [
         id: "shadow-team",
         question: "How does Squad Builder work?",
         answer:
-          "Choose a formation and add candidates to each position. The first player is the primary choice; additional players form the positional shortlist. The dashboard then calculates coverage, age, ELO, estimated market value and recommended alternatives.",
+          "Choose a formation and select + on the pitch. Search for a player or pick a suggestion, then select Add. The first player starts. Select their portrait to add up to four alternatives.",
         tips: [
-          "Select Set primary to promote an alternative.",
-          "A player assigned to several positions is highlighted as a duplicate.",
+          "Select Start to promote an alternative, or Next open to fill another position.",
+          "Only unassigned players appear in the search. Remove a player from their current position to move them.",
         ],
       },
       {
