@@ -34,7 +34,7 @@ npm install
 
 ## Transfermarkt-Suchkatalog
 
-Im Verzeichnis `server/` lädt `npm run transfermarkt:sync` die komprimierte Spielertabelle aus dem [Transfermarkt-Datensatz von dcaribou](https://github.com/dcaribou/transfermarkt-datasets). Eine vorhandene Datei kannst du mit `npm run transfermarkt:sync -- /pfad/zu/players.csv.gz` einlesen. Nach dem Wechsel den Server neu starten.
+Im Verzeichnis `server/` lädt `npm run transfermarkt:sync` die komprimierte Spielertabelle aus dem [Transfermarkt-Datensatz von dcaribou](https://github.com/dcaribou/transfermarkt-datasets). Eine vorhandene Datei kannst du mit `npm run transfermarkt:sync -- /pfad/zu/players.csv.gz` einlesen. Die API erkennt ausgetauschte Katalogdateien beim nächsten Zugriff.
 
 - Die Datei liegt lokal in `server/data/transfermarkt/players.csv.gz` und wird von Git ignoriert. Für abweichende Pfade `TRANSFERMARKT_FILE` als Umgebungsvariable für den Import und den Server setzen. Der Import prüft die Spalten und IDs, bevor er die bisherige Datei ersetzt.
 - Der geprüfte Stand enthält 50.149 Spieler. Die Quelle hat [die Aktualisierung pausiert](https://github.com/dcaribou/transfermarkt-datasets/discussions/383). Die angezeigte Saison stammt aus `last_season`. Verein und Marktwert können veraltet sein. Die Datei enthält keine ELO-Wertung.
@@ -45,13 +45,13 @@ Im Verzeichnis `server/` lädt `npm run transfermarkt:sync` die komprimierte Spi
 
 ### Offizielle Spielerwebsites
 
-Im Verzeichnis `server/` lädt `npm run websites:sync` die [offiziellen Websites aus Wikidata](https://www.wikidata.org/wiki/Property:P856) anhand der [Transfermarkt-Spieler-ID](https://www.wikidata.org/wiki/Property:P2446). Es ist kein Schlüssel erforderlich. Der Import speichert `websites.json` neben `players.csv.gz`. Eine bereits heruntergeladene Wikidata-Antwort lässt sich mit `npm run websites:sync -- /pfad/zu/websites.json` importieren. Danach die API neu starten. Beim Docker-Build mit `INCLUDE_TRANSFERMARKT=true` wird der Import mit ausgeführt.
+Im Verzeichnis `server/` lädt `npm run websites:sync` die [offiziellen Websites aus Wikidata](https://www.wikidata.org/wiki/Property:P856) anhand der [Transfermarkt-Spieler-ID](https://www.wikidata.org/wiki/Property:P2446). Es ist kein Schlüssel erforderlich. Der Import speichert `websites.json` neben `players.csv.gz`. Eine bereits heruntergeladene Wikidata-Antwort lässt sich mit `npm run websites:sync -- /pfad/zu/websites.json` importieren. Beim Docker-Build mit `INCLUDE_TRANSFERMARKT=true` wird der Import mit ausgeführt.
 
 Die Suche berücksichtigt bevorzugte Wikidata-Einträge ohne Enddatum und filtert Anbieterprofile, soziale Netzwerke und uneindeutige Domains. Der Domainname muss zum Spielernamen passen. So können Seiten unter einem Künstlernamen fehlen. Die Erreichbarkeit und aktuelle Inhaberschaft der Domains werden nicht automatisch geprüft. Für Spieler ohne passende Website bleibt das Feld leer. Bei bereits gespeicherten Spielern wird ein bisheriger Transfermarkt-Link beim Lesen ersetzt oder ausgeblendet. Die Datenbank ändert sich erst beim Speichern oder Aktualisieren.
 
 ### Leistungsdaten und Auszeichnungen
 
-Im Verzeichnis `server/` nach dem Spielerimport `npm run performance:sync` ausführen und die API neu starten. Der Import verarbeitet `competitions`, `games`, `appearances`, `game_lineups` und `transfers` aus demselben Datensatz und ergänzt [Auszeichnungen aus Wikidata](https://www.wikidata.org/wiki/Property:P166) über die [Transfermarkt-ID](https://www.wikidata.org/wiki/Property:P2446). Ist Wikidata nicht erreichbar, verwendet er eine vorhandene `awards.json`. Mit `npm run performance:sync -- --offline` lässt sich der Index aus den lokal vorhandenen Dateien neu berechnen. Die API selbst benötigt nur `players.csv.gz` und `performance.jsonl.gz` im selben Verzeichnis. Sie liest beide beim ersten Zugriff ein. Der Import ersetzt den Index erst nach erfolgreicher Berechnung.
+Im Verzeichnis `server/` nach dem Spielerimport `npm run performance:sync` ausführen. Der Import verarbeitet `competitions`, `games`, `appearances`, `game_lineups` und `transfers` aus demselben Datensatz und ergänzt [Auszeichnungen aus Wikidata](https://www.wikidata.org/wiki/Property:P166) über die [Transfermarkt-ID](https://www.wikidata.org/wiki/Property:P2446). Ist Wikidata nicht erreichbar, verwendet er eine vorhandene `awards.json`. Mit `npm run performance:sync -- --offline` lässt sich der Index aus den lokal vorhandenen Dateien neu berechnen. Die API selbst benötigt nur `players.csv.gz` und `performance.jsonl.gz` im selben Verzeichnis. Sie prüft die Katalogdateien beim Zugriff auf Änderungen. Der Import ersetzt den Index erst nach erfolgreicher Berechnung.
 
 Der Transfermarkt-Datenstand reicht bis zum 6. Juli 2026. Die letzten erfassten Spielereinsätze sind vom 28. Juni 2026. `performance.asOf` ist der letzte erfasste Einsatz des jeweiligen Spielers. Die Daten decken nur einen Teil der Wettbewerbe und Spielzeiten ab.
 
@@ -59,7 +59,16 @@ Der Transfermarkt-Datenstand reicht bis zum 6. Juli 2026. Die letzten erfassten 
 - Ab fünf gewerteten Spielen und 450 gewerteten Minuten enthält `performance.rawElo` die gerundeten Punkte. Das bestehende Feld `elo` zeigt den gerundeten Erwartungswert gegen 1.500 Punkte auf der Skala 0–100. 50 entspricht einem gleich starken Gegner. Bei unzureichenden Daten bleibt das Feld wie bisher 0 und die Suche zeigt keine Bewertung. Andere Anbieter verwenden eigene Skalen.
 - **Attribute** sind sechs beobachtete Leistungswerte ab fünf Einsätzen und 450 Minuten. Tore und Vorlagen pro 90 Minuten werden mit 100 multipliziert und bei 100 begrenzt. Die übrigen Werte sind die durchschnittliche Spielzeit in Prozent von 90 Minuten sowie die Anteile der Einsätze ohne Karte, mit Teamsieg und mit eigenem Tor. Technische Fähigkeiten wie Tempo oder Dribbling lassen sich daraus nicht ableiten.
 - **Titel** zählen Einsätze bei einem siegreichen Finale oder für den Meister einer ausgewählten Liga mit vollständigem Hin- und Rückspielplan, eindeutigem ersten Tabellenplatz am letzten Spieltag und maximaler Punktzahl. Die Ergebnisse sind Näherungen und keine offiziellen Medaillenlisten. **Awards** umfassen ausgewählte Wikidata-Ehrungen und die meisten erfassten Ligatore bei ausreichender Spielabdeckung. Pro Wikidata-Ehrung zählen unterschiedliche Datumsangaben, ohne Datum ein Eintrag.
-- Bei einem neuen Profil speichert der Server die Daten aus dem Index. Bei vorhandenen Profilen ergänzt er leere Felder in der Antwort. Eine Suche schreibt nichts nach MongoDB. Eine ausdrückliche Aktualisierung eines Transfermarkt-Profils kann fehlende Felder übernehmen und die berechneten Werte aktualisieren.
+- Bei einem neuen Profil speichert der Server die Daten aus dem Index. Bei vorhandenen Profilen ergänzt er leere Felder in der Antwort. Eine Suche schreibt nichts nach MongoDB.
+
+### Gespeicherte Spieler aktualisieren
+
+Mit `PUT /players/:id` aktualisierst du einen Spieler. `PUT /update-players` ist für Admins und verwendet denselben Abgleich für alle gespeicherten Profile. Der optionale Scheduler führt diesen Sammelabgleich ebenfalls aus.
+
+- Ein Update gleicht Transfermarkt-Profile über ihre ID mit den lokal importierten Dateien ab. Neue Quelldaten müssen zuvor importiert werden. Der Abgleich lädt keine vollständigen Datensätze herunter und verbraucht kein PlayerElo-Kontingent. Bereits zwischengespeicherte neue PlayerElo-Werte können übernommen werden.
+- Ein Profil ohne Transfermarkt-ID wird über Namens- und Geburtsdaten abgeglichen. Die externe Suche kann bei solchen Profilen Anfragen an die konfigurierten Anbieter auslösen. Bei fehlender Anbieter-ID im Katalog findet für bereits verknüpfte Spieler kein Abgleich über bloße Namensähnlichkeit statt.
+- Nur tatsächlich geänderte Felder werden geschrieben. Fehlende Werte lassen bestehende Angaben bestehen. Ein älterer Saisonstand überschreibt keine neueren Vereins- und Marktwertdaten. Nur Änderungen setzen den Zeitstempel neu. Änderungen von Verein, Marktwert und Elo werden im Spielerverlauf erfasst.
+- Die Einzelantwort enthält `updateStatus` mit `updated`, `unchanged` oder `unavailable`. Der Sammelabgleich liefert `counts` mit diesen drei Zahlen und `failed` sowie die geänderten Profile in `players`.
 
 ### Optionales PlayerElo
 
@@ -94,7 +103,7 @@ Hinweis: Im Code wird `MONGOURI` verwendet (nicht `MONGO_URI`).
 - Standard-Intervall: alle `12` Stunden.
 - Der Job macht nur das Player-Update (keine anderen Aufgaben).
 - Steuerung ueber ENV:
-  - `PLAYERS_AUTO_UPDATE_ENABLED` (default: `true`)
+  - `PLAYERS_AUTO_UPDATE_ENABLED` (default: `false`)
   - `PLAYERS_AUTO_UPDATE_INTERVAL_HOURS` (default: `12`)
   - `PLAYERS_AUTO_UPDATE_RUN_ON_STARTUP` (default: `false`)
 

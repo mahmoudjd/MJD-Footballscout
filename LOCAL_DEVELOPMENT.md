@@ -54,7 +54,7 @@ Account deletion is implemented as a soft deactivation. The user document remain
 
 You can also create additional accounts on `/signup`.
 
-Automatic player updates are disabled locally. For the [local Transfermarkt catalogue](server/READme.md#transfermarkt-suchkatalog), run `npm run transfermarkt:sync` followed by `npm run performance:sync` and `npm run websites:sync` in `server/` before starting the API. Restart the API after updating the catalogue. The website import uses Wikidata and needs no API key. Suggestions use the local snapshot, including MJD Elo, match statistics and available honours. Only the save action inserts a player into MongoDB.
+Automatic player updates are disabled locally. For the [local Transfermarkt catalogue](server/READme.md#transfermarkt-suchkatalog), run `npm run transfermarkt:sync` followed by `npm run performance:sync` and `npm run websites:sync` in `server/` before starting the API. The API reloads changed catalogue files on the next access. Use the profile update or the admin bulk update to apply changes to saved players. The website import uses Wikidata and needs no API key. Suggestions use the local snapshot, including MJD Elo, match statistics and available honours. Only the save action inserts a player into MongoDB.
 
 The optional [PlayerElo API](https://playerelo.football/api-access) adds a separate rating on submitted, signed-in searches. Set `PLAYERELO_API_KEY` in `server/.env.development.local` and restart the API. Leave the key empty to run locally without this service. If the catalogue has no matches, submitting a search also checks the existing fallback providers.
 # Email and MFA
