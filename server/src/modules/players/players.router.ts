@@ -352,11 +352,7 @@ const createPlayersRouter = (context: AppContext) => {
     requireRole(context, ["admin"]),
     async (_req: Request, res: Response) => {
       try {
-        const updatedPlayers = await updateAllPlayers(context);
-        res.status(200).json({
-          message: `Successfully updated ${updatedPlayers.length} players`,
-          players: updatedPlayers,
-        });
+        res.status(200).json(await updateAllPlayers(context));
       } catch (error) {
         logger.error("Failed to update all players: ", error);
         res.status(500).json({ error: "Internal server error" });
