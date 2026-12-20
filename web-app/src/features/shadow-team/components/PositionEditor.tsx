@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import { ArrowRightIcon, MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline"
@@ -126,13 +127,14 @@ function CandidateList({ team, slot, saving, onEdit }: PositionProps) {
           </li>
         )}
       </ul>
-      {!matches.length && !catalogue.isError && (
+      {!matches.length && catalogue.isLoading && (
+        <LoadingSkeleton label="Loading players" rows={4} />
+      )}
+      {!matches.length && !catalogue.isLoading && !catalogue.isError && (
         <p role="status" className="py-5 text-center text-sm text-stone-500">
-          {catalogue.isLoading
-            ? "Loading players…"
-            : search.trim()
-              ? "No available players match your search."
-              : "No available players for this position."}
+          {search.trim()
+            ? "No available players match your search."
+            : "No available players for this position."}
         </p>
       )}
     </div>

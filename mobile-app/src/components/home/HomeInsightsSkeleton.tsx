@@ -2,9 +2,7 @@ import React, { useContext } from "react";
 import { StyleSheet, View } from "react-native";
 import Colors from "@/src/constants/Colors";
 import { AppContext } from "@/src/context/AppContext";
-import Skeleton from "@/src/components/ui/Skeleton";
-
-const SkeletonBlock = Skeleton;
+import Skeleton, { SkeletonGroup } from "@/src/components/ui/Skeleton";
 
 export default function HomeInsightsSkeleton() {
   const { isDark } = useContext(AppContext);
@@ -12,6 +10,7 @@ export default function HomeInsightsSkeleton() {
 
   return (
     <View
+      accessible aria-busy={true} accessibilityRole="progressbar" accessibilityLabel="Loading overview"
       style={[
         styles.container,
         {
@@ -19,36 +18,38 @@ export default function HomeInsightsSkeleton() {
         },
       ]}
     >
-      <SkeletonBlock height={26} width={220} />
-      <View style={{ height: 8 }} />
-      <SkeletonBlock height={14} width={280} />
+      <SkeletonGroup>
+        <Skeleton height={26} width={220} />
+        <View style={{ height: 8 }} />
+        <Skeleton height={14} width={280} />
 
-      <View style={styles.grid3}>
-        <View style={{ flex: 1 }}>
-          <SkeletonBlock height={76} />
+        <View style={styles.grid3}>
+          <View style={{ flex: 1 }}>
+            <Skeleton height={76} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Skeleton height={76} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Skeleton height={76} />
+          </View>
         </View>
-        <View style={{ flex: 1 }}>
-          <SkeletonBlock height={76} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <SkeletonBlock height={76} />
-        </View>
-      </View>
 
-      <View style={styles.grid2}>
-        <View style={{ flex: 1 }}>
-          <SkeletonBlock height={150} />
+        <View style={styles.grid2}>
+          <View style={{ flex: 1 }}>
+            <Skeleton height={150} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Skeleton height={150} />
+          </View>
         </View>
-        <View style={{ flex: 1 }}>
-          <SkeletonBlock height={150} />
-        </View>
-      </View>
 
-      <View style={{ gap: 12 }}>
-        <SkeletonBlock height={170} />
-        <SkeletonBlock height={170} />
-        <SkeletonBlock height={170} />
-      </View>
+        <View style={{ gap: 12 }}>
+          <Skeleton height={170} />
+          <Skeleton height={170} />
+          <Skeleton height={170} />
+        </View>
+      </SkeletonGroup>
     </View>
   );
 }

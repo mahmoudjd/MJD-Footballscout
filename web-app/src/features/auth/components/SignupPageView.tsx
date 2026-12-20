@@ -10,7 +10,6 @@ import { AuthDivider } from "@/features/auth/components/AuthDivider"
 import { Button } from "@/components/ui/button"
 import { FormField } from "@/components/ui/form-field"
 import { Input } from "@/components/ui/input"
-import { Spinner } from "@/components/common/spinner"
 import { registerUser, type RegistrationResponse } from "@/features/auth/registerUser"
 import { ActionLink } from "@/components/ui/action-link"
 import { resendVerificationEmail } from "@/features/account/accountApi"
@@ -174,13 +173,7 @@ export function SignupPageView() {
             disabled={isResendingVerification}
             onClick={handleResendVerification}
           >
-            {isResendingVerification ? (
-              <>
-                <Spinner size="sm" /> Sending again…
-              </>
-            ) : (
-              "Resend verification email"
-            )}
+            {isResendingVerification ? "Sending again…" : "Resend verification email"}
           </Button>
           <ActionLink href={`/login?email=${encodeURIComponent(form.email)}`} size="md">
             Continue to sign in
@@ -246,13 +239,7 @@ export function SignupPageView() {
             </p>
           ) : null}
           <Button type="submit" variant="primary" size="md" fullWidth disabled={isSubmitting}>
-            {isSubmitting ? (
-              <>
-                <Spinner size="sm" tone="light" /> Creating account…
-              </>
-            ) : (
-              "Create account"
-            )}
+            {isSubmitting ? "Creating account…" : "Create account"}
           </Button>
         </form>
       )}

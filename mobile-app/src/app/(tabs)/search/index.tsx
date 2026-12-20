@@ -1,7 +1,7 @@
+import { LoadingSection } from "@/src/components/ui/LoadingState";
 import React, { useCallback, useContext, useMemo, useState } from "react";
 import {
   Alert,
-  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -261,15 +261,8 @@ export default function SearchScreen() {
           </View>
         ) : null}
 
-        {loading ? (
-          <View style={styles.center}>
-            <ActivityIndicator animating size="large" color={colors.tint} />
-          </View>
-        ) : isRemoteSearching ? (
-          <View style={styles.center}>
-            <ActivityIndicator animating size="small" color={colors.tint} />
-            <Text style={{ color: colors.notification, marginTop: 8 }}>Searching backend…</Text>
-          </View>
+        {loading || isRemoteSearching ? (
+          <LoadingSection label="Searching players" rows={4} />
         ) : hasSearched && resultCount === 0 ? (
           <View style={styles.emptyResult}>
             <View style={[styles.emptyIcon, { backgroundColor: colors.surfaceSoft }]}>
@@ -439,12 +432,6 @@ const styles = StyleSheet.create({
   },
   helpWrap: {
     alignSelf: "flex-start",
-  },
-  center: {
-    width: "100%",
-    paddingVertical: 32,
-    alignItems: "center",
-    justifyContent: "center",
   },
   noticeBox: {
     borderWidth: 1,

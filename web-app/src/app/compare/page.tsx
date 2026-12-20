@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function ComparePage() {
   return (
-    <Suspense fallback={<PageLoading label="Loading Comparison…" />}>
+    <Suspense fallback={<PageLoading layout="compare" label="Loading Comparison…" />}>
       <ComparePageView />
     </Suspense>
   )

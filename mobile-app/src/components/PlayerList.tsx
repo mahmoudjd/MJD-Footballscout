@@ -1,10 +1,10 @@
+import Skeleton from "@/src/components/ui/Skeleton";
 import React, { useCallback, useContext, useMemo, useState } from "react";
 import { router, useFocusEffect, useNavigation } from "expo-router";
 import {
   View,
   Text,
   StyleSheet,
-  ActivityIndicator,
   Pressable,
   FlatList,
   RefreshControl,
@@ -582,11 +582,8 @@ export default function PlayerList() {
           </View>
 
           {showPageLoadingIndicator ? (
-            <View style={styles.pageLoadingRow}>
-              <ActivityIndicator size="small" color={Colors[isDark ? "dark" : "light"].tint} />
-              <Text style={{ color: Colors[isDark ? "dark" : "light"].notification }}>
-                Updating page...
-              </Text>
+            <View accessible accessibilityLabel="Updating page" accessibilityRole="progressbar" style={styles.pageLoadingRow}>
+              <Skeleton height={4} />
             </View>
           ) : null}
 

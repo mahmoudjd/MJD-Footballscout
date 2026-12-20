@@ -1,5 +1,6 @@
 "use client"
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import { useRef, useState } from "react"
 import { PlusIcon, TrashIcon } from "@heroicons/react/24/outline"
 import { useSession } from "next-auth/react"
@@ -234,7 +235,7 @@ export function ShadowTeamPageView() {
         )}
       </header>
       {status === "loading" || teamsQuery.isLoading ? (
-        <StatusState tone="loading" title="Loading squads" />
+        <LoadingSkeleton layout="squad" label="Loading squads" />
       ) : !signedIn ? (
         <NewSquad />
       ) : teamsQuery.isError ? (
@@ -265,7 +266,7 @@ export function ShadowTeamPageView() {
           action={<Button onClick={() => details.refetch()}>Retry</Button>}
         />
       ) : !team ? (
-        <StatusState tone="loading" title="Loading formation" />
+        <LoadingSkeleton layout="squad" label="Loading formation" />
       ) : (
         <>
           <SquadBoard

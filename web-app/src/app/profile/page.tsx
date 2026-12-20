@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function AccountProfilePage() {
   return (
-    <Suspense fallback={<PageLoading label="Loading Profile…" />}>
+    <Suspense fallback={<PageLoading layout="account" label="Loading Profile…" />}>
       <AccountProfilePageView />
     </Suspense>
   )

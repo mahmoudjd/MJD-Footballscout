@@ -11,7 +11,6 @@ import { AuthDivider } from "@/features/auth/components/AuthDivider"
 import { Button } from "@/components/ui/button"
 import { FormField } from "@/components/ui/form-field"
 import { Input } from "@/components/ui/input"
-import { Spinner } from "@/components/common/spinner"
 import { useToast } from "@/lib/hooks/useToast"
 import { getLoginAuthErrorMessage } from "@/features/auth/auth-errors"
 import { beginCredentialsLogin } from "@/features/auth/authApi"
@@ -229,15 +228,7 @@ export function LoginPageView() {
           </Button>
         ) : null}
         <Button type="submit" variant="primary" size="md" fullWidth disabled={isSubmitting}>
-          {isSubmitting ? (
-            <>
-              <Spinner size="sm" tone="light" /> Signing in…
-            </>
-          ) : mfaChallengeToken ? (
-            "Verify & sign in"
-          ) : (
-            "Sign in"
-          )}
+          {isSubmitting ? "Signing in…" : mfaChallengeToken ? "Verify & sign in" : "Sign in"}
         </Button>
         {mfaChallengeToken ? (
           <Button

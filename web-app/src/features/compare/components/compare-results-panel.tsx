@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import { HeadToHead } from "./head-to-head"
 import { formatMarketValue } from "@/features/players/components/player-utils"
 import type { CompareMetricsType, PlayerType } from "@/lib/types/type"
@@ -333,7 +334,7 @@ export function CompareResultsPanel({
 
       {hasActiveComparison && isComparisonLoading && (
         <Panel>
-          <StatusState tone="loading" title="Building comparison" />
+          <LoadingSkeleton layout="summary" label="Building comparison" />
         </Panel>
       )}
 

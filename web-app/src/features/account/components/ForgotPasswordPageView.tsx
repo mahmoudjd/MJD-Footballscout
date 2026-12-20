@@ -6,7 +6,6 @@ import { AuthCard } from "@/features/auth/components/AuthCard"
 import { FormField } from "@/components/ui/form-field"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/common/spinner"
 import { requestPasswordReset } from "@/features/account/accountApi"
 
 export function ForgotPasswordPageView() {
@@ -83,13 +82,7 @@ export function ForgotPasswordPageView() {
           </div>
         ) : null}
         <Button type="submit" fullWidth disabled={isSubmitting || !email.trim()}>
-          {isSubmitting ? (
-            <>
-              <Spinner size="sm" tone="light" /> Sending…
-            </>
-          ) : (
-            "Send Reset Link"
-          )}
+          {isSubmitting ? "Sending…" : "Send Reset Link"}
         </Button>
       </form>
       <p className="mt-5 text-center text-sm text-stone-500">

@@ -1,5 +1,6 @@
 "use client"
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import { useEffect, useMemo, useState } from "react"
 import { useSession } from "next-auth/react"
 import { useQueryClient } from "@tanstack/react-query"
@@ -15,7 +16,6 @@ import { getAxiosErrorMessage, getAxiosErrorStatus } from "@/lib/http/axios-erro
 import { Panel } from "@/components/ui/panel"
 import { SectionHeader } from "@/components/ui/section-header"
 import { PageContainer } from "@/components/ui/page-container"
-import { PlayersTableSkeleton } from "@/components/ui/skeleton"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { Select } from "@/components/ui/select"
 import { FeatureGuide } from "@/components/ui/feature-guide"
@@ -169,7 +169,11 @@ export default function PlayersPageView() {
     try {
       const response = await updateAllPlayersMutation()
       await queryClient.invalidateQueries({ queryKey: queryKeys.players.all })
-      if (response.counts?.failed || response.counts?.unavailable || response.counts?.updated === 0) {
+      if (
+        response.counts?.failed ||
+        response.counts?.unavailable ||
+        response.counts?.updated === 0
+      ) {
         toast.info(response.message)
       } else {
         toast.success(response.message || "All players updated successfully!")
@@ -363,7 +367,7 @@ export default function PlayersPageView() {
         </div>
 
         {isLoading ? (
-          <PlayersTableSkeleton rows={Math.max(3, itemsPerPage)} />
+          <LoadingSkeleton label="Loading players" rows={Math.min(10, Math.max(3, itemsPerPage))} />
         ) : isError ? (
           <div className="p-5">
             <StatusState

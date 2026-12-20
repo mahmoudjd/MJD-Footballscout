@@ -1,5 +1,6 @@
 "use client"
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import { useState } from "react"
 import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
@@ -18,7 +19,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import { LoginRequiredState } from "@/components/ui/login-required-state"
 import { queryKeys } from "@/lib/react-query/query-keys"
-import { Spinner } from "@/components/common/spinner"
 import { ActionLink } from "@/components/ui/action-link"
 import { CardSection } from "@/components/ui/detail-list"
 import { PageState } from "@/components/ui/page-state"
@@ -30,7 +30,7 @@ import {
   SkillRadar,
 } from "@/features/profile/components/profile-components/skill-radar"
 
-const DeferredTabLoading = () => <StatusState tone="loading" title="Loading section" />
+const DeferredTabLoading = () => <LoadingSkeleton layout="list" label="Loading section" />
 
 const Attributes = dynamic(
   () => import("@/features/profile/components/profile-components/attributes"),
@@ -134,7 +134,7 @@ export function PlayerProfilePageView({ playerId }: PlayerProfilePageViewProps) 
   if (isLoading) {
     return (
       <PageContainer className="space-y-6" size="wide">
-        <ProfilePageSkeleton sections={5} />
+        <ProfilePageSkeleton />
       </PageContainer>
     )
   }
@@ -194,11 +194,7 @@ export function PlayerProfilePageView({ playerId }: PlayerProfilePageViewProps) 
         actions={
           <>
             <Button onClick={handleUpdatePlayer} disabled={isUpdating} variant="outline">
-              {isUpdating ? (
-                <Spinner size="sm" />
-              ) : (
-                <OutlineIcons.ArrowPathIcon className="h-4 w-4" aria-hidden="true" />
-              )}
+              {!isUpdating && <OutlineIcons.ArrowPathIcon className="h-4 w-4" aria-hidden="true" />}
               {isUpdating ? "Updating…" : "Update data"}
             </Button>
             <AddToWatchlistMenu playerId={playerId} />

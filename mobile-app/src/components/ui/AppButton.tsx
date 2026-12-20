@@ -1,6 +1,6 @@
+import Skeleton from "@/src/components/ui/Skeleton";
 import React, { useContext } from "react";
 import {
-  ActivityIndicator,
   StyleProp,
   StyleSheet,
   Text,
@@ -106,21 +106,18 @@ export default function AppButton({
         style,
       ]}
     >
-      {loading ? (
-        <ActivityIndicator size="small" color={contentColor} />
-      ) : (
-        <View style={styles.content}>
-          {icon && iconPosition === "left" ? (
-            <Ionicons name={icon} size={dims.icon} color={contentColor} />
-          ) : null}
-          <Text style={[styles.label, { color: contentColor, fontSize: dims.fontSize } as TextStyle]}>
-            {label}
-          </Text>
-          {icon && iconPosition === "right" ? (
-            <Ionicons name={icon} size={dims.icon} color={contentColor} />
-          ) : null}
-        </View>
-      )}
+      <View style={styles.content}>
+        {icon && iconPosition === "left" ? (
+          <Ionicons name={icon} size={dims.icon} color={contentColor} />
+        ) : null}
+        <Text style={[styles.label, { color: contentColor, fontSize: dims.fontSize } as TextStyle]}>
+          {label}
+        </Text>
+        {icon && iconPosition === "right" ? (
+          <Ionicons name={icon} size={dims.icon} color={contentColor} />
+        ) : null}
+      </View>
+      {loading && <Skeleton height={3} width="60%" style={[styles.progress, { backgroundColor: contentColor }]} />}
     </PressableScale>
   );
 }
@@ -142,6 +139,7 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     letterSpacing: -0.2,
   },
+  progress: { position: "absolute", bottom: 4, opacity: 0.55 },
   disabled: { opacity: 0.5 },
   pressed: { opacity: 0.82, transform: [{ scale: 0.99 }] },
 });

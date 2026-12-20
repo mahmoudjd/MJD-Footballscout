@@ -105,7 +105,7 @@ const ProfileScreen = () => {
   }, [resolvedPlayerId, isAuthReady, isAuthenticated, session, refreshSession]);
 
   if (!isAuthReady) {
-    return <LoadingState />;
+    return <LoadingState layout="profile" label="Loading player profile" />;
   }
 
   if (!isAuthenticated) {
@@ -132,7 +132,7 @@ const ProfileScreen = () => {
             ),
           }}
         />
-        <LoadingState />
+        <LoadingState layout="profile" label="Loading player profile" />
       </>
     );
   }

@@ -8,7 +8,7 @@ import AppButton from "@/src/components/ui/AppButton";
 import FormationBoard from "@/src/components/shadow/FormationBoard";
 import AuthRequiredState from "@/src/components/ui/AuthRequiredState";
 import CardSurface from "@/src/components/ui/CardSurface";
-import LoadingState from "@/src/components/ui/LoadingState";
+import LoadingState, { LoadingSection } from "@/src/components/ui/LoadingState";
 import PageHeaderCard from "@/src/components/ui/PageHeaderCard";
 import ScreenContainer from "@/src/components/ui/ScreenContainer";
 import Colors from "@/src/constants/Colors";
@@ -117,7 +117,7 @@ export default function ShadowTeamScreen() {
     } },
   ]);
 
-  if (!isAuthReady || (isAuthenticated && loading)) return <LoadingState withTopInset />;
+  if (!isAuthReady || (isAuthenticated && loading)) return <LoadingState withTopInset layout="form" rows={2} label="Loading squads" />;
   if (!isAuthenticated) return <AuthRequiredState withTopInset callbackUrl="/shadow-team" message="Sign in to build and save your squads." />;
 
   return <ScreenContainer edgeToEdge style={styles.screen}><ScrollView contentInsetAdjustmentBehavior="automatic" style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -172,7 +172,7 @@ export default function ShadowTeamScreen() {
           </View> : null}
         </CardSurface> : null}
         {selectedSlot ? <CardSurface><Text style={[styles.title, { color: colors.text }]}>{selectedSlot.label}</Text><Text style={[styles.muted, { color: colors.notification }]}>Select a recommended {selectedSlot.positionGroup.toLowerCase()} as primary player.</Text>{selectedAssignment?.playerIds.map((id, index) => <View key={id} style={[styles.assignedRow, { borderColor: colors.border }]}><Text style={[styles.grow, { color: colors.text, fontWeight: "700" }]}>{index === 0 ? "★ " : ""}{getPlayerDisplayName(playersById.get(id)) || id}</Text>{index > 0 ? <Pressable onPress={() => setPrimary(id)}><Text style={{ color: colors.tint, fontWeight: "800" }}>Make primary</Text></Pressable> : null}</View>)}<AppSelect placeholder="Add recommended player" options={roleOptions} value="" onChange={setPrimary} style={styles.recommendSelect} />{selectedAssignment ? <Pressable onPress={clearSlot} style={styles.clearButton}><Text style={styles.clearText}>Clear position</Text></Pressable> : null}</CardSurface> : null}
-      </> : teams.length === 0 ? <CardSurface><Text style={[styles.title, { color: colors.text }]}>No squads yet</Text><Text style={[styles.muted, { color: colors.notification }]}>Create your first formation above.</Text></CardSurface> : <LoadingState />}
+      </> : teams.length === 0 ? <CardSurface><Text style={[styles.title, { color: colors.text }]}>No squads yet</Text><Text style={[styles.muted, { color: colors.notification }]}>Create your first formation above.</Text></CardSurface> : <LoadingSection layout="squad" label="Loading formation" />}
     </>
   </ScrollView></ScreenContainer>;
 }

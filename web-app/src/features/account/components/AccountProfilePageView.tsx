@@ -1,5 +1,6 @@
 "use client"
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import { type ComponentType, type FormEvent, type SVGProps, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { signOut, useSession } from "next-auth/react"
@@ -40,7 +41,6 @@ import { FormField } from "@/components/ui/form-field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/common/spinner"
 import { StatusState } from "@/components/ui/status-state"
 import { LoginRequiredState } from "@/components/ui/login-required-state"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
@@ -324,7 +324,7 @@ export function AccountProfilePageView() {
   if (status === "loading") {
     return (
       <PageContainer size="narrow">
-        <StatusState tone="loading" title="Loading Profile…" />
+        <LoadingSkeleton layout="form" label="Loading Profile…" />
       </PageContainer>
     )
   }
@@ -366,7 +366,7 @@ export function AccountProfilePageView() {
                   icon={UserCircleIcon}
                 />
                 {profileQuery.isLoading ? (
-                  <StatusState tone="loading" title="Loading Account Details…" />
+                  <LoadingSkeleton layout="form" label="Loading Account Details…" />
                 ) : (
                   <form className="max-w-2xl space-y-5" onSubmit={handleProfileSubmit} noValidate>
                     <FormField
@@ -415,13 +415,7 @@ export function AccountProfilePageView() {
                         type="submit"
                         disabled={updateProfileMutation.isPending || !profileIsDirty}
                       >
-                        {updateProfileMutation.isPending ? (
-                          <>
-                            <Spinner size="sm" tone="light" /> Saving…
-                          </>
-                        ) : (
-                          "Save Profile Changes"
-                        )}
+                        {updateProfileMutation.isPending ? "Saving…" : "Save Profile Changes"}
                       </Button>
                       {profileIsDirty ? (
                         <Button
@@ -553,13 +547,7 @@ export function AccountProfilePageView() {
                       })
                     }
                   >
-                    {mfaDisableMutation.isPending ? (
-                      <>
-                        <Spinner size="sm" tone="light" /> Disabling…
-                      </>
-                    ) : (
-                      "Disable MFA"
-                    )}
+                    {mfaDisableMutation.isPending ? "Disabling…" : "Disable MFA"}
                   </Button>
                 </div>
               ) : mfaSetup ? (
@@ -597,13 +585,7 @@ export function AccountProfilePageView() {
                     disabled={mfaEnableMutation.isPending || mfaCode.length !== 6}
                     onClick={() => mfaEnableMutation.mutate(mfaCode)}
                   >
-                    {mfaEnableMutation.isPending ? (
-                      <>
-                        <Spinner size="sm" tone="light" /> Verifying…
-                      </>
-                    ) : (
-                      "Verify & Enable MFA"
-                    )}
+                    {mfaEnableMutation.isPending ? "Verifying…" : "Verify & Enable MFA"}
                   </Button>
                 </div>
               ) : (
@@ -631,13 +613,7 @@ export function AccountProfilePageView() {
                     disabled={mfaSetupMutation.isPending || !mfaPassword}
                     onClick={() => mfaSetupMutation.mutate(mfaPassword || undefined)}
                   >
-                    {mfaSetupMutation.isPending ? (
-                      <>
-                        <Spinner size="sm" tone="light" /> Preparing…
-                      </>
-                    ) : (
-                      "Set Up Authenticator"
-                    )}
+                    {mfaSetupMutation.isPending ? "Preparing…" : "Set Up Authenticator"}
                   </Button>
                 </div>
               )}
@@ -798,9 +774,7 @@ export function AccountProfilePageView() {
                     ) : null}
                     <Button type="submit" disabled={changePasswordMutation.isPending}>
                       {changePasswordMutation.isPending ? (
-                        <>
-                          <Spinner size="sm" tone="light" /> Changing…
-                        </>
+                        "Changing…"
                       ) : (
                         <>
                           <KeyIcon className="h-4 w-4" aria-hidden="true" /> Change Password & Sign
