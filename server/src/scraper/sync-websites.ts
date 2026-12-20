@@ -33,7 +33,7 @@ async function sync() {
     try {
         await writeFile(temp, raw);
         await rename(temp, target);
-        console.log("Imported Wikidata website records for", index.size, "player IDs. Restart the API to load them.");
+        console.log("Imported Wikidata website records for", index.size, "player IDs.");
     } finally {
         await rm(temp, {force: true});
     }
