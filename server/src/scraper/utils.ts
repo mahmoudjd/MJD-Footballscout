@@ -45,12 +45,19 @@ export function normalizeDate(input: string): string | null {
     };
 
     // Normalize input
+    if (typeof input !== "string") return null;
     input = input.toLowerCase().trim();
 
-    // Try ISO format directly
-    const isoMatch = input.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (isoMatch) return isoMatch[0];
-
+    const iso = input.match(/\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?=t|\b)/);
+    const european = input.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})\b/);
+    const numeric = iso || european;
+    if (numeric) {
+        const [,year,month,day] = iso || ["",numeric[3],numeric[2],numeric[1]];
+        const date = [year, month.padStart(2,"0"), day.padStart(2,"0")].join("-");
+        const parsed = new Date(date);
+        return Number.isFinite(parsed.getTime()) && parsed.toISOString().startsWith(date) ? date : null;
+    }
+    input = input.replace(/([a-z]{3,9})\s+(\d{1,2}),?\s+(\d{4})/, "$2 $1 $3");
     // Match formats like "Born on 19 December 1987" or "19 Dec 1987"
     const dateRegex = /(\d{1,2})[\s\-](\w{3,9})[\s\-](\d{4})/;
     const match = input.match(dateRegex);
