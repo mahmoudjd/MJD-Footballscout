@@ -49,6 +49,48 @@ function readRow(row: Record<string, string>) {
 
 type Entry = ReturnType<typeof readRow>;
 
+// Only suggest spelling variants in search. Profile updates always use match().
+function spellingSuggestions(query: string, ranked: Entry[]) {
+    const simplify = (name: string) => name.replace(/(.)\1+/gu, "$1");
+    const term = simplify(query);
+    if (term.length < 5 || term.length > 40) return [];
+    const limit = term.length >= 8 ? 2 : 1;
+    const costs = new Uint8Array(term.length + 1);
+    function distance(key: string) {
+        if (key[0] !== term[0] || key.length < term.length - limit) return limit + 1;
+        const name = simplify(key);
+        if (Math.abs(term.length - name.length) > limit) return limit + 1;
+        // Levenshtein distance with a single reusable row and an early exit.
+        for (let j = 0; j <= term.length; j++) costs[j] = j;
+        for (let i = 1; i <= name.length; i++) {
+            let diagonal = costs[0];
+            costs[0] = i;
+            let min = i;
+            for (let j = 1; j <= term.length; j++) {
+                const above = costs[j];
+                costs[j] = Math.min(above + 1, costs[j - 1] + 1, diagonal + Number(name[i - 1] !== term[j - 1]));
+                diagonal = above;
+                min = Math.min(min, costs[j]);
+            }
+            if (min > limit) return limit + 1;
+        }
+        return costs[term.length];
+    }
+
+    const matches: Entry[] = [];
+    let best = limit;
+    for (const row of ranked) {
+        let score = distance(row.surname);
+        if (row.key !== row.surname) score = Math.min(score, distance(row.key));
+        if (row.fullKey !== row.key) score = Math.min(score, distance(row.fullKey));
+        if (score > best) continue;
+        if (score < best) matches.length = 0;
+        best = score;
+        matches.push(row);
+    }
+    return matches;
+}
+
 // Keep the precomputed records serialized. Only parse the selected search results.
 async function loadDetails(file: string) {
     const records = new Map<string, string>();
@@ -210,7 +252,8 @@ export async function readCatalogue(file: string, stream: Readable = createReadS
                     partial.push(row);
                 }
             }
-            return [...exact, ...prefix, ...partial]
+            const direct = [...exact, ...prefix, ...partial];
+            return (direct.length ? direct : spellingSuggestions(query, ranked))
                 .slice(0, limit)
                 .map((row) => toPlayer(row, now, details.get(row.transfermarktId)));
         },
