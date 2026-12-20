@@ -18,7 +18,9 @@ type PlayerTypeSchema = z.infer<typeof PlayerTypeSchemaWithoutID>;
  */
 
 const DEFAULT_BASE_URL = "https://v3.football.api-sports.io";
-const REQUEST_TIMEOUT_MS = 15_000;
+// Search has two consecutive stages (profiles, then optional details).
+const REQUEST_TIMEOUT_MS = 2_250;
+const ACCESS_RETRY_MS = 15 * 60_000;
 const MAX_PROFILES = 3;
 
 /** api-sports and RapidAPI expect different auth headers for the same API. */
@@ -40,8 +42,10 @@ function buildClient(): AxiosInstance | null {
 
 let client: AxiosInstance | null | undefined;
 let missingKeyLogged = false;
+let retryAfter = 0;
 
 function getClient(): AxiosInstance | null {
+    if (Date.now() < retryAfter) return null;
     if (client === undefined) client = buildClient();
     if (!client && !missingKeyLogged) {
         logger.warn("API_FOOTBALL_KEY is not set — the API-Football source stays disabled.");
@@ -54,6 +58,7 @@ function getClient(): AxiosInstance | null {
 export function resetApiFootballClient(): void {
     client = undefined;
     missingKeyLogged = false;
+    retryAfter = 0;
 }
 
 export function isApiFootballConfigured(): boolean {
@@ -85,12 +90,17 @@ async function request<T>(path: string, params: Record<string, string | number>)
     try {
         const {data, status} = await http.get(path, {params, validateStatus: (s) => s < 500});
 
+        const errors = readEnvelopeErrors(data);
+        if (status === 401 || status === 403 || errors.some((error) => /account is suspended|invalid api key/i.test(error))) {
+            retryAfter = Date.now() + ACCESS_RETRY_MS;
+            logger.warn("API-Football access denied. Pausing requests for 15 minutes.");
+            return [];
+        }
         if (status >= 400) {
             logger.error(`API-Football ${path} returned HTTP ${status}`);
             return [];
         }
 
-        const errors = readEnvelopeErrors(data);
         if (errors.length > 0) {
             logger.error(`API-Football ${path} rejected the request: ${errors.join("; ")}`);
             return [];
@@ -255,6 +265,7 @@ async function loadPlayerDetails(profile: ApiFootballPlayer): Promise<PlayerType
  */
 export async function extractPlayersFromApiFootball(name: string): Promise<PlayerTypeSchema[]> {
     const search = name.trim();
+    if (Date.now() < retryAfter) return [];
     if (!isApiFootballConfigured()) {
         logger.warn("Player search skipped: API_FOOTBALL_KEY is not set and SCRAPERS_ENABLED is not 'true'.");
         return [];
@@ -268,10 +279,7 @@ export async function extractPlayersFromApiFootball(name: string): Promise<Playe
 
     const profiles = (await request<ApiFootballPlayer | {player?: ApiFootballPlayer}>("/players/profiles", {search}))
         .map(unwrapProfile);
-    if (profiles.length === 0) {
-        logger.info(`API-Football found no profile for '${search}'.`);
-        return [];
-    }
+    if (profiles.length === 0) return [];
 
     logger.info(`API-Football returned ${profiles.length} profiles for '${search}'.`);
 

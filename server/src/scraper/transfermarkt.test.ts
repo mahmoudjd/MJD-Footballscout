@@ -5,6 +5,8 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {gzipSync} from "node:zlib";
 import {ObjectId} from "mongodb";
+import axios from "axios";
+import {resetApiFootballClient} from "./extractApiFootball";
 import type {AppContext} from "../context/types";
 import {createPlayer, searchPlayers, updatePlayerFromWebSites} from "../modules/players/players.controller";
 import {profileDetails} from "../modules/players/catalogue-search";
@@ -16,6 +18,8 @@ const csv = [
     "13,Alex Martin,2004-10-10,New FC,8000000,9000000,Spain,Midfield,left,173,2025",
     "14,Martin Ødegaard,1998-12-17,Arsenal,,,Norway,Midfield,left,,2025",
     "15,Martin,,,,,,,,,2021",
+    "315858,Gianluigi Donnarumma,1999-02-25,City FC,40000000,,Italy,Goalkeeper,right,196,2025",
+    "88685,Antonio Donnarumma,1990-07-07,Town FC,50000,,Italy,Goalkeeper,right,192,2024",
 ].join("\n");
 let dir: string;
 const previous = process.env.TRANSFERMARKT_FILE;
@@ -32,7 +36,7 @@ after(async () => {
 
 test("CSV search ranks exact names before prefixes, handles accents and computes age on read", async () => {
     const catalogue = (await getCatalogue())!;
-    assert.equal(catalogue.size, 4);
+    assert.equal(catalogue.size, 6);
     assert.deepEqual(catalogue.search("MARTIN").map(p => p.transfermarktId), ["13", "12", "15", "14"]);
     assert.equal(catalogue.search("Odegaard")[0].position, "Midfielder");
     assert.equal(catalogue.search("alex-martin").length, 2);
@@ -46,6 +50,62 @@ test("CSV search ranks exact names before prefixes, handles accents and computes
     assert.equal(player.highstValue, "4000000 €");
     assert.equal(catalogue.get("15")!.currency, "");
     assert.equal(catalogue.get("15")!.age, 0);
+});
+
+test("spelling suggestions rank Donnarumma but never link a misspelled saved profile", async () => {
+    const catalogue = (await getCatalogue())!;
+    for (const term of ["dounaroma", "Donnaruma", "Donnarumma"]) {
+        assert.deepEqual(catalogue.search(term).map((p) => p.transfermarktId), ["315858", "88685"]);
+    }
+    assert.equal(catalogue.search("Gianluigi Dounaroma")[0].transfermarktId, "315858");
+    assert.equal(catalogue.match({name: "Gianluigi Dounaroma"}), undefined);
+    assert.deepEqual(catalogue.search("zzz"), []);
+});
+
+test("search keeps working when the API-Football account is suspended or the catalogue is offline", async (t) => {
+    const env = {...process.env};
+    t.after(() => {
+        for (const key of ["API_FOOTBALL_KEY", "SCRAPERS_ENABLED", "TRANSFERMARKT_FILE"]) {
+            if (env[key] === undefined) delete process.env[key];
+            else process.env[key] = env[key];
+        }
+        resetApiFootballClient();
+    });
+    process.env.API_FOOTBALL_KEY = "test";
+    process.env.SCRAPERS_ENABLED = "false";
+    resetApiFootballClient();
+    const context = {players: {find: () => ({toArray: async () => []})}} as unknown as AppContext;
+    const sports = t.mock.method(globalThis, "fetch", async () => {
+        throw new Error("offline");
+    });
+    let suspended = true;
+    const get = t.mock.fn(async () => ({
+        status: 200,
+        data: suspended
+            ? {errors: {access: "Your account is suspended, check on https://dashboard.api-football.com."}}
+            : {response: [{player: {name: "Gianluigi Sample"}}]},
+    }));
+    t.mock.method(axios, "create", () => ({get}));
+
+    assert.equal((await searchPlayers(context, "Donnarumma"))[0].transfermarktId, "315858");
+    assert.equal(get.mock.callCount(), 0);
+    assert.equal(sports.mock.callCount(), 0);
+    assert.equal((await searchPlayers(context, "dounaroma"))[0].transfermarktId, "315858");
+    assert.equal(get.mock.callCount(), 1);
+    assert.deepEqual(await searchPlayers(context, "Nobody Named This"), []);
+    assert.equal(get.mock.callCount(), 1);
+
+    suspended = false;
+    t.mock.timers.enable({apis: ["Date"], now: Date.now()});
+    t.mock.timers.tick(15 * 60_000);
+    process.env.TRANSFERMARKT_FILE = join(dir, "missing.csv.gz");
+    assert.equal((await searchPlayers(context, "Gianluigi Sample"))[0].name, "Gianluigi Sample");
+    assert.equal(get.mock.callCount(), 2);
+
+    process.env.TRANSFERMARKT_FILE = join(dir, "players.csv.gz");
+    const combined = await searchPlayers(context, "Gianluigi");
+    assert.deepEqual(combined.map((p) => p.name), ["Gianluigi Donnarumma", "Gianluigi Sample"]);
+    assert.equal(get.mock.callCount(), 3);
 });
 
 test("invalid files cannot replace the catalogue", async () => {
