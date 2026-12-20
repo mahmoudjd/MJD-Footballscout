@@ -18,7 +18,7 @@ async function sync() {
         }
         const catalogue = await readCatalogue(temp);
         await rename(temp, target);
-        console.log(`Validated ${catalogue.size} players in ${target}. Restart the API to load this catalogue.`);
+        console.log(`Validated ${catalogue.size} players in ${target}.`);
     } finally {
         await unlink(temp).catch(() => undefined);
     }
