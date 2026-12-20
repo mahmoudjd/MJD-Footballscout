@@ -1,9 +1,10 @@
-import {profileDetails, resolveSavedPlayers, saveCataloguePlayer, searchCatalogue} from "./catalogue-search";
+import {profileDetails, resolveSavedPlayers, saveCataloguePlayer} from "./catalogue-search";
 import {playerChanges} from "./player-refresh";
 import {PLAYER_LIST_PROJECTION, PlayerTypeSchemaWithoutID, type PlayerType} from "./player.model";
 import {AppContext} from "../../context/types";
 import {ObjectId} from "mongodb";
-import {extractPlayerData} from "../../scraper/scrapingData";
+import {extractPlayerData, scrapersEnabled} from "../../scraper/scrapingData";
+import {isApiFootballConfigured} from "../../scraper/extractApiFootball";
 import {playerNames, searchText, uniqueMatch, matchScore} from "../../scraper/player-identity";
 import {searchSportsDb} from "../../scraper/sports-db";
 import logger from "../../logger/logger";
@@ -330,37 +331,37 @@ export async function searchPlayers(context: AppContext, name: string) {
     const exact = (player: Partial<PlayerType>) => playerNames(player).some((alias) => searchText(alias) === key);
     const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const pattern = new RegExp(escaped, "i");
-    const [local, hits] = await Promise.all([
+    const [local, catalogue] = await Promise.all([
         context.players.find({$or: [{name: pattern}, {fullName: pattern}, {title: pattern}]}, {limit: 25}).toArray(),
-        searchCatalogue(context, name),
+        getCatalogue(),
     ]);
-    const results: Array<Omit<PlayerType, "_id"> & {_id?: ObjectId}> = [...hits];
+    const hits = catalogue?.search(term) ?? [];
+    const results: Array<Omit<PlayerType, "_id"> & {_id?: ObjectId}> = await resolveSavedPlayers(context, hits, catalogue);
     for (const row of local) {
         if (!playerNames(row).some((alias) => searchText(alias).includes(key))) continue;
         if (!results.some((p) => p._id && String(p._id) === String(row._id))) results.push(row);
     }
-    if (!results.some((p) => p._id && exact(p))) {
-        let failed = false;
-        const online: Omit<PlayerType, "_id">[] = [
-            ...(await searchSportsDb(term).catch(() => {
-                failed = true;
-                logger.warn("TheSportsDB unavailable during player search");
-                return [];
-            })),
+    // A direct catalogue match needs no web quota. Partial or suggested spellings
+    // can still be improved by an exact result from another source.
+    const direct = hits.some((p) => exact(p) || searchText(p.name.split(/\s+/).pop() || "") === key);
+    if (!direct && !results.some(exact)) {
+        const [sports, alternative] = await Promise.allSettled([
+            searchSportsDb(term),
+            isApiFootballConfigured() || scrapersEnabled() ? extractPlayerData(term) : Promise.resolve([]),
+        ]);
+        if (sports.status === "rejected") logger.warn("TheSportsDB unavailable during player search");
+        const online = [
+            ...(alternative.status === "fulfilled" ? alternative.value : []),
+            ...(sports.status === "fulfilled" ? sports.value : []),
         ];
-        if (!online.length && !results.some(exact)) {
-            try {
-                const alternatives = await extractPlayerData(term);
-                online.push(...alternatives.map((p) => PlayerTypeSchemaWithoutID.parse(p)));
-            } catch {
-                failed = true;
-            }
-        }
         for (const player of await resolveSavedPlayers(context, online)) {
             if (results.some((p) => matchScore(p, player) > 0)) continue;
             results.push(player);
         }
-        if (!results.length && failed) throw new ApiError(503, "Online player search unavailable");
+        // An empty search in a healthy catalogue is a valid result, even if a web provider failed.
+        if (!catalogue && !results.length && sports.status === "rejected") {
+            throw new ApiError(503, "Online player search unavailable");
+        }
     }
     return results.sort((a, b) => Number(exact(b)) - Number(exact(a)));
 }
