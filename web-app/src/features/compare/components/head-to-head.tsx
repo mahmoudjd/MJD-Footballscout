@@ -18,7 +18,7 @@ function Player({ player }: { player: PlayerType }) {
         image={player.image}
         name={name}
         sizes="(min-width:640px) 112px, 72px"
-        className="size-[72px] rounded-xl text-2xl sm:size-28 sm:text-4xl"
+        className="h-[72px] rounded-xl text-2xl sm:h-28 sm:text-4xl"
       />
       <h3 className="font-display mt-2 text-xl font-bold break-words text-emerald-950 uppercase sm:text-3xl">
         {name}
