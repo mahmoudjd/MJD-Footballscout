@@ -59,6 +59,8 @@
 }
 
 :root {
+  --mobile-tab-height: 66px;
+  --mobile-tab-offset: calc(var(--mobile-tab-height) + 1px + env(safe-area-inset-bottom));
   --app-bg: #ffffff;
   --app-surface: #ffffff;
   --app-surface-soft: #f5f7f6;
