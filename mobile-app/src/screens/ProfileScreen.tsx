@@ -1,6 +1,5 @@
 import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Linking,
   Pressable,
@@ -18,7 +17,7 @@ import { AppContext } from "@/src/context/AppContext";
 import { useAuth } from "@/src/context/AuthContext";
 import ScreenContainer from "@/src/components/ui/ScreenContainer";
 import AuthRequiredState from "@/src/components/ui/AuthRequiredState";
-import LoadingState from "@/src/components/ui/LoadingState";
+import LoadingState, { LoadingSection } from "@/src/components/ui/LoadingState";
 import AppButton from "@/src/components/ui/AppButton";
 import CardSurface from "@/src/components/ui/CardSurface";
 import QrCode from "@/src/components/ui/QrCode";
@@ -368,7 +367,7 @@ export default function AccountProfileScreen() {
   ];
 
   if (!isAuthReady) {
-    return <LoadingState />;
+    return <LoadingState layout="profile" label="Loading profile" />;
   }
 
   if (!isAuthenticated) {
@@ -478,9 +477,7 @@ export default function AccountProfileScreen() {
         </View>
 
         {isLoadingProfile && !profile ? (
-          <View style={styles.centerBox}>
-            <ActivityIndicator size="large" color={colors.tint} />
-          </View>
+          <LoadingSection layout="form" label="Loading account details" rows={2} />
         ) : profileLoadError && !profile ? (
           <CardSurface style={styles.sectionCard}>
             <Text style={[styles.errorText, { color: "#ef4444" }]}>{profileLoadError}</Text>
@@ -1148,10 +1145,6 @@ const styles = StyleSheet.create({
   segmentText: {
     fontSize: 12.5,
     fontWeight: "800",
-  },
-  centerBox: {
-    paddingVertical: 40,
-    alignItems: "center",
   },
   sectionCard: {
     gap: 10,

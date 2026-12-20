@@ -1,5 +1,6 @@
+import Skeleton from "@/src/components/ui/Skeleton";
 import { useContext, useState } from "react";
-import { ActivityIndicator, StyleSheet, View, TextInput, Pressable } from "react-native";
+import { StyleSheet, View, TextInput, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { AppContext } from "@/src/context/AppContext";
 import Colors from "@/src/constants/Colors";
@@ -57,7 +58,8 @@ const SearchField = ({ value, loading = false, autoFocus = false, handleChange, 
       </View>
       <PressableScale
         accessibilityRole="button"
-        accessibilityLabel="Search"
+        accessibilityLabel={loading ? "Searching" : "Search"}
+        accessibilityState={{ busy: loading, disabled: loading }}
         style={[
           styles.pressField,
           shadow(isDark).sm,
@@ -70,7 +72,7 @@ const SearchField = ({ value, loading = false, autoFocus = false, handleChange, 
         onPress={handleSearch}
       >
         {loading ? (
-          <ActivityIndicator size="small" color={onTint(isDark)} />
+          <Skeleton height={5} width={22} style={{ backgroundColor: onTint(isDark) }} />
         ) : (
           <Ionicons name="arrow-forward" size={18} color={onTint(isDark)} />
         )}

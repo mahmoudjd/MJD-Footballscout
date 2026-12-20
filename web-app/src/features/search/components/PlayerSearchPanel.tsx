@@ -1,5 +1,6 @@
 "use client"
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import { useState, useCallback, useMemo, useEffect, useRef } from "react"
 import { convert } from "@/lib/convert"
 import { usePlayersQuery } from "@/features/players/hooks/usePlayersQuery"
@@ -196,22 +197,16 @@ export function PlayerSearchPanel({ initialQuery }: { initialQuery: string }) {
         )}
       </Panel>
 
-      {!showServerResults && suggestions.isFetching ? (
-        <p role="status" className="text-sm text-stone-500">
-          Searching Transfermarkt…
-        </p>
+      {!showServerResults && suggestions.isFetching && !results.length ? (
+        <LoadingSkeleton label="Searching Transfermarkt" rows={2} />
       ) : null}
       {!showServerResults && loggedIn && suggestions.isError ? (
         <p role="status" className="text-sm text-stone-500">
           Suggestions unavailable. Press Search to try again.
         </p>
       ) : null}
-      {showServerResults && isPending && (
-        <StatusState
-          tone="loading"
-          title="Searching players"
-          description="Checking saved players, Transfermarkt and online sources."
-        />
+      {showServerResults && isPending && !results.length && (
+        <LoadingSkeleton layout="players" label="Searching players" />
       )}
 
       {!showServerResults &&

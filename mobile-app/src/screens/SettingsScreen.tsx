@@ -84,7 +84,7 @@ export default function SettingsScreen() {
   const colors = Colors[colorKey];
 
   if (!isAuthReady) {
-    return <LoadingState withTopInset />;
+    return <LoadingState withTopInset layout="profile" label="Loading settings" />;
   }
 
   const displayName = session?.name?.trim() || "Scout User";

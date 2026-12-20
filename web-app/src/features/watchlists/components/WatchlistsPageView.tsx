@@ -1,5 +1,6 @@
 "use client"
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import { useEffect, useMemo, useState, type FormEvent } from "react"
 import { useSession } from "next-auth/react"
 import { useQueryClient } from "@tanstack/react-query"
@@ -210,7 +211,7 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
     return (
       <PageContainer size="default">
         <Panel>
-          <StatusState tone="loading" title="Checking session" />
+          <LoadingSkeleton layout="watchlists" label="Checking session" />
         </Panel>
       </PageContainer>
     )

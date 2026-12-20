@@ -1,5 +1,6 @@
 "use client"
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import { useMemo, useState, type FormEvent } from "react"
 import { PlayerPortrait } from "@/components/ui/player-portrait"
 import Link from "next/link"
@@ -347,7 +348,7 @@ export function RecruitmentWorkspacePageView() {
     return (
       <PageContainer>
         <Panel>
-          <StatusState tone="loading" title="Checking session…" />
+          <LoadingSkeleton layout="list" label="Checking session…" />
         </Panel>
       </PageContainer>
     )
@@ -451,7 +452,7 @@ export function RecruitmentWorkspacePageView() {
 
         {candidatesQuery.isLoading ? (
           <Panel>
-            <StatusState tone="loading" title="Loading recruitment pipeline…" />
+            <LoadingSkeleton layout="list" label="Loading recruitment pipeline…" />
           </Panel>
         ) : null}
         {candidatesQuery.isError ? (

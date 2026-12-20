@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<PageLoading label="Loading Sign In…" />}>
+    <Suspense fallback={<PageLoading layout="auth" label="Loading Sign In…" />}>
       <LoginPageView />
     </Suspense>
   )

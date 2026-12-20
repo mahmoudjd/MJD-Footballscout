@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, router } from "expo-router";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Colors from "@/src/constants/Colors";
 import { AppContext } from "@/src/context/AppContext";
@@ -108,7 +108,7 @@ export default function ForgotPasswordScreen() {
         onPress={handleSubmit}
         style={({ pressed }) => [styles.primaryButton, { backgroundColor: colors.accent, opacity: pressed || loading ? 0.72 : 1 }]}
       >
-        {loading ? <ActivityIndicator size="small" color={colors.accentText} /> : <Ionicons name="arrow-forward" size={18} color={colors.accentText} />}
+        {!loading && <Ionicons name="arrow-forward" size={18} color={colors.accentText} />}
         <Text style={[styles.primaryButtonText, { color: colors.accentText }]}>{loading ? "Sending link…" : "Send reset link"}</Text>
       </Pressable>
       <Pressable

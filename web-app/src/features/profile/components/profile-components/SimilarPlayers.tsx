@@ -1,5 +1,6 @@
 "use client"
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import { Button } from "@/components/ui/button"
 import { CardSection } from "@/components/ui/detail-list"
 import { StatusState } from "@/components/ui/status-state"
@@ -10,13 +11,7 @@ export default function SimilarPlayers({ playerId }: { playerId: string }) {
   const { data, isLoading, isError, refetch, isFetching } = useSimilarPlayersQuery(playerId)
 
   if (isLoading) {
-    return (
-      <StatusState
-        tone="loading"
-        title="Finding similar players…"
-        description="Comparing position, age, ELO, market value and player profile."
-      />
-    )
+    return <LoadingSkeleton layout="players" label="Finding similar players…" />
   }
 
   if (isError) {

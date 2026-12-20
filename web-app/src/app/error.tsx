@@ -2,10 +2,9 @@
 
 import { useEffect } from "react"
 import { signOut } from "next-auth/react"
-import { Spinner } from "@/components/common/spinner"
 import { Button } from "@/components/ui/button"
 import { PageContainer } from "@/components/ui/page-container"
-import { Panel } from "@/components/ui/panel"
+import { PageLoading } from "@/components/ui/page-loading"
 import { PageState } from "@/components/ui/page-state"
 import { OutlineIcons } from "@/components/icons/outline-icons"
 
@@ -45,13 +44,7 @@ export default function GlobalError({
   }, [error, shouldSignOut])
 
   if (error.message === "RefreshTokenError") {
-    return (
-      <PageContainer size="narrow" spacing="relaxed">
-        <Panel tone="soft">
-          <Spinner size="lg" label="Refreshing Session…" />
-        </Panel>
-      </PageContainer>
-    )
+    return <PageLoading label="Refreshing session" layout="account" />
   }
   return (
     <PageContainer size="wide">
