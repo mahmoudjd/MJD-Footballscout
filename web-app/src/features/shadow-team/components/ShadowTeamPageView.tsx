@@ -111,7 +111,7 @@ function PitchSlot({
               sizes="(min-width: 640px) 48px, 36px"
               className="size-full rounded-full bg-white text-sm"
             />
-            <span className="absolute -right-1 -bottom-1 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[10px] leading-none font-bold text-emerald-950">
+            <span className="absolute -right-2 -bottom-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[10px] leading-none font-bold text-emerald-950">
               {playerNumber(primary)}
             </span>
           </span>

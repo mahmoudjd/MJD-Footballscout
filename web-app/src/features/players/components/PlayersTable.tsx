@@ -72,7 +72,10 @@ const PlayersTable = memo(
               >
                 Age
               </th>
-              <th scope="col" className={`${tableHeadCellClassName} w-[54px]`}>
+              <th
+                scope="col"
+                className={`${tableHeadCellClassName} w-[54px] ${extraColumn?.wide ? "hidden @[330px]:table-cell" : ""}`}
+              >
                 ELO
               </th>
               {extraColumn ? (
@@ -105,6 +108,7 @@ const PlayersTable = memo(
                 onRequestDelete={onRequestDelete}
                 isLoggedIn={isLoggedIn}
                 isAdmin={isAdmin}
+                wideExtra={extraColumn?.wide}
                 extra={extraColumn ? extraColumn.render(player) : undefined}
               />
             ))}

@@ -50,12 +50,14 @@ export function SearchPlayerCard({ player }: SearchPlayerCardProps) {
   return (
     <div className="px-4 py-3 transition-colors hover:bg-[#f7fbf9] sm:px-[18px]">
       <div className="flex items-center gap-3">
-        <PlayerPortrait
-          image={player.image}
-          name={player.name}
-          sizes="48px"
-          className="size-12 rounded-full"
-        />
+        <span className="flex size-12 shrink-0 justify-center">
+          <PlayerPortrait
+            image={player.image}
+            name={player.name}
+            sizes="48px"
+            className="h-12 rounded-lg"
+          />
+        </span>
 
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold text-emerald-950">

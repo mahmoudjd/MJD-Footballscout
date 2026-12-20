@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState, useRef } from "react"
+import { isTransfermarktPortrait } from "@/lib/player-image"
 import { PlayerPortrait } from "@/components/ui/player-portrait"
 import Link from "next/link"
 import { OutlineIcons } from "@/components/icons/outline-icons"
@@ -52,8 +53,13 @@ export function RadarRow() {
   const scrollBy = (direction: 1 | -1) => {
     const list = listRef.current
     if (!list) return
-    const card = list.querySelector("li")
-    list.scrollBy({ left: direction * ((card?.clientWidth ?? 200) + 20) })
+    // Square photos and portraits have different widths. Snap to the next card edge.
+    const left = list.getBoundingClientRect().left
+    const cards = Array.from(list.querySelectorAll("li"))
+    const target = (direction > 0 ? cards : cards.reverse()).find(
+      (card) => direction * (card.getBoundingClientRect().left - left) > 1,
+    )
+    if (target) list.scrollBy({ left: target.getBoundingClientRect().left - left })
   }
 
   if (!isLoading && players.length === 0)
@@ -107,8 +113,12 @@ export function RadarRow() {
             ))
           : players.map((player) => {
               const name = getPlayerDisplayName(player)
+              const portrait = isTransfermarktPortrait(player.image)
               return (
-                <li key={player._id} className={`${cardWidthClassName} relative snap-start`}>
+                <li
+                  key={player._id}
+                  className={`${portrait ? "w-[153px]" : "w-[200px]"} relative shrink-0 snap-start`}
+                >
                   <Link
                     href={`/players/${player._id}`}
                     className="group block rounded-xl focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3888fa]"
@@ -116,8 +126,8 @@ export function RadarRow() {
                     <PlayerPortrait
                       image={player.image}
                       name={name}
-                      sizes="200px"
-                      className="flex size-[200px] rounded-xl border border-stone-200 text-5xl"
+                      sizes={portrait ? "153px" : "200px"}
+                      className="flex h-[200px] w-full rounded-xl border border-stone-200 text-5xl"
                     />
                     <span className="mt-3 block">
                       <span className="font-display block truncate text-[22px] leading-none font-bold tracking-[-0.016em] text-emerald-950 uppercase group-hover:text-emerald-700">
@@ -127,14 +137,14 @@ export function RadarRow() {
                         {toText(player.currentClub, "Free agent")} ·{" "}
                         {normalizePosition(player.position)}
                       </span>
-                      <span className="mt-2 inline-block rounded-[5px] bg-[#e3f6eb] px-2 py-0.5 text-[12px] font-bold text-[#00673e] tabular-nums">
+                      <span className="mt-2 inline-block max-w-[calc(100%-40px)] truncate rounded-[5px] bg-[#e3f6eb] px-2 py-0.5 text-[12px] font-bold text-[#00673e] tabular-nums">
                         {player.elo > 0
                           ? `ELO ${formatElo(player.elo)}`
                           : formatMarketValue(player.value, player.currency)}
                       </span>
                     </span>
                   </Link>
-                  <div className="absolute top-2 right-2">
+                  <div className="absolute right-0 bottom-0">
                     <AddToWatchlistMenu playerId={player._id} compactLabel={name} />
                   </div>
                 </li>
