@@ -35,7 +35,7 @@ export function PlayerSummaryCard({
           height={compact ? 56 : 64}
           className={cn(
             compact ? "h-14 w-14" : "h-16 w-16",
-            "rounded-full border border-stone-200 object-cover",
+            "rounded-full border border-stone-200 bg-stone-100 object-contain",
           )}
           sizes={compact ? "56px" : "64px"}
         />
