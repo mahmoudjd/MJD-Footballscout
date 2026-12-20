@@ -23,22 +23,23 @@ export function useShadowTeamQuery(teamId: string, enabled = true) {
 
 export function useShadowTeamMutations() {
   const queryClient = useQueryClient()
-  const refresh = async (teamId?: string) => {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.shadowTeams.all })
-    if (teamId)
-      await queryClient.invalidateQueries({ queryKey: queryKeys.shadowTeams.detail(teamId) })
-  }
+  const refreshList = () =>
+    queryClient.invalidateQueries({ queryKey: queryKeys.shadowTeams.all, exact: true })
 
   return {
-    create: useMutation({ mutationFn: createShadowTeam, onSuccess: (team) => refresh(team._id) }),
+    create: useMutation({ mutationFn: createShadowTeam, onSuccess: refreshList }),
     update: useMutation({
       mutationFn: ({ teamId, payload }: { teamId: string; payload: ShadowTeamUpdateInputType }) =>
         updateShadowTeam(teamId, payload),
-      onSuccess: (team) => refresh(team._id),
+      onSuccess: (team) =>
+        Promise.all([
+          refreshList(),
+          queryClient.invalidateQueries({ queryKey: queryKeys.shadowTeams.detail(team._id) }),
+        ]),
     }),
     remove: useMutation({
       mutationFn: deleteShadowTeam,
-      onSuccess: () => refresh(),
+      onSuccess: refreshList,
     }),
   }
 }
