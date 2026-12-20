@@ -18,6 +18,7 @@ export function SearchResultsList({ players }: SearchResultsListProps) {
             key={
               player._id ||
               player.transfermarktId ||
+              (player.sportsDbId && "sportsdb-" + player.sportsDbId) ||
               `${player.fullName}-${player.country}-${index}`
             }
           />

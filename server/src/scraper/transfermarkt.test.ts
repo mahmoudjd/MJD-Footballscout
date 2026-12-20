@@ -6,7 +6,8 @@ import {join} from "node:path";
 import {gzipSync} from "node:zlib";
 import {ObjectId} from "mongodb";
 import type {AppContext} from "../context/types";
-import {createPlayer, searchPlayers} from "../modules/players/players.controller";
+import {createPlayer, searchPlayers, updatePlayerFromWebSites} from "../modules/players/players.controller";
+import {profileDetails} from "../modules/players/catalogue-search";
 import {getCatalogue, readCatalogue} from "./transfermarkt";
 
 const csv = [
@@ -63,6 +64,57 @@ test("search is read-only and matches legacy profiles by birth date and name", a
     assert.equal(hits[0], legacy);
     assert.ok(!("_id" in hits[1]));
     assert.equal(hits[1].transfermarktId, "12");
+});
+
+test("legacy profiles can link by full name or by initials with a matching birth date", async () => {
+    const catalogue = (await getCatalogue())!;
+    const saved = {
+        ...catalogue.get("14")!,
+        _id: new ObjectId(),
+        transfermarktId: undefined,
+        name: "M. Odegaard",
+        title: "",
+        fullName: "Martin Odegaard",
+        born: "",
+    };
+    assert.equal(profileDetails(saved, catalogue)?.transfermarktId, undefined);
+    assert.equal(profileDetails(saved, catalogue, true)?.transfermarktId, "14");
+    assert.equal(catalogue.match({name: "A. Martin", born: "21.08.2001"})?.transfermarktId, "12");
+    assert.equal(catalogue.match({name: "Andrew Martin", born: "21.08.2001"}), undefined);
+    assert.equal(catalogue.match({name: "Alex Martin", born: "October 10, 2004"})?.transfermarktId, "13");
+    assert.equal(catalogue.match({name: "Alex Martin", born: "1998-12-17"}), undefined);
+    assert.equal(catalogue.match({name: "Martin Odegaard", country: "Spain"}), undefined);
+});
+
+test("ambiguous names cannot be resolved by a less complete online source", async (t) => {
+    const saved = {_id: new ObjectId(), name: "Alex Martin", born: ""};
+    const context = {players: {findOne: async () => saved}} as unknown as AppContext;
+    const fetchMock = t.mock.method(globalThis, "fetch", async () => Response.json({player: null}));
+    const result = await updatePlayerFromWebSites(context, saved._id.toString());
+    assert.equal(result?.updateStatus, "unavailable");
+    assert.equal(fetchMock.mock.callCount(), 0);
+});
+
+test("a partial catalogue hit still allows an online search, while an exact saved hit skips it", async (t) => {
+    const fetchMock = t.mock.method(globalThis, "fetch", async () =>
+        Response.json({
+            player: [
+                {idPlayer: "100", strSport: "Soccer", strPlayer: "Alex Jones", strTeam: "_Retired"},
+                {idPlayer: "101", strSport: "Basketball", strPlayer: "Alex Smith"},
+            ],
+        }),
+    );
+    const rows: unknown[] = [];
+    const context = {players: {find: () => ({toArray: async () => rows})}} as unknown as AppContext;
+    const results = await searchPlayers(context, "Alex");
+    assert.equal(fetchMock.mock.callCount(), 1);
+    assert.equal(results.length, 3);
+    const online = results.find((p) => p.sportsDbId === "100")!;
+    assert.equal(online.name, "Alex Jones");
+    assert.equal(online.currentClub, "");
+    rows.push({...online, _id: new ObjectId()});
+    assert.deepEqual(await searchPlayers(context, "Alex Jones"), rows);
+    assert.equal(fetchMock.mock.callCount(), 1);
 });
 
 test("save uses the canonical catalogue entry and returns the same saved profile on repeat", async () => {

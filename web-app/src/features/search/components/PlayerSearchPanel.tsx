@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback, useMemo } from "react"
+import { useState, useCallback, useMemo, useEffect, useRef } from "react"
 import { convert } from "@/lib/convert"
 import { usePlayersQuery } from "@/features/players/hooks/usePlayersQuery"
 import {
@@ -28,8 +28,9 @@ export function PlayerSearchPanel({ initialQuery }: { initialQuery: string }) {
   // search still works, so we never throw it up to the global error page.
   const { data: players } = usePlayersQuery()
   const [name, setName] = useState(initialQuery)
-  const [showServerResults, setShowServerResults] = useState(false)
-  const [hasSearched, setHasSearched] = useState(false)
+  const submittedFromHeader = initialQuery.length >= 3 && initialQuery.length <= 100
+  const [showServerResults, setShowServerResults] = useState(submittedFromHeader)
+  const headerSearch = useRef(submittedFromHeader)
   const [validationMessage, setValidationMessage] = useState("")
   const debouncedName = useDebounce(name.trim(), 300)
   const router = useRouter()
@@ -58,10 +59,18 @@ export function PlayerSearchPanel({ initialQuery }: { initialQuery: string }) {
     isError: isSearchingError,
   } = usePlayerSearchMutation()
 
+  // The header form already submitted a search. Wait for the session, then
+  // run it once, including providers beyond the local catalogue.
+  useEffect(() => {
+    if (!loggedIn || !headerSearch.current) return
+    headerSearch.current = false
+    mutate(initialQuery)
+  }, [initialQuery, loggedIn, mutate])
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value)
+    headerSearch.current = false
     setShowServerResults(false)
-    setHasSearched(false)
     setValidationMessage("")
   }
 
@@ -80,26 +89,29 @@ export function PlayerSearchPanel({ initialQuery }: { initialQuery: string }) {
     }
 
     setValidationMessage("")
-    setHasSearched(true)
+    headerSearch.current = false
     setShowServerResults(true)
     mutate(query)
   }, [name, mutate, loggedIn, router, toast])
 
   const results = useMemo(() => {
-    const matches: SearchPlayerType[] = showServerResults
-      ? (serverResults ?? [])
-      : loggedIn && debouncedName.length >= 3
-        ? (suggestions.data ?? [])
-        : []
+    const matches: SearchPlayerType[] =
+      showServerResults && loggedIn
+        ? (serverResults ?? [])
+        : loggedIn && debouncedName.length >= 3
+          ? (suggestions.data ?? [])
+          : []
     if (!showServerResults && debouncedName !== name.trim()) return []
     const savedIds = new Set(matches.map((player) => player._id).filter(Boolean))
     const sourceIds = new Set(matches.map((player) => player.transfermarktId).filter(Boolean))
+    const sportsIds = new Set(matches.map((player) => player.sportsDbId).filter(Boolean))
     return [
       ...matches,
       ...localResults.filter(
         (player) =>
           !savedIds.has(player._id) &&
-          !(player.transfermarktId && sourceIds.has(player.transfermarktId)),
+          !(player.transfermarktId && sourceIds.has(player.transfermarktId)) &&
+          !(player.sportsDbId && sportsIds.has(player.sportsDbId)),
       ),
     ]
   }, [
@@ -118,7 +130,7 @@ export function PlayerSearchPanel({ initialQuery }: { initialQuery: string }) {
         title="Search"
         description={
           loggedIn
-            ? "Find saved players and Transfermarkt profiles."
+            ? "Search saved players, Transfermarkt and online sources."
             : "Search saved players or sign in to find Transfermarkt profiles."
         }
         icon="SparklesIcon"
@@ -194,22 +206,37 @@ export function PlayerSearchPanel({ initialQuery }: { initialQuery: string }) {
           Suggestions unavailable. Press Search to try again.
         </p>
       ) : null}
-      {isPending && (
-        <StatusState tone="loading" title="Searching players" description="Please wait a moment." />
+      {showServerResults && isPending && (
+        <StatusState
+          tone="loading"
+          title="Searching players"
+          description="Checking saved players, Transfermarkt and online sources."
+        />
       )}
 
+      {!showServerResults &&
+        loggedIn &&
+        debouncedName === name.trim() &&
+        debouncedName.length >= 3 &&
+        !suggestions.isFetching &&
+        !suggestions.isError &&
+        !results.length && (
+          <p role="status" className="text-sm text-stone-600">
+            No local match. Press Search to check online sources.
+          </p>
+        )}
       {showServerResults && isSearchingError && !isPending ? (
         <StatusState
           tone="error"
           title="Search is temporarily unavailable"
-          description="The search service could not be reached. Please try again."
+          description="The online search could not be completed. Please try again."
           action={
             <Button type="button" onClick={handleSearch} variant="primary" size="md">
               Try again
             </Button>
           }
         />
-      ) : hasSearched && results.length === 0 && !isPending ? (
+      ) : showServerResults && loggedIn && serverResults && results.length === 0 && !isPending ? (
         <StatusState
           tone="empty"
           title="No matching players found"

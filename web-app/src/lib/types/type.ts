@@ -48,6 +48,7 @@ export const ExternalRatingSchema = z.object({
 export const PlayerSchema = z.object({
   performance: PerformanceSchema.optional(),
   playerElo: ExternalRatingSchema.optional(),
+  sportsDbId: z.string().optional(),
   transfermarktId: z.string().optional(),
   transfermarktLastSeason: z.string().optional(),
   _id: z.string(),

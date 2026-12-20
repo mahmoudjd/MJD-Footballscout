@@ -4,7 +4,8 @@ import {PLAYER_LIST_PROJECTION, PlayerTypeSchemaWithoutID, type PlayerType} from
 import {AppContext} from "../../context/types";
 import {ObjectId} from "mongodb";
 import {extractPlayerData} from "../../scraper/scrapingData";
-import {convert, isPlayerMatch, normalizeDate} from "../../scraper/utils";
+import {playerNames, searchText, uniqueMatch, matchScore} from "../../scraper/player-identity";
+import {searchSportsDb} from "../../scraper/sports-db";
 import logger from "../../logger/logger";
 import {ApiError} from "../../middleware/customErrors";
 import {getCatalogue, type Catalogue} from "../../scraper/transfermarkt";
@@ -271,17 +272,20 @@ export async function deletePlayerById(context: AppContext, id: string) {
 // Profiles with a provider ID must never fall back to another player by name.
 async function refreshFields(saved: PlayerType, catalogue: Catalogue | undefined) {
     const details = profileDetails(saved, catalogue, true);
-    if (details || saved.transfermarktId) return details;
-    const birthday = normalizeDate(saved.born || "");
-    if (!birthday) return;
-
-    const terms = new Set([saved.title || saved.name, saved.fullName].filter(Boolean).map(convert));
-    for (const term of terms) {
-        if (!term) continue;
-        const matches = (await extractPlayerData(term)).filter(candidate =>
-            normalizeDate(candidate.born || "") === birthday && isPlayerMatch(saved,candidate));
-        if (matches.length > 1) return;
-        if (matches.length === 1) return playerChanges(saved, matches[0]);
+    if (details !== undefined || saved.transfermarktId) return details;
+    const names = playerNames(saved).sort((a, b) => b.length - a.length);
+    for (const term of names.slice(0, 2)) {
+        const online = await searchSportsDb(term).catch(() => []);
+        const match = uniqueMatch(saved, online);
+        if (match)
+            return {
+                ...playerChanges(saved, match),
+                ...(!saved.sportsDbId && match.sportsDbId ? {sportsDbId: match.sportsDbId} : {}),
+            };
+        if (saved.sportsDbId || match === null) return;
+        const alternative = uniqueMatch(saved, await extractPlayerData(term));
+        if (alternative) return playerChanges(saved, alternative);
+        if (alternative === null) return;
     }
 }
 
@@ -317,13 +321,48 @@ export async function updatePlayerFromWebSites(context: AppContext, playerId: st
     return refreshPlayer(context, new ObjectId(playerId), await getCatalogue());
 }
 
+// Submitted searches combine saved profiles and catalogue results. Web calls
+// are deliberately kept out of the type-ahead endpoint.
 export async function searchPlayers(context: AppContext, name: string) {
-    const hits = await searchCatalogue(context, name);
-    if (hits.length) return hits;
-
-    // Keep the existing providers as a fallback. Searching never refreshes or writes a profile.
-    const players = await extractPlayerData(name);
-    return resolveSavedPlayers(context, players.map(player => PlayerTypeSchemaWithoutID.parse(player)));
+    const term = name.trim();
+    const key = searchText(term);
+    if (key.length < 2) return [];
+    const exact = (player: Partial<PlayerType>) => playerNames(player).some((alias) => searchText(alias) === key);
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = new RegExp(escaped, "i");
+    const [local, hits] = await Promise.all([
+        context.players.find({$or: [{name: pattern}, {fullName: pattern}, {title: pattern}]}, {limit: 25}).toArray(),
+        searchCatalogue(context, name),
+    ]);
+    const results: Array<Omit<PlayerType, "_id"> & {_id?: ObjectId}> = [...hits];
+    for (const row of local) {
+        if (!playerNames(row).some((alias) => searchText(alias).includes(key))) continue;
+        if (!results.some((p) => p._id && String(p._id) === String(row._id))) results.push(row);
+    }
+    if (!results.some((p) => p._id && exact(p))) {
+        let failed = false;
+        const online: Omit<PlayerType, "_id">[] = [
+            ...(await searchSportsDb(term).catch(() => {
+                failed = true;
+                logger.warn("TheSportsDB unavailable during player search");
+                return [];
+            })),
+        ];
+        if (!online.length && !results.some(exact)) {
+            try {
+                const alternatives = await extractPlayerData(term);
+                online.push(...alternatives.map((p) => PlayerTypeSchemaWithoutID.parse(p)));
+            } catch {
+                failed = true;
+            }
+        }
+        for (const player of await resolveSavedPlayers(context, online)) {
+            if (results.some((p) => matchScore(p, player) > 0)) continue;
+            results.push(player);
+        }
+        if (!results.length && failed) throw new ApiError(503, "Online player search unavailable");
+    }
+    return results.sort((a, b) => Number(exact(b)) - Number(exact(a)));
 }
 
 export async function getPlayers(context: AppContext) {
