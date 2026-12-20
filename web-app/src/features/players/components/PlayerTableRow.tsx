@@ -40,13 +40,22 @@ interface PlayerTableRowProps {
   isAdmin?: boolean
   rank?: number
   extra?: ReactNode
+  wideExtra?: boolean
 }
 
 const cell =
   "border-b border-stone-200 px-2 py-2.5 text-[13px] font-medium whitespace-nowrap sm:text-sm"
 
 const PlayerTableRow = memo(
-  ({ player, onRequestDelete, isLoggedIn, isAdmin = false, rank, extra }: PlayerTableRowProps) => {
+  ({
+    player,
+    onRequestDelete,
+    isLoggedIn,
+    isAdmin = false,
+    rank,
+    extra,
+    wideExtra,
+  }: PlayerTableRowProps) => {
     const onDelete = useCallback(() => {
       onRequestDelete?.(player._id)
     }, [onRequestDelete, player._id])
@@ -66,19 +75,24 @@ const PlayerTableRow = memo(
         <td className={`${cell} ${rank !== undefined ? "" : "pl-3"}`}>
           <Link
             href={profileHref}
-            className="flex max-w-[14rem] min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-3 focus-visible:outline-[#3888fa] sm:max-w-[18rem]"
+            className="grid max-w-[14rem] min-w-0 grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-1.5 rounded-lg focus-visible:outline-3 focus-visible:outline-[#3888fa] sm:max-w-[18rem] @[330px]:grid-cols-[2.25rem_minmax(0,1fr)] @[330px]:gap-2.5"
           >
             <PlayerPortrait
               image={player.image}
               name={displayName}
               sizes="36px"
-              className="hidden size-9 rounded-full text-xs @[330px]:inline-flex"
+              className="h-7 justify-self-center rounded-md text-xs @[330px]:h-9"
             />
             <span className="min-w-0">
               <b className="block truncate text-[13px] font-semibold text-emerald-950 sm:text-[15px]">
                 {displayName}
               </b>
               <small className="block truncate text-xs font-normal text-stone-500 sm:text-[13px]">
+                {wideExtra && (
+                  <span className="font-semibold text-emerald-800 @[330px]:hidden">
+                    ELO {formatElo(player.elo)} ·{" "}
+                  </span>
+                )}
                 {toText(player.currentClub, "Free agent")}
               </small>
             </span>
@@ -93,7 +107,7 @@ const PlayerTableRow = memo(
         <td className={`${cell} hidden tabular-nums @[550px]:table-cell`}>
           {formatAge(player.age)}
         </td>
-        <td className={cell}>
+        <td className={wideExtra ? cell + " hidden @[330px]:table-cell" : cell}>
           <span className="inline-flex rounded-[5px] bg-[#e3f6eb] px-2 py-1 text-[13px] font-bold text-[#00673e] tabular-nums">
             {formatElo(player.elo)}
           </span>

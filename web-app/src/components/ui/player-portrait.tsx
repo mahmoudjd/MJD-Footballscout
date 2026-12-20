@@ -1,7 +1,7 @@
 "use client"
 import Image from "next/image"
 import { useState } from "react"
-import { getPlayerImageSrc } from "@/lib/player-image"
+import { getPlayerImageSrc, isTransfermarktPortrait } from "@/lib/player-image"
 import { cn } from "@/lib/cn"
 
 export function PlayerPortrait({
@@ -25,6 +25,7 @@ export function PlayerPortrait({
       aria-hidden="true"
       className={cn(
         "relative inline-flex shrink-0 items-center justify-center overflow-hidden font-semibold text-emerald-800 uppercase",
+        isTransfermarktPortrait(src) ? "aspect-[146/191]" : "aspect-square",
         showInitials ? "bg-emerald-50" : "bg-stone-100",
         className,
       )}

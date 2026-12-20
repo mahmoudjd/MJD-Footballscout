@@ -116,7 +116,7 @@ function PipelineCard({
               image={player.image}
               name={player.name}
               sizes="44px"
-              className="size-11 rounded-xl border border-stone-200"
+              className="h-11 rounded-lg border border-stone-200"
             />
           ) : (
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-stone-500">
