@@ -47,7 +47,7 @@ const createPlayersRouter = (context: AppContext) => {
     keyGenerator: () => "global",
   });
 
-  // PUT /players/:id also scrapes live per request.
+  // Refreshing legacy profiles can call external providers.
   const refreshRateLimiter = createRateLimiter({ windowMs: 10 * 60 * 1000, max: 30 });
 
   router.get("/players", async (req: Request, res: Response) => {
