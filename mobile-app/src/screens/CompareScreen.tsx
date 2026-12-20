@@ -1,7 +1,6 @@
 import React, { useCallback, useContext, useMemo, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   Pressable,
@@ -26,7 +25,7 @@ import {
 import ScreenContainer from "@/src/components/ui/ScreenContainer";
 import AuthRequiredState from "@/src/components/ui/AuthRequiredState";
 import { runAuthorizedRequest } from "@/src/utils/runAuthorizedRequest";
-import LoadingState from "@/src/components/ui/LoadingState";
+import LoadingState, { LoadingSection } from "@/src/components/ui/LoadingState";
 import { getPlayerDisplayName } from "@/src/utils/playerDisplay";
 import FeatureGuide, { GuideSection } from "@/src/components/ui/FeatureGuide";
 import PageHeaderCard from "@/src/components/ui/PageHeaderCard";
@@ -245,7 +244,7 @@ export default function CompareScreen() {
   }, [session, refreshSession, players]);
 
   if (!isAuthReady) {
-    return <LoadingState />;
+    return <LoadingState label="Loading comparison" />;
   }
 
   if (!isAuthenticated) {
@@ -257,11 +256,7 @@ export default function CompareScreen() {
   }
 
   if (isLoadingPlayers) {
-    return (
-      <ScreenContainer edgeToEdge style={styles.center}>
-        <ActivityIndicator animating size="large" color={colors.tint} />
-      </ScreenContainer>
-    );
+    return <LoadingState label="Loading players" />;
   }
 
   return (
@@ -475,9 +470,7 @@ export default function CompareScreen() {
       ) : (
         <View style={styles.resultsContainer}>
           {isComparing ? (
-            <View style={styles.center}>
-              <ActivityIndicator animating size="large" color={Colors[colorKey].tint} />
-            </View>
+            <LoadingSection layout="summary" label="Building comparison" />
           ) : !comparison ? (
             <View style={styles.center}>
               <Text style={{ color: Colors[colorKey].notification }}>

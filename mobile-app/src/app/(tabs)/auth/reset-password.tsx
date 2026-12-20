@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, router, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Colors from "@/src/constants/Colors";
 import { AppContext } from "@/src/context/AppContext";
@@ -156,7 +156,7 @@ export default function ResetPasswordScreen() {
         onPress={handleSubmit}
         style={({ pressed }) => [styles.primaryButton, { backgroundColor: colors.accent, opacity: pressed || loading ? 0.72 : 1 }]}
       >
-        {loading ? <ActivityIndicator size="small" color={colors.accentText} /> : <Ionicons name="checkmark" size={18} color={colors.accentText} />}
+        {!loading && <Ionicons name="checkmark" size={18} color={colors.accentText} />}
         <Text style={[styles.primaryButtonText, { color: colors.accentText }]}>{loading ? "Updating…" : "Update password"}</Text>
       </Pressable>
     </AuthScreenCard>

@@ -1,7 +1,6 @@
 "use client"
 
 import * as AlertDialog from "@radix-ui/react-alert-dialog"
-import { Spinner } from "@/components/common/spinner"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/cn"
 import { Text } from "@/components/ui/text"
@@ -77,14 +76,7 @@ export function ConfirmDialog({
                 fullWidth
                 className="sm:w-auto"
               >
-                {isConfirming ? (
-                  <>
-                    <Spinner size="sm" tone="light" />
-                    Processing…
-                  </>
-                ) : (
-                  confirmLabel
-                )}
+                {isConfirming ? "Processing…" : confirmLabel}
               </Button>
             </AlertDialog.Action>
           </div>

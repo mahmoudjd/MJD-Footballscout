@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<PageLoading label="Loading Password Reset…" />}>
+    <Suspense fallback={<PageLoading layout="auth" label="Loading Password Reset…" />}>
       <ResetPasswordPageView />
     </Suspense>
   )

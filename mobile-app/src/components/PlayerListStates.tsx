@@ -1,45 +1,12 @@
-import React, { useEffect, useRef } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { LoadingSection } from "@/src/components/ui/LoadingState";
+import React from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Colors from "@/src/constants/Colors";
 import { AppContext } from "@/src/context/AppContext";
 
 export function PlayerListSkeleton({ rows = 5 }: { rows?: number }) {
-  const { isDark } = React.useContext(AppContext);
-  const opacity = useRef(new Animated.Value(0.45)).current;
-  const colors = Colors[isDark ? "dark" : "light"];
-
-  useEffect(() => {
-    const animation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, { toValue: 0.9, duration: 650, useNativeDriver: true }),
-        Animated.timing(opacity, { toValue: 0.45, duration: 650, useNativeDriver: true }),
-      ]),
-    );
-    animation.start();
-    return () => animation.stop();
-  }, [opacity]);
-
-  return (
-    <View accessibilityLabel="Loading players" accessibilityRole="progressbar" style={styles.skeletonList}>
-      {Array.from({ length: rows }, (_, index) => (
-        <Animated.View
-          key={index}
-          style={[styles.skeletonCard, { backgroundColor: colors.card, borderColor: colors.border, opacity }]}
-        >
-          <View style={[styles.skeletonAvatar, { backgroundColor: colors.surfaceSoft }]} />
-          <View style={styles.skeletonCopy}>
-            <View style={[styles.skeletonLineWide, { backgroundColor: colors.surfaceSoft }]} />
-            <View style={[styles.skeletonLine, { backgroundColor: colors.surfaceSoft }]} />
-            <View style={styles.skeletonPills}>
-              <View style={[styles.skeletonPill, { backgroundColor: colors.surfaceSoft }]} />
-              <View style={[styles.skeletonPill, { backgroundColor: colors.surfaceSoft }]} />
-            </View>
-          </View>
-        </Animated.View>
-      ))}
-    </View>
-  );
+  return <LoadingSection label="Loading players" rows={rows} />;
 }
 
 type EmptyProps = {
@@ -82,22 +49,6 @@ export function PlayerListEmptyState({ error, onAction }: EmptyProps) {
 }
 
 const styles = StyleSheet.create({
-  skeletonList: { paddingTop: 8 },
-  skeletonCard: {
-    minHeight: 84,
-    borderWidth: 1,
-    borderRadius: 18,
-    padding: 11,
-    marginBottom: 9,
-    flexDirection: "row",
-    gap: 12,
-  },
-  skeletonAvatar: { width: 58, height: 62, borderRadius: 16 },
-  skeletonCopy: { flex: 1, justifyContent: "center", gap: 7 },
-  skeletonLineWide: { width: "74%", height: 12, borderRadius: 6 },
-  skeletonLine: { width: "48%", height: 9, borderRadius: 5 },
-  skeletonPills: { flexDirection: "row", gap: 6 },
-  skeletonPill: { width: 62, height: 16, borderRadius: 999 },
   emptyCard: {
     minHeight: 270,
     marginTop: 10,

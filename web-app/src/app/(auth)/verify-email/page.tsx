@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={<PageLoading label="Loading Verification…" />}>
+    <Suspense fallback={<PageLoading layout="auth" label="Loading Verification…" />}>
       <VerifyEmailPageView />
     </Suspense>
   )

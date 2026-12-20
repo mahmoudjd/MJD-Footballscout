@@ -7,7 +7,6 @@ import { AuthCard } from "@/features/auth/components/AuthCard"
 import { FormField } from "@/components/ui/form-field"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/common/spinner"
 import { resetAccountPassword } from "@/features/account/accountApi"
 import { ActionLink } from "@/components/ui/action-link"
 
@@ -113,13 +112,7 @@ export function ResetPasswordPageView() {
             </p>
           ) : null}
           <Button type="submit" fullWidth disabled={isSubmitting}>
-            {isSubmitting ? (
-              <>
-                <Spinner size="sm" tone="light" /> Resetting…
-              </>
-            ) : (
-              "Reset Password"
-            )}
+            {isSubmitting ? "Resetting…" : "Reset Password"}
           </Button>
         </form>
       )}

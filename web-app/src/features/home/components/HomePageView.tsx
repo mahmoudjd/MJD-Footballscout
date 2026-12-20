@@ -1,5 +1,6 @@
 "use client"
 
+import { Skeleton } from "@/components/ui/skeleton"
 import { ScoutingPhoto } from "@/components/ui/scouting-photo"
 import { useSession } from "next-auth/react"
 import { HomeStats } from "@/features/home/components/home-stats"
@@ -50,7 +51,15 @@ export function HomePageView() {
   return (
     <PageContainer className="space-y-[26px] lg:space-y-10">
       {status === "loading" ? (
-        <div className="min-h-72" aria-busy="true" />
+        <div role="status" className="space-y-4">
+          <span className="sr-only">Loading overview</span>
+          <Skeleton className="h-10 w-52" />
+          <div className="flex gap-5 overflow-hidden">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <Skeleton key={i} className="h-52 w-48 shrink-0 rounded-xl" />
+            ))}
+          </div>
+        </div>
       ) : isAuthed ? (
         <RadarRow />
       ) : (

@@ -6,19 +6,17 @@ import { OutlineIcons } from "@/components/icons/outline-icons"
 interface StatusStateProps {
   title: string
   description?: string
-  tone?: "loading" | "error" | "empty"
+  tone?: "error" | "empty"
   className?: string
   action?: ReactNode
 }
 
 const toneStyles: Record<NonNullable<StatusStateProps["tone"]>, string> = {
-  loading: "border-stone-200 bg-white text-emerald-950",
   error: "border-[#f3c6cc] bg-[#fff5f6] text-[#9e2433]",
   empty: "border-stone-200 bg-white text-emerald-950",
 }
 
 const toneIconStyles: Record<NonNullable<StatusStateProps["tone"]>, string> = {
-  loading: "bg-emerald-50 text-emerald-700",
   error: "bg-[#ffe8eb] text-[#b42230]",
   empty: "bg-emerald-50 text-emerald-700",
 }
@@ -30,12 +28,7 @@ export function StatusState({
   className,
   action,
 }: StatusStateProps) {
-  const Icon =
-    tone === "loading"
-      ? OutlineIcons.ArrowPathIcon
-      : tone === "error"
-        ? OutlineIcons.XMarkIcon
-        : OutlineIcons.QuestionMarkCircleIcon
+  const Icon = tone === "error" ? OutlineIcons.XMarkIcon : OutlineIcons.QuestionMarkCircleIcon
 
   return (
     <div
@@ -52,7 +45,7 @@ export function StatusState({
             )}
             aria-hidden
           >
-            <Icon className={cn("h-5 w-5", tone === "loading" ? "animate-spin" : "")} />
+            <Icon className="size-5" />
           </span>
           <div className="min-w-0">
             <Text
