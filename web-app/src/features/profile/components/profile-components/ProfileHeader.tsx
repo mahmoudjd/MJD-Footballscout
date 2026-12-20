@@ -5,6 +5,8 @@ import { StatsCard } from "@/components/ui/stats-card"
 import { formatMarketValue } from "@/features/players/components/player-utils"
 import type { PlayerType } from "@/lib/types/type"
 import { getPlayerDisplayName } from "@/features/profile/components/profile-components/player-display"
+import { isTransfermarktPortrait } from "@/lib/player-image"
+import { cn } from "@/lib/cn"
 
 interface ProfileHeaderProps {
   player: PlayerType
@@ -13,6 +15,7 @@ interface ProfileHeaderProps {
 
 export default function ProfileHeader({ player, actions }: ProfileHeaderProps) {
   const displayName = getPlayerDisplayName(player)
+  const isPortrait = isTransfermarktPortrait(player.image)
   const meta = [player.currentClub, player.country].filter(Boolean).join(" · ")
   const stats: Array<[string, string | number]> = [
     ["Position", player.position || "-"],
@@ -22,14 +25,22 @@ export default function ProfileHeader({ player, actions }: ProfileHeaderProps) {
   ]
 
   return (
-    <section className="relative space-y-5 lg:min-h-[200px] lg:pl-[224px]">
+    <section
+      className={cn(
+        "relative space-y-5 lg:min-h-[200px]",
+        isPortrait ? "lg:pl-[177px]" : "lg:pl-[224px]",
+      )}
+    >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
           <PlayerPortrait
             image={player.image}
             name={displayName}
-            sizes="(min-width:1024px) 200px, 96px"
-            className="size-24 rounded-xl text-3xl lg:absolute lg:top-0 lg:left-0 lg:size-[200px] lg:text-5xl"
+            sizes={isPortrait ? "(min-width:1024px) 153px, 74px" : "(min-width:1024px) 200px, 96px"}
+            className={cn(
+              "h-24 rounded-xl text-3xl lg:absolute lg:top-0 lg:left-0 lg:h-[200px] lg:text-5xl",
+              isPortrait ? "w-[74px] lg:w-[153px]" : "w-24 lg:w-[200px]",
+            )}
           />
           <div className="min-w-0">
             <Text as="p" variant="overline" tone="muted">
