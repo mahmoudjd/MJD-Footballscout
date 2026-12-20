@@ -2,7 +2,7 @@ import { OutlineIcons } from "@/components/icons/outline-icons"
 
 export type NavLink = {
   href: string
-  /** Full label. Used in the desktop nav and the mobile "More" sheet. */
+  /** Full label. Used in the desktop nav and the mobile "More" page. */
   label: string
   /**
    * Shorter label for width-constrained contexts (the mobile tab bar, where five
@@ -15,14 +15,32 @@ export type NavLink = {
   secondary?: boolean
   /**
    * Shown as a tab in the mobile bottom bar. Capped at four — the fifth slot is
-   * always "More". Everything without this flag is reachable via that sheet.
+   * always "More". Everything without this flag is reachable via that page.
    */
   mobileTab?: boolean
 }
 
+const helpLink: NavLink = {
+  href: "/help",
+  label: "Help center",
+  shortLabel: "Help",
+  icon: "QuestionMarkCircleIcon",
+  secondary: true,
+}
+
+/** Shared by the desktop footer and the support section in More. */
+export const footerLinks: NavLink[] = [
+  helpLink,
+  { href: "/privacy", label: "Privacy", icon: "ShieldCheckIcon" },
+  { href: "/terms", label: "Terms", icon: "BookOpenIcon" },
+  { href: "/cookies", label: "Cookies", icon: "AdjustmentsVerticalIcon" },
+  { href: "/impressum", label: "Impressum", icon: "InformationCircleIcon" },
+  { href: "/delete-account", label: "Delete account", icon: "UserMinusIcon" },
+]
+
 /**
  * Single source of truth for product navigation across the desktop header, the
- * mobile tab bar and the mobile "More" sheet.
+ * mobile tab bar and the mobile "More" page.
  *
  * Order follows the native mobile app's tab order (see
  * `mobile-app/src/app/(tabs)/_layout.tsx`): Search sits directly after Home
@@ -49,13 +67,7 @@ export const navLinks: NavLink[] = [
     icon: "BriefcaseIcon",
     authRequired: true,
   },
-  {
-    href: "/help",
-    label: "Help center",
-    shortLabel: "Help",
-    icon: "QuestionMarkCircleIcon",
-    secondary: true,
-  },
+  helpLink,
 ]
 
 /** Desktop header (docs/web-design-v2): workspaces when signed in, entry points for guests.
@@ -65,11 +77,14 @@ export const desktopNavLinks = (isAuthenticated: boolean) =>
     ? navLinks.filter((link) => link.href !== "/search" && !link.secondary)
     : navLinks.filter((link) => ["/search", "/players", "/help"].includes(link.href))
 
-/** The four tabs in the mobile bottom bar. */
-export const mobileTabLinks = navLinks.filter((link) => link.mobileTab)
+/** The five tabs in the mobile bottom bar. */
+export const mobileTabLinks: NavLink[] = [
+  ...navLinks.filter((link) => link.mobileTab),
+  { href: "/more", label: "More", icon: "Bars4Icon" },
+]
 
-/** Everything the mobile bottom bar can't show, surfaced in the "More" sheet. */
-export const mobileMoreLinks = navLinks.filter((link) => !link.mobileTab)
+/** Workspace shortcuts. Help is already in the support section. */
+export const mobileMoreLinks = navLinks.filter((link) => !link.mobileTab && link !== helpLink)
 
 /** Label to render for a link in a width-constrained context. */
 export function navLinkShortLabel(link: NavLink) {
