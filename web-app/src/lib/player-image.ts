@@ -1,4 +1,5 @@
 const DEFAULT_PLAYER_IMAGE = "/mjd-logo.png"
+const TRANSFERMARKT_HOST = "img.a.transfermarkt.technology"
 const ALLOWED_REMOTE_HOSTS = new Set([
   "media.api-sports.io",
   "cdn.resfu.com",
@@ -10,7 +11,7 @@ const ALLOWED_REMOTE_HOSTS = new Set([
 function isAllowedRemoteImage(url: string) {
   try {
     const parsedUrl = new URL(url)
-    if (parsedUrl.hostname === "img.a.transfermarkt.technology")
+    if (parsedUrl.hostname === TRANSFERMARKT_HOST)
       return (
         parsedUrl.protocol === "https:" &&
         !parsedUrl.port &&
@@ -20,6 +21,10 @@ function isAllowedRemoteImage(url: string) {
   } catch {
     return false
   }
+}
+
+export function isTransfermarktPortrait(value: string | null | undefined) {
+  return getPlayerImageSrc(value).startsWith(`https://${TRANSFERMARKT_HOST}/portrait/header/`)
 }
 
 export function getPlayerImageSrc(value: string | null | undefined) {

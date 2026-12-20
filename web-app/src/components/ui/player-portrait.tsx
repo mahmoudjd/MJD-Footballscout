@@ -17,17 +17,19 @@ export function PlayerPortrait({
 }) {
   const src = getPlayerImageSrc(image)
   const [failed, setFailed] = useState<string>()
+  const showInitials = src === "/mjd-logo.png" || src === failed || src.startsWith("//")
   const words = name.trim().split(/\s+/)
   const initials = (words[0]?.[0] ?? "") + (words.length > 1 ? (words.at(-1)?.[0] ?? "") : "")
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-emerald-50 font-semibold text-emerald-800 uppercase",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden font-semibold text-emerald-800 uppercase",
+        showInitials ? "bg-emerald-50" : "bg-stone-100",
         className,
       )}
     >
-      {src === "/mjd-logo.png" || src === failed || src.startsWith("//") ? (
+      {showInitials ? (
         initials || "?"
       ) : (
         <Image
@@ -36,7 +38,7 @@ export function PlayerPortrait({
           fill
           sizes={sizes}
           onError={() => setFailed(src)}
-          className="object-cover object-top motion-safe:transition-transform motion-safe:group-hover:scale-[1.03]"
+          className="object-contain object-center"
         />
       )}
     </span>
