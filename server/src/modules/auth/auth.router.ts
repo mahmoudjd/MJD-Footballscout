@@ -9,6 +9,7 @@ import {
   createGoogleUser,
   createUser,
   findUserByEmail,
+  linkGoogleAccount,
 } from "./auth.controller";
 import logger from "../../logger/logger";
 import { AppContext } from "../../context/types";
@@ -40,6 +41,7 @@ import {
   createAuthSession,
   rotateAuthSession,
   revokeAllUserSessions,
+  revokeAuthSession,
 } from "./auth-sessions";
 import {
   createMfaSecret,
@@ -112,7 +114,7 @@ export default function createAuthRouter(context: AppContext) {
       throw new Error("Google token audience mismatch");
     }
     return {
-      email: payload.email,
+      email: payload.email.toLowerCase(),
       name: payload.name?.trim() || payload.email.split("@")[0],
       googleId: payload.sub,
     };
@@ -185,6 +187,8 @@ export default function createAuthRouter(context: AppContext) {
   });
 
   const emailService = createEmailService(context.config.env);
+  // Allowlist, so a missing or unexpected NODE_ENV never hands out live links.
+  const exposeDevLinks = ["development", "local"].includes(context.config.env);
   const passwordResetResponse = {
     message:
       "If an active account exists for this email, a password reset link has been sent.",
@@ -290,7 +294,7 @@ export default function createAuthRouter(context: AppContext) {
         return res.status(201).json({
           message: "Account created. Check your email to verify your account.",
           verificationRequired: true,
-          ...(context.config.env !== "production" ? { verificationUrl } : {}),
+          ...(exposeDevLinks ? { verificationUrl } : {}),
         });
       } catch (err) {
         if (err instanceof z.ZodError) {
@@ -467,27 +471,10 @@ export default function createAuthRouter(context: AppContext) {
               });
             }
 
-            const shouldBackfillName = !userByEmail.name?.trim();
-            const shouldSetGoogleProvider =
-              !userByEmail.password && userByEmail.authProvider !== "google";
-            const updateSet: Record<string, string | Date | boolean> = {
-              googleId: verifiedGoogleUser.googleId,
-              emailVerifiedAt: new Date(),
-              emailVerificationRequired: false,
-            };
-            if (shouldBackfillName) {
-              updateSet.name = verifiedGoogleUser.name;
-            }
-            if (shouldSetGoogleProvider) {
-              updateSet.authProvider = "google";
-            }
-
-            user = await context.users.findOneAndUpdate(
-              { _id: userByEmail._id },
-              {
-                $set: updateSet,
-              },
-              { returnDocument: "after" },
+            user = await linkGoogleAccount(
+              context,
+              userByEmail,
+              verifiedGoogleUser,
             );
           } else {
             user = await createGoogleUser(context, verifiedGoogleUser);
@@ -611,7 +598,7 @@ export default function createAuthRouter(context: AppContext) {
           const verificationUrl = await issueEmailVerification(user);
           return res.status(200).json({
             ...genericResponse,
-            ...(context.config.env !== "production" ? { verificationUrl } : {}),
+            ...(exposeDevLinks ? { verificationUrl } : {}),
           });
         }
         return res.status(200).json(genericResponse);
@@ -656,7 +643,7 @@ export default function createAuthRouter(context: AppContext) {
 
         return res.status(200).json({
           ...passwordResetResponse,
-          ...(context.config.env !== "production" ? { resetUrl } : {}),
+          ...(exposeDevLinks ? { resetUrl } : {}),
         });
       } catch (err) {
         if (err instanceof z.ZodError) {
@@ -825,6 +812,7 @@ export default function createAuthRouter(context: AppContext) {
   router.post(
     "/mfa/setup",
     activeAuthMiddleware,
+    accountActionRateLimiter,
     async (req: Request, res: Response): Promise<any> => {
       try {
         const userId = (req as AuthenticatedRequest).user?.userId;
@@ -1118,6 +1106,34 @@ export default function createAuthRouter(context: AppContext) {
       }
     },
   );
+
+  // Idempotent: an invalid or already revoked token has nothing left to revoke.
+  // Access tokens are stateless and simply run out (max. 1h).
+  router.post("/logout", async (req: Request, res: Response): Promise<any> => {
+    const refreshToken = req.body?.refreshToken;
+    if (typeof refreshToken !== "string" || !refreshToken) {
+      return res.status(400).json({ error: "Refresh token required" });
+    }
+
+    let payload: { userId?: string; tokenType?: string; sid?: string };
+    try {
+      payload = jwt.verify(refreshToken, JWT_SECRET, {
+        algorithms: ["HS256"],
+      }) as typeof payload;
+    } catch {
+      return res.status(204).send();
+    }
+
+    try {
+      if (payload.tokenType === "refresh" && payload.userId && payload.sid) {
+        await revokeAuthSession(context, payload.userId, payload.sid);
+      }
+      return res.status(204).send();
+    } catch (err) {
+      logger.error("Logout failed", err);
+      return res.status(500).json({ error: "Logout failed" });
+    }
+  });
 
   router.post("/refresh", async (req: Request, res: Response): Promise<any> => {
     const { refreshToken } = req.body;

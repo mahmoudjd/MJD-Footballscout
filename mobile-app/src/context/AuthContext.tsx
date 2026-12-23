@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AuthResponse, AuthSession } from "@/src/data/Types";
-import { googleLoginUser, loginUser, refreshAccessToken, registerUser } from "@/src/apiServices";
+import { googleLoginUser, loginUser, refreshAccessToken, registerUser, revokeSession } from "@/src/apiServices";
 import { loadAuthSession, saveAuthSession } from "@/src/utils/authSessionStorage";
 
 const SESSION_TTL_MS = 60 * 60 * 1000;
@@ -141,6 +141,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
+    // Best effort: signing out locally must also work offline.
+    if (session?.refreshToken) void revokeSession(session.refreshToken).catch(() => {});
     refreshInFlightRef.current = null;
     setSession(null);
     void saveAuthSession(null);

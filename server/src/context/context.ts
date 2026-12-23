@@ -75,7 +75,7 @@ export async function createContext({
   await authSessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
   logger.info("Database indexes ensured");
   const defaultConfig: Config = {
-    env: process.env.NODE_ENV ?? "development",
+    env: process.env.NODE_ENV ?? "production",
     clientUrl: process.env.CLIENT_URL ?? "*",
   };
 

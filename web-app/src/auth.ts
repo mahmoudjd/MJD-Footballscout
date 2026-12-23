@@ -2,7 +2,8 @@ import NextAuth, { NextAuthOptions } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
 import GoogleProvider from "next-auth/providers/google"
 import { env } from "@/env"
-import { AuthApiError, googleLogin, loginUser } from "@/features/auth/authApi"
+import { AuthApiError, googleLogin, loginUser, revokeSession } from "@/features/auth/authApi"
+import { describeErrorForLog } from "@/lib/http/axios-errors"
 import { refreshAccessToken } from "@/features/auth/refreshAccessToken"
 import { AUTH_SESSION_ERRORS, type AuthSessionError } from "@/features/auth/auth-errors"
 
@@ -194,7 +195,7 @@ const authOptions: NextAuthOptions = {
           token.role = refreshedTokens?.role || token.role
           token.error = undefined
         } catch (error) {
-          console.error("Failed to refresh accessToken:", error)
+          console.error("Failed to refresh accessToken:", describeErrorForLog(error))
           return {
             ...token,
             error: AUTH_SESSION_ERRORS.REFRESH_ACCESS_TOKEN_ERROR,
@@ -214,6 +215,17 @@ const authOptions: NextAuthOptions = {
       }
       session.error = token.error
       return session
+    },
+  },
+  events: {
+    async signOut({ token }) {
+      if (!token?.refreshToken) return
+      try {
+        await revokeSession(token.refreshToken)
+      } catch (error) {
+        // The local sign-out must succeed even when the API is unreachable.
+        console.error("Failed to revoke session:", describeErrorForLog(error))
+      }
     },
   },
   pages: {

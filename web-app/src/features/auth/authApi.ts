@@ -1,5 +1,6 @@
 import axios, { AxiosError } from "axios"
 import { env } from "@/env"
+import { describeErrorForLog } from "@/lib/http/axios-errors"
 
 export interface AuthLoginResponse {
   id: string
@@ -70,7 +71,7 @@ export async function loginUser(
     )
     return response.data
   } catch (error) {
-    console.error("Login failed:", error)
+    console.error("Login failed:", describeErrorForLog(error))
     return null
   }
 }
@@ -125,6 +126,15 @@ function toAuthApiError(error: unknown) {
     return new AuthApiError(apiMessage || "Google login failed", "GOOGLE_LOGIN_FAILED", status)
   }
   return new AuthApiError("Google login failed", "GOOGLE_LOGIN_FAILED")
+}
+
+/** Ends the server-side session so the refresh token stops working after sign-out. */
+export async function revokeSession(refreshToken: string) {
+  await axios.post(
+    `${env.NEXT_PUBLIC_API_HOST}/auth/logout`,
+    { refreshToken },
+    { timeout: 5_000 },
+  )
 }
 
 export async function googleLogin({ idToken }: { idToken: string }) {
