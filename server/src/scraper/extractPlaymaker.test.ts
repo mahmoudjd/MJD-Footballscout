@@ -1,5 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import * as cheerio from "cheerio";
 import { isCloudflareChallenge, playmakerSearchUrl } from "./extractPlaymaker";
 
 /** Trimmed from a real response captured on 2026-07-23. */
@@ -41,4 +42,11 @@ describe("playmakerSearchUrl", () => {
             "https://www.playmakerstats.com/pesquisa?search_txt=%C3%81ngel%20Di%20Mar%C3%ADa",
         );
     });
+});
+
+// Guards the cheerio overrides in package.json: an incompatible parser version only fails at runtime.
+it("cheerio selectors work with the overridden parser packages", () => {
+    const $ = cheerio.load('<ul><li>Age</li><li><a href="/player/1">Tom &amp; Co</a></li></ul>');
+    assert.equal($('li:contains("Tom") a[href^="/player/"]').text(), "Tom & Co");
+    assert.equal($("li:eq(0)").next().find("a").attr("href"), "/player/1");
 });
