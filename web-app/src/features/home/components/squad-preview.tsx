@@ -47,7 +47,7 @@ export function SquadPreview() {
               const player = team.players.find((item) => item._id === id)
               return (
                 <Link
-                  href={player ? "/players/" + player._id : "/shadow-team"}
+                  href={player ? `/players/${player._id}` : "/shadow-team"}
                   aria-label={slot.label + " · " + (player?.name ?? "Open squad")}
                   key={slot.id}
                   title={slot.label}

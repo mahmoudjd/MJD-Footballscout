@@ -25,9 +25,10 @@ const tabIdleClassName = "text-stone-500 hover:text-emerald-950"
 /** Keep More highlighted on its workspace, support and account pages. */
 const accountRoutes = ["/profile", "/login", "/signup", "/forgot-password", "/reset-password"]
 
-const moreRoutes = [...mobileMoreLinks, ...footerLinks]
-  .map((link) => link.href)
-  .concat(accountRoutes)
+const moreRoutes = [
+  ...[...mobileMoreLinks, ...footerLinks].map((link) => link.href),
+  ...accountRoutes,
+]
 
 export function MobileTabBar() {
   const pathname = usePathname()

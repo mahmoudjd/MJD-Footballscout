@@ -16,19 +16,19 @@ const releaseDateFormatter = new Intl.DateTimeFormat("en-GB", {
 
 const quickLinks = [
   {
-    href: "#getting-started",
+    href: "#getting-started" as const,
     title: "Getting Started",
     description: "Learn the core scouting workflow.",
     icon: "RocketLaunchIcon" as const,
   },
   {
-    href: "#faq",
+    href: "#faq" as const,
     title: "FAQ",
     description: "Find answers to common questions.",
     icon: "BookOpenIcon" as const,
   },
   {
-    href: "#whats-new",
+    href: "#whats-new" as const,
     title: "What’s New",
     description: "Review features and product changes.",
     icon: "MegaphoneIcon" as const,

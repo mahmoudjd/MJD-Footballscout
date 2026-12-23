@@ -7,7 +7,7 @@ interface ProfilePageProps {
 }
 
 export const metadata: Metadata = {
-  title: "Player Profile | Football Scout",
+  title: "Player Profile",
   description: "Review player information, attributes, history, and scouting reports.",
 }
 

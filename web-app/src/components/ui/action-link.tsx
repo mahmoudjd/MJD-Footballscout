@@ -1,9 +1,10 @@
+import type { Route } from "next"
 import Link from "next/link"
 import { ReactNode } from "react"
 import { buttonVariants } from "@/components/ui/button"
 
 interface ActionLinkProps {
-  href: string
+  href: Route
   children: ReactNode
   className?: string
   variant?: "primary" | "secondary" | "outline" | "ghost" | "danger"

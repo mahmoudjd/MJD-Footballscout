@@ -1,3 +1,4 @@
+import type { Route } from "next"
 import type { PlayerType } from "@/lib/types/type"
 import { parseCompactCurrency } from "@/features/players/lib/player-filtering"
 
@@ -84,7 +85,7 @@ export function formatElo(value: unknown) {
     : "N/A"
 }
 
-export function getProtectedPlayerProfileHref(playerId: string, isLoggedIn: boolean) {
-  const profilePath = `/players/${playerId}`
+export function getProtectedPlayerProfileHref(playerId: string, isLoggedIn: boolean): Route {
+  const profilePath = `/players/${playerId}` as Route
   return isLoggedIn ? profilePath : `/login?callbackUrl=${encodeURIComponent(profilePath)}`
 }

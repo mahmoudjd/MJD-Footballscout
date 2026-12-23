@@ -77,7 +77,7 @@ export function PlayerSearchPanel({ initialQuery }: { initialQuery: string }) {
 
   const handleSearch = useCallback(() => {
     if (!loggedIn) {
-      router.push("/login?callbackUrl=" + encodeURIComponent("/search"))
+      router.push(`/login?callbackUrl=${encodeURIComponent("/search")}`)
       return
     }
     const query = name.trim()

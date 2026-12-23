@@ -27,10 +27,10 @@ function resolveUserFacingErrorMessage(error: Error) {
 
 export default function GlobalError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string }
-  reset: () => void
+  retry: () => void
 }) {
   const shouldSignOut = isUnauthorizedError(error)
   const userFacingMessage = resolveUserFacingErrorMessage(error)
@@ -61,7 +61,7 @@ export default function GlobalError({
           </>
         }
         action={
-          <Button onClick={reset}>
+          <Button onClick={() => retry()}>
             Try again
             <OutlineIcons.ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
           </Button>
