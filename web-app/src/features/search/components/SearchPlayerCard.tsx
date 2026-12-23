@@ -44,7 +44,7 @@ export function SearchPlayerCard({ player }: SearchPlayerCardProps) {
 
   function toProfile() {
     if (!savedPlayerId) return
-    router.push("/players/" + savedPlayerId)
+    router.push(`/players/${savedPlayerId}`)
   }
 
   return (
