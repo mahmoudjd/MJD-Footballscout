@@ -128,11 +128,13 @@ Server laeuft standardmaessig auf `http://localhost:8080`.
 - `POST /auth/login`
 - `POST /auth/google-login`
 - `POST /auth/refresh`
+- `POST /auth/logout`
 
 ### Auth Flow (3 Cases: Credentials + Google)
 1. Case 1: User registriert mit Credentials und loggt sich spaeter mit Google ein
    Voraussetzung: Google-E-Mail ist verifiziert und gleich wie beim Credentials-Account.
    Ergebnis: `POST /auth/google-login` liefert `200` und verknuepft `googleId` mit dem bestehenden User.
+   War die E-Mail des Accounts noch nie bestaetigt, werden Passwort und MFA entfernt und alle Sitzungen beendet (Schutz vor Kontouebernahme).
 
 2. Case 2: Neuer User loggt sich direkt mit Google ein
    Voraussetzung: Google-E-Mail ist verifiziert.

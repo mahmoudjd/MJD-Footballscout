@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { MongoServerError } from "mongodb";
 import { AppContext } from "../../context/types";
 import { User, UserRegisterInput } from "./user.model";
+import { revokeAllUserSessions } from "./auth-sessions";
 
 type GoogleUserInput = {
   email: string;
@@ -89,6 +90,59 @@ export async function createGoogleUser(
     }
     throw error;
   }
+}
+
+/**
+ * Links a Google identity to the account that already uses its email address.
+ *
+ * Anyone can register someone else's address with a password of their own. If
+ * the address was never verified, that password (and any MFA) is untrusted: it is
+ * removed and every session ended, so only the proven Google owner gets in.
+ */
+export async function linkGoogleAccount(
+  context: AppContext,
+  account: User,
+  google: GoogleUserInput,
+) {
+  const ownershipProven = Boolean(account.emailVerifiedAt);
+  const now = new Date();
+  const linked = await context.users.findOneAndUpdate(
+    { _id: account._id },
+    {
+      $set: {
+        googleId: google.googleId,
+        emailVerifiedAt: account.emailVerifiedAt ?? now,
+        emailVerificationRequired: false,
+        updatedAt: now,
+        ...(account.name?.trim() ? {} : { name: google.name }),
+        ...(ownershipProven && account.password
+          ? {}
+          : { authProvider: "google" as const }),
+      },
+      ...(ownershipProven
+        ? {}
+        : {
+            $unset: {
+              password: "",
+              passwordResetTokenHash: "",
+              passwordResetExpiresAt: "",
+              emailVerificationTokenHash: "",
+              emailVerificationExpiresAt: "",
+              mfaEnabled: "",
+              mfaSecretEncrypted: "",
+              mfaPendingSecretEncrypted: "",
+              mfaRecoveryCodeHashes: "",
+              mfaEnabledAt: "",
+            },
+            $inc: { authVersion: 1 },
+          }),
+    },
+    { returnDocument: "after" },
+  );
+  if (!ownershipProven) {
+    await revokeAllUserSessions(context, account._id.toString());
+  }
+  return linked;
 }
 
 export async function findUserByEmail(context: AppContext, email: string) {

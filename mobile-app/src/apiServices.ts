@@ -234,6 +234,13 @@ export async function refreshAccessToken(refreshToken: string) {
   });
 }
 
+export async function revokeSession(refreshToken: string) {
+  return requestJson<void>("/auth/logout", {
+    method: "POST",
+    body: JSON.stringify({ refreshToken }),
+  });
+}
+
 export async function requestPasswordReset(email: string) {
   return requestJson<{ message?: string; resetUrl?: string }>("/auth/forgot-password", {
     method: "POST",

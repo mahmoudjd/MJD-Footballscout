@@ -103,6 +103,19 @@ export async function rotateAuthSession(
   return null;
 }
 
+/** Revokes one session on logout, also via the id it replaced in a concurrent refresh. */
+export async function revokeAuthSession(
+  context: AppContext,
+  userId: string,
+  sessionId: string,
+) {
+  const hash = hashSessionId(sessionId);
+  await context.authSessions.deleteOne({
+    userId,
+    $or: [{ jtiHash: hash }, { graceForJtiHash: hash }],
+  });
+}
+
 /** Revokes every refresh session for a user (password change/reset/deactivation). */
 export async function revokeAllUserSessions(context: AppContext, userId: string) {
   await context.authSessions.deleteMany({ userId });
