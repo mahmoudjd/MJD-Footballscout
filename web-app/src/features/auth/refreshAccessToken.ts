@@ -27,7 +27,6 @@ export async function refreshAccessToken(refreshToken: string) {
       role: refreshedTokens.role,
     }
   } catch (error: unknown) {
-    console.error("Token refresh failed:", error)
     if (axios.isAxiosError(error) && error.response?.status === 401) {
       throw new Error("RefreshTokenError", { cause: error })
     }
