@@ -1,5 +1,6 @@
 "use client"
 
+import type { Route } from "next"
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { OutlineIcons } from "@/components/icons/outline-icons"
@@ -20,7 +21,7 @@ function OverviewCard({
   children,
 }: {
   title: string
-  href: string
+  href: Route
   isLoading: boolean
   isError: boolean
   emptyText: string

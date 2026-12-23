@@ -1,5 +1,6 @@
 "use client"
 
+import type { Route } from "next"
 import { type ChangeEvent, type FormEvent, useState } from "react"
 import { safeCallbackUrl } from "@/lib/safe-callback-url"
 import Image from "next/image"
@@ -91,7 +92,7 @@ export function LoginPageView() {
 
       if (result?.ok) {
         toast.success("Login successful")
-        router.push(callbackUrl)
+        router.push(callbackUrl as Route) // user-supplied, checked by safeCallbackUrl
         return
       }
 

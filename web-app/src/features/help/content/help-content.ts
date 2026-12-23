@@ -1,7 +1,9 @@
+import type { Route } from "next"
+
 export type HelpStep = {
   title: string
   description: string
-  href: string
+  href: Route
   action: string
 }
 

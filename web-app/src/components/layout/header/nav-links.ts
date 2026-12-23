@@ -1,7 +1,8 @@
+import type { Route } from "next"
 import { OutlineIcons } from "@/components/icons/outline-icons"
 
 export type NavLink = {
-  href: string
+  href: Route
   /** Full label. Used in the desktop nav and the mobile "More" page. */
   label: string
   /**
@@ -95,7 +96,7 @@ export function navLinkShortLabel(link: NavLink) {
  * Auth-gated destinations bounce through the login page and return afterwards,
  * so a signed-out tap never dead-ends on a permission error.
  */
-export function resolveNavHref(link: NavLink, isAuthenticated: boolean) {
+export function resolveNavHref(link: NavLink, isAuthenticated: boolean): Route {
   return link.authRequired && !isAuthenticated
     ? `/login?callbackUrl=${encodeURIComponent(link.href)}`
     : link.href

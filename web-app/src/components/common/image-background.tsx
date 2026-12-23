@@ -8,7 +8,7 @@ export function ImageBackground({ children }: { children: ReactNode }) {
         src="/backgrounds/7.jpg"
         alt="Football stadium under floodlights"
         fill
-        priority
+        preload
         sizes="100vw"
         className="-z-20 object-cover object-center"
       />

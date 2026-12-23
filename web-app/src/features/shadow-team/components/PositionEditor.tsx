@@ -26,7 +26,7 @@ function PlayerLink({ player, caption }: { player: PlayerReferenceType; caption:
   const name = playerLabel(player)
   return (
     <Link
-      href={"/players/" + player._id}
+      href={`/players/${player._id}`}
       prefetch={false}
       className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md hover:text-emerald-700"
     >

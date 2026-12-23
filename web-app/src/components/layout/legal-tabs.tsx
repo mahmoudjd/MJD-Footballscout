@@ -1,10 +1,11 @@
 "use client"
 
+import type { Route } from "next"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/cn"
 
-const legalLinks = [
+const legalLinks: { href: Route; label: string }[] = [
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
   { href: "/cookies", label: "Cookies" },
