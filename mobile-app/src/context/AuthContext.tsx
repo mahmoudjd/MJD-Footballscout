@@ -1,15 +1,10 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { AuthResponse, AuthSession } from "@/src/data/Types";
+import { AuthResponse, AuthSession, LoginInput } from "@/src/data/Types";
 import { googleLoginUser, loginUser, refreshAccessToken, registerUser, revokeSession } from "@/src/apiServices";
 import { loadAuthSession, saveAuthSession } from "@/src/utils/authSessionStorage";
 
 const SESSION_TTL_MS = 60 * 60 * 1000;
 const REFRESH_THRESHOLD_MS = 5 * 60 * 1000;
-
-type LoginInput = {
-  email: string;
-  password: string;
-};
 
 type RegisterInput = {
   name: string;
@@ -23,7 +18,8 @@ type AuthContextType = {
   isAdmin: boolean;
   isAuthReady: boolean;
   isAuthLoading: boolean;
-  login: (input: LoginInput) => Promise<AuthSession>;
+  /** Resolves with a challenge token, and no session, when an MFA code is still needed. */
+  login: (input: LoginInput) => Promise<{ mfaChallengeToken?: string }>;
   loginWithGoogleIdToken: (idToken: string) => Promise<AuthSession>;
   register: (input: RegisterInput) => Promise<{ verificationRequired: boolean }>;
   logout: () => void;
@@ -106,10 +102,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsAuthLoading(true);
     try {
       const response = await loginUser(input);
+      if ("mfaRequired" in response) return { mfaChallengeToken: response.mfaChallengeToken };
       const nextSession = toSession(response);
       setSession(nextSession);
       await saveAuthSession(nextSession);
-      return nextSession;
+      return {};
     } finally {
       setIsAuthLoading(false);
     }

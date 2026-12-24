@@ -22,6 +22,8 @@ export default function LoginScreen() {
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
+  const [mfaChallengeToken, setMfaChallengeToken] = React.useState("");
+  const [mfaCode, setMfaCode] = React.useState("");
   const [errorMessage, setErrorMessage] = React.useState("");
   const colors = Colors[isDark ? "dark" : "light"];
   const callback = React.useMemo(() => resolveCallbackUrl(callbackUrl), [callbackUrl]);
@@ -30,17 +32,41 @@ export default function LoginScreen() {
     if (isAuthenticated) router.replace(callback as never);
   }, [isAuthenticated, callback]);
 
+  const resetMfa = () => {
+    setMfaChallengeToken("");
+    setMfaCode("");
+  };
+
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
       setErrorMessage("Enter your email address and password.");
       return;
     }
+    if (mfaChallengeToken && mfaCode.trim().length < 6) {
+      setErrorMessage("Enter the 6-digit code or a recovery code.");
+      return;
+    }
     try {
       setErrorMessage("");
-      await login({ email: email.trim(), password: password.trim() });
+      const result = await login({
+        email: email.trim(),
+        password: password.trim(),
+        ...(mfaChallengeToken ? { mfaChallengeToken, mfaCode: mfaCode.trim() } : {}),
+      });
+      if (result.mfaChallengeToken) {
+        setMfaChallengeToken(result.mfaChallengeToken);
+        return;
+      }
       router.replace(callback as never);
     } catch (error) {
-      if (error instanceof ApiError && (error.details as { code?: string })?.code === "EMAIL_NOT_VERIFIED") {
+      const code = error instanceof ApiError ? (error.details as { code?: string } | null)?.code : undefined;
+      if (code === "MFA_CHALLENGE_INVALID") {
+        // The challenge expires after 5 minutes: only a fresh password step issues a new one.
+        resetMfa();
+        setErrorMessage("Your sign-in attempt expired. Please sign in again.");
+        return;
+      }
+      if (code === "EMAIL_NOT_VERIFIED") {
         router.replace({ pathname: "/verify-email", params: { email: email.trim() } } as never);
         return;
       }
@@ -71,29 +97,44 @@ export default function LoginScreen() {
     <AuthScreenCard
       icon="log-in-outline"
       eyebrow="Scout workspace"
-      title="Welcome back"
-      subtitle="Sign in to access profiles, comparisons, watchlists & recruitment tools."
+      title={mfaChallengeToken ? "Verify it's you" : "Welcome back"}
+      subtitle={mfaChallengeToken ? "Enter the 6-digit code from your authenticator app or a recovery code." : "Sign in to access profiles, comparisons, watchlists & recruitment tools."}
       footer={<Text style={[styles.footerText, { color: colors.notification }]}>No account?{" "}<Link href={{ pathname: "/signup", params: { callbackUrl: callback } }} style={styles.footerLink}>Create one</Link></Text>}
     >
-      <View style={styles.field}>
-        <Text style={[styles.label, { color: colors.text }]}>Email</Text>
-        <TextInput accessibilityLabel="Email address" value={email} onChangeText={(value) => { setEmail(value); setErrorMessage(""); }} placeholder="name@club.com" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" keyboardType="email-address" placeholderTextColor={colors.notification} style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: isDark ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.58)" }]} />
-      </View>
-      <View style={styles.field}>
-        <Text style={[styles.label, { color: colors.text }]}>Password</Text>
-        <View style={[styles.passwordWrap, { borderColor: colors.border, backgroundColor: isDark ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.58)" }]}>
-          <TextInput accessibilityLabel="Password" value={password} onChangeText={(value) => { setPassword(value); setErrorMessage(""); }} placeholder="Enter your password" autoCapitalize="none" autoComplete="current-password" textContentType="password" secureTextEntry={!showPassword} placeholderTextColor={colors.notification} style={[styles.passwordInput, { color: colors.text }]} />
-          <Pressable accessibilityRole="button" accessibilityLabel={showPassword ? "Hide password" : "Show password"} hitSlop={8} onPress={() => setShowPassword((current) => !current)}><Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={20} color={colors.notification} /></Pressable>
+      {mfaChallengeToken ? (
+        <View style={styles.field}>
+          <Text style={[styles.label, { color: colors.text }]}>Authentication or recovery code</Text>
+          <TextInput accessibilityLabel="Authentication or recovery code" value={mfaCode} onChangeText={(value) => { setMfaCode(value); setErrorMessage(""); }} onSubmitEditing={handleLogin} placeholder="123456 or ABCDE-FGHIJ" autoFocus autoCapitalize="characters" autoCorrect={false} autoComplete="one-time-code" textContentType="oneTimeCode" placeholderTextColor={colors.notification} style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: isDark ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.58)" }]} />
         </View>
-        <Link href="/forgot-password" style={[styles.forgotLink, { color: colors.tint }]}>Forgot password?</Link>
-      </View>
+      ) : (
+        <>
+          <View style={styles.field}>
+            <Text style={[styles.label, { color: colors.text }]}>Email</Text>
+            <TextInput accessibilityLabel="Email address" value={email} onChangeText={(value) => { setEmail(value); setErrorMessage(""); }} placeholder="name@club.com" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" keyboardType="email-address" placeholderTextColor={colors.notification} style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: isDark ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.58)" }]} />
+          </View>
+          <View style={styles.field}>
+            <Text style={[styles.label, { color: colors.text }]}>Password</Text>
+            <View style={[styles.passwordWrap, { borderColor: colors.border, backgroundColor: isDark ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.58)" }]}>
+              <TextInput accessibilityLabel="Password" value={password} onChangeText={(value) => { setPassword(value); setErrorMessage(""); }} placeholder="Enter your password" autoCapitalize="none" autoComplete="current-password" textContentType="password" secureTextEntry={!showPassword} placeholderTextColor={colors.notification} style={[styles.passwordInput, { color: colors.text }]} />
+              <Pressable accessibilityRole="button" accessibilityLabel={showPassword ? "Hide password" : "Show password"} hitSlop={8} onPress={() => setShowPassword((current) => !current)}><Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={20} color={colors.notification} /></Pressable>
+            </View>
+            <Link href="/forgot-password" style={[styles.forgotLink, { color: colors.tint }]}>Forgot password?</Link>
+          </View>
+        </>
+      )}
       {errorMessage ? <View accessibilityLiveRegion="polite" style={styles.errorRow}><Ionicons name="alert-circle-outline" size={17} color="#ef4444" /><Text style={styles.errorText}>{errorMessage}</Text></View> : null}
       <Pressable disabled={isAuthLoading} onPress={handleLogin} style={({ pressed }) => [styles.primaryButton, { backgroundColor: colors.accent, opacity: pressed || isAuthLoading ? 0.72 : 1 }]}>
         {!isAuthLoading && <Ionicons name="arrow-forward" size={18} color={colors.accentText} />}
-        <Text style={[styles.primaryButtonText, { color: colors.accentText }]}>{isAuthLoading ? "Signing in…" : "Sign in"}</Text>
+        <Text style={[styles.primaryButtonText, { color: colors.accentText }]}>{isAuthLoading ? "Signing in…" : mfaChallengeToken ? "Verify & sign in" : "Sign in"}</Text>
       </Pressable>
-      <View style={styles.dividerRow}><View style={[styles.divider, { backgroundColor: colors.border }]} /><Text style={[styles.dividerText, { color: colors.notification }]}>OR</Text><View style={[styles.divider, { backgroundColor: colors.border }]} /></View>
-      <Pressable disabled={isAuthLoading} onPress={handleGoogleLogin} style={({ pressed }) => [styles.secondaryButton, { borderColor: colors.border, opacity: pressed || isAuthLoading ? 0.66 : 1 }]}><Ionicons name="logo-google" size={18} color={colors.text} /><Text style={[styles.secondaryButtonText, { color: colors.text }]}>Continue with Google</Text></Pressable>
+      {mfaChallengeToken ? (
+        <Pressable accessibilityRole="button" disabled={isAuthLoading} onPress={() => { resetMfa(); setErrorMessage(""); }} style={({ pressed }) => [styles.secondaryButton, { borderColor: colors.border, opacity: pressed || isAuthLoading ? 0.66 : 1 }]}><Text style={[styles.secondaryButtonText, { color: colors.text }]}>Use another account</Text></Pressable>
+      ) : (
+        <>
+          <View style={styles.dividerRow}><View style={[styles.divider, { backgroundColor: colors.border }]} /><Text style={[styles.dividerText, { color: colors.notification }]}>OR</Text><View style={[styles.divider, { backgroundColor: colors.border }]} /></View>
+          <Pressable disabled={isAuthLoading} onPress={handleGoogleLogin} style={({ pressed }) => [styles.secondaryButton, { borderColor: colors.border, opacity: pressed || isAuthLoading ? 0.66 : 1 }]}><Ionicons name="logo-google" size={18} color={colors.text} /><Text style={[styles.secondaryButtonText, { color: colors.text }]}>Continue with Google</Text></Pressable>
+        </>
+      )}
     </AuthScreenCard>
   );
 }

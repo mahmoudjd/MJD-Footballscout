@@ -23,6 +23,8 @@ import {
   ShadowTeamSummary,
   AccountProfile,
   MfaSetupResponse,
+  LoginInput,
+  MfaChallengeResponse,
 } from "@/src/data/Types";
 
 type RequestOptions = RequestInit & {
@@ -197,8 +199,8 @@ export async function updateAllPlayers(accessToken: string) {
   });
 }
 
-export async function loginUser(input: { email: string; password: string }) {
-  return requestJson<AuthResponse>("/auth/login", {
+export async function loginUser(input: LoginInput) {
+  return requestJson<AuthResponse | MfaChallengeResponse>("/auth/login", {
     method: "POST",
     body: JSON.stringify(input),
   });
