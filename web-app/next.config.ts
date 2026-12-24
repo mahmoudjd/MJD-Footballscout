@@ -41,7 +41,7 @@ const nextConfig: NextConfig = {
     return [
       {
         // ponytail: baseline headers only; a full script-src CSP needs nonces for
-        // Speed Insights / Google sign-in — add it when ads (AdSense) go live.
+        // Speed Insights / Google sign-in — add it if third-party scripts are introduced.
         source: "/:path*",
         headers: [
           {

@@ -24,7 +24,7 @@ REST API fuer Spielerverwaltung, Authentifizierung, Watchlists, Vergleich und Sc
 ## Voraussetzungen
 - Node.js 20+ (empfohlen: 24)
 - MongoDB (lokal oder remote)
-- npm oder pnpm
+- npm
 
 ## Installation
 ```bash
