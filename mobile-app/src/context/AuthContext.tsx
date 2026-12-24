@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AuthResponse, AuthSession, LoginInput } from "@/src/data/Types";
-import { googleLoginUser, loginUser, refreshAccessToken, registerUser, revokeSession } from "@/src/apiServices";
+import { ApiError, googleLoginUser, loginUser, refreshAccessToken, registerUser, revokeSession } from "@/src/apiServices";
 import { loadAuthSession, saveAuthSession } from "@/src/utils/authSessionStorage";
 
 const SESSION_TTL_MS = 60 * 60 * 1000;
@@ -28,6 +28,11 @@ type AuthContextType = {
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+/** Only a 401 means the session is over. Offline or during an outage it stays and is refreshed later. */
+function isSessionRejected(error: unknown) {
+  return error instanceof ApiError && error.status === 401;
+}
 
 function toSession(response: AuthResponse): AuthSession {
   return {
@@ -78,8 +83,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           };
           setSession(refreshedSession);
           await saveAuthSession(refreshedSession);
-        } catch {
+        } catch (error) {
           if (!isMounted) return;
+          if (!isSessionRejected(error)) {
+            setSession((current) => current ?? storedSession);
+            return;
+          }
           setSession(null);
           await saveAuthSession(null);
         }
@@ -166,7 +175,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setSession(next);
         await saveAuthSession(next);
         return next;
-      } catch (_error) {
+      } catch (error) {
+        if (!isSessionRejected(error)) return null;
         setSession(null);
         await saveAuthSession(null);
         return null;

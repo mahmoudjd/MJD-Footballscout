@@ -999,87 +999,89 @@ export default function createAuthRouter(context: AppContext) {
       return res.status(400).json({ error: "Refresh token required" });
     }
 
+    let payload: {
+      userId?: string;
+      tokenType?: string;
+      authVersion?: number;
+      sid?: string;
+    };
     try {
-      const payload = jwt.verify(refreshToken, JWT_SECRET, {
+      payload = jwt.verify(refreshToken, JWT_SECRET, {
         algorithms: ["HS256"],
-      }) as {
-        userId?: string;
-        tokenType?: string;
-        authVersion?: number;
-        sid?: string;
-      };
-      if (!payload.userId || payload.tokenType !== "refresh") {
-        return res.status(401).json({ error: "Invalid token payload" });
-      }
-      if (!ObjectId.isValid(payload.userId)) {
-        return res.status(401).json({ error: "Invalid token payload" });
-      }
-      if (!payload.sid) {
-        // Pre-rotation token without a server-side session — force re-login.
-        return res.status(401).json({ error: "Session is no longer valid" });
-      }
-
-      const user = await context.users.findOne({
-        _id: new ObjectId(payload.userId),
-      });
-      if (!user) {
-        return res.status(401).json({ error: "User not found" });
-      }
-      if (
-        user.isActive === false ||
-        (payload.authVersion ?? 0) !== (user.authVersion ?? 0)
-      ) {
-        return res.status(401).json({ error: "Session is no longer valid" });
-      }
-
-      const rotated = await rotateAuthSession(
-        context,
-        payload.userId,
-        payload.sid,
-        req.get("user-agent")?.slice(0, 200),
-      );
-      if (!rotated) {
-        // Session already rotated (token reuse) or revoked.
-        return res.status(401).json({ error: "Session is no longer valid" });
-      }
-
-      logger.info("[REFRESH TOKEN] Refresh token", user.email);
-
-      const userRole = user.role || "user";
-      const accessToken = jwt.sign(
-        {
-          userId: user._id.toString(),
-          email: user.email,
-          role: userRole,
-          tokenType: "access",
-          authVersion: user.authVersion ?? 0,
-        },
-        JWT_SECRET,
-        { expiresIn: "1h" },
-      );
-      const rotatedRefreshToken = jwt.sign(
-        {
-          userId: user._id.toString(),
-          role: userRole,
-          tokenType: "refresh",
-          authVersion: user.authVersion ?? 0,
-          sid: rotated.sessionId,
-        },
-        JWT_SECRET,
-        { expiresIn: "7d" },
-      );
-
-      return res.status(200).json({
-        accessToken,
-        refreshToken: rotatedRefreshToken,
-        role: userRole,
-      });
-    } catch (err) {
-      logger.error("Refresh token error", err);
+      }) as typeof payload;
+    } catch {
       return res
         .status(401)
         .json({ error: "Invalid or expired refresh token" });
     }
+
+    // Clients sign out on 401. Unexpected errors below must therefore stay 500.
+    if (!payload.userId || payload.tokenType !== "refresh") {
+      return res.status(401).json({ error: "Invalid token payload" });
+    }
+    if (!ObjectId.isValid(payload.userId)) {
+      return res.status(401).json({ error: "Invalid token payload" });
+    }
+    if (!payload.sid) {
+      // Pre-rotation token without a server-side session — force re-login.
+      return res.status(401).json({ error: "Session is no longer valid" });
+    }
+
+    const user = await context.users.findOne({
+      _id: new ObjectId(payload.userId),
+    });
+    if (!user) {
+      return res.status(401).json({ error: "User not found" });
+    }
+    if (
+      user.isActive === false ||
+      (payload.authVersion ?? 0) !== (user.authVersion ?? 0)
+    ) {
+      return res.status(401).json({ error: "Session is no longer valid" });
+    }
+
+    const rotated = await rotateAuthSession(
+      context,
+      payload.userId,
+      payload.sid,
+      req.get("user-agent")?.slice(0, 200),
+    );
+    if (!rotated) {
+      // Session already rotated (token reuse) or revoked.
+      return res.status(401).json({ error: "Session is no longer valid" });
+    }
+
+    logger.info("[REFRESH TOKEN] Refresh token", user.email);
+
+    const userRole = user.role || "user";
+    const accessToken = jwt.sign(
+      {
+        userId: user._id.toString(),
+        email: user.email,
+        role: userRole,
+        tokenType: "access",
+        authVersion: user.authVersion ?? 0,
+      },
+      JWT_SECRET,
+      { expiresIn: "1h" },
+    );
+    const rotatedRefreshToken = jwt.sign(
+      {
+        userId: user._id.toString(),
+        role: userRole,
+        tokenType: "refresh",
+        authVersion: user.authVersion ?? 0,
+        sid: rotated.sessionId,
+      },
+      JWT_SECRET,
+      { expiresIn: "7d" },
+    );
+
+    return res.status(200).json({
+      accessToken,
+      refreshToken: rotatedRefreshToken,
+      role: userRole,
+    });
   });
 
   return router;
