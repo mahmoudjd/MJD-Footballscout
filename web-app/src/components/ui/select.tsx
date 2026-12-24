@@ -94,7 +94,7 @@ export function Select({
           position="popper"
           sideOffset={6}
           className={cn(
-            "z-50 max-h-72 w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-1rem)] overflow-hidden rounded-[10px] border p-1 shadow-[0_12px_32px_-18px_rgba(20,26,25,0.35)]",
+            "z-[100] max-h-72 w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-1rem)] overflow-hidden rounded-[10px] border p-1 shadow-[0_12px_32px_-18px_rgba(20,26,25,0.35)]",
             toneClasses.content,
             contentClassName,
           )}

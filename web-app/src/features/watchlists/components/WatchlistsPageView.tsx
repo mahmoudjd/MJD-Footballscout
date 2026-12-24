@@ -6,11 +6,15 @@ import { useSession } from "next-auth/react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useWatchlistsQuery } from "@/features/watchlists/hooks/useWatchlistsQuery"
 import { useWatchlistQuery } from "@/features/watchlists/hooks/useWatchlistQuery"
-import { usePlayersQuery } from "@/features/players/hooks/usePlayersQuery"
+import { PlayerPicker } from "@/features/players/components/PlayerPicker"
+import {
+  useRecruitmentCandidates,
+  useRecruitmentPipelineMutations,
+} from "@/features/recruitment/hooks/useRecruitmentPipeline"
 import { useCreateWatchlistMutation } from "@/features/watchlists/hooks/useCreateWatchlistMutation"
 import { useDeleteWatchlistMutation } from "@/features/watchlists/hooks/useDeleteWatchlistMutation"
 import { useUpdateWatchlistMutation } from "@/features/watchlists/hooks/useUpdateWatchlistMutation"
-import { useAddPlayerToWatchlistMutation } from "@/features/watchlists/hooks/useAddPlayerToWatchlistMutation"
+import { addPlayerToWatchlist } from "@/features/watchlists/hooks/useAddPlayerToWatchlistMutation"
 import { useRemovePlayerFromWatchlistMutation } from "@/features/watchlists/hooks/useRemovePlayerFromWatchlistMutation"
 import { useReorderWatchlistPlayersMutation } from "@/features/watchlists/hooks/useReorderWatchlistPlayersMutation"
 import { Panel } from "@/components/ui/panel"
@@ -21,9 +25,9 @@ import { useToast } from "@/lib/hooks/useToast"
 import { PageContainer } from "@/components/ui/page-container"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { WatchlistDetailsSkeleton, WatchlistsPanelSkeleton } from "@/components/ui/skeleton"
-import { Select } from "@/components/ui/select"
 import { FeatureGuide } from "@/components/ui/feature-guide"
 import { Button } from "@/components/ui/button"
+import { Chip } from "@/components/ui/chip"
 import { OutlineIcons } from "@/components/icons/outline-icons"
 import { cn } from "@/lib/cn"
 import { Text } from "@/components/ui/text"
@@ -45,7 +49,7 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
   const [newDescription, setNewDescription] = useState("")
   const [editName, setEditName] = useState("")
   const [editDescription, setEditDescription] = useState("")
-  const [selectedPlayerId, setSelectedPlayerId] = useState("")
+  const [isPickerOpen, setIsPickerOpen] = useState(false)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
 
   const watchlistsQuery = useWatchlistsQuery(isLoggedIn)
@@ -53,7 +57,8 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
     selectedWatchlistId,
     isLoggedIn && Boolean(selectedWatchlistId),
   )
-  const playersQuery = usePlayersQuery(isLoggedIn)
+  const candidatesQuery = useRecruitmentCandidates(isLoggedIn)
+  const pipeline = useRecruitmentPipelineMutations()
   const watchlists = useMemo(() => watchlistsQuery.data ?? [], [watchlistsQuery.data])
 
   const invalidateWatchlistQueries = async (watchlistId?: string) => {
@@ -97,14 +102,21 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
     onError: () => toast.error("Failed to delete watchlist"),
   })
 
-  const addPlayerMutation = useAddPlayerToWatchlistMutation({
-    onSuccess: async () => {
-      await invalidateWatchlistQueries(selectedWatchlistId)
-      setSelectedPlayerId("")
-      toast.success("Player added")
-    },
-    onError: () => toast.error("Failed to add player"),
-  })
+  const startRecruiting = (playerId: string) =>
+    pipeline.create.mutate(
+      {
+        playerId,
+        stage: "discovered",
+        priority: "medium",
+        assignee: "",
+        deadline: null,
+        notes: "",
+      },
+      {
+        onSuccess: () => toast.success("Added to recruitment"),
+        onError: () => toast.error("Player could not be added to recruitment"),
+      },
+    )
 
   const removePlayerMutation = useRemovePlayerFromWatchlistMutation({
     onSuccess: async () => {
@@ -141,25 +153,17 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
   const selectedWatchlistName = selectedWatchlist?.name || "this watchlist"
   const hasSelection = Boolean(selectedWatchlistId)
 
-  const availablePlayers = useMemo(() => {
-    const selectedIds = new Set(watchlistDetailsQuery.data?.playerIds || [])
-    return (playersQuery.data || []).filter((player) => !selectedIds.has(player._id))
-  }, [playersQuery.data, watchlistDetailsQuery.data?.playerIds])
-
-  const playerOptions = useMemo(
-    () => [
-      { value: "", label: "Choose a player" },
-      ...availablePlayers.map((player) => ({
-        value: player._id,
-        label: `${player.name} (${player.currentClub || player.country})`,
-      })),
-    ],
-    [availablePlayers],
+  const takenIds = useMemo(
+    () => new Set(watchlistDetailsQuery.data?.playerIds),
+    [watchlistDetailsQuery.data?.playerIds],
+  )
+  const candidateIds = useMemo(
+    () => new Set(candidatesQuery.data?.map((candidate) => candidate.playerId)),
+    [candidatesQuery.data],
   )
 
   const canCreate = newName.trim().length > 0
   const canUpdate = Boolean(selectedWatchlist && editName.trim())
-  const canAddPlayer = Boolean(selectedWatchlist && selectedPlayerId)
 
   const handleCreateWatchlist = (event: FormEvent) => {
     event.preventDefault()
@@ -176,14 +180,6 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
     updateWatchlistMutation.mutate({
       watchlistId: selectedWatchlist._id,
       payload: { name: editName.trim(), description: editDescription.trim() },
-    })
-  }
-
-  const handleAddPlayer = () => {
-    if (!selectedWatchlist || !selectedPlayerId) return
-    addPlayerMutation.mutate({
-      watchlistId: selectedWatchlist._id,
-      playerId: selectedPlayerId,
     })
   }
 
@@ -348,16 +344,21 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
                     {selectedWatchlist.players.length !== 1 ? "s" : ""}
                   </Text>
                 </div>
-                <Button
-                  type="button"
-                  onClick={() => setIsDeleteDialogOpen(true)}
-                  variant="outline"
-                  className="text-[#b42230] hover:bg-[#fff5f6]"
-                  disabled={deleteWatchlistMutation.isPending}
-                >
-                  <OutlineIcons.TrashIcon className="h-4 w-4" aria-hidden="true" />
-                  Delete board
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    onClick={() => setIsDeleteDialogOpen(true)}
+                    variant="outline"
+                    className="text-[#b42230] hover:bg-[#fff5f6]"
+                    disabled={deleteWatchlistMutation.isPending}
+                  >
+                    <OutlineIcons.TrashIcon className="h-4 w-4" aria-hidden="true" />
+                    Delete board
+                  </Button>
+                  <Button onClick={() => setIsPickerOpen(true)}>
+                    <OutlineIcons.PlusIcon className="h-4 w-4" aria-hidden="true" />
+                    Add players
+                  </Button>
+                </div>
               </div>
 
               <details className="group rounded-[9px] border border-stone-200 open:pb-4">
@@ -395,32 +396,6 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
                 </form>
               </details>
 
-              <div>
-                <label className="mb-2 block text-sm font-semibold">Add player</label>
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <div className="w-full">
-                    <Select
-                      value={selectedPlayerId}
-                      onValueChange={setSelectedPlayerId}
-                      options={playerOptions}
-                      placeholder="Choose a Player…"
-                      ariaLabel="Choose a player to add"
-                    />
-                  </div>
-                  <Button
-                    type="button"
-                    onClick={handleAddPlayer}
-                    variant="outline"
-                    fullWidth
-                    className="sm:w-auto"
-                    disabled={!canAddPlayer}
-                  >
-                    <OutlineIcons.PlusIcon className="h-4 w-4" aria-hidden="true" />
-                    Add player
-                  </Button>
-                </div>
-              </div>
-
               {selectedWatchlist.players.length === 0 ? (
                 <StatusState
                   tone="empty"
@@ -435,14 +410,14 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
                     label={`Players on ${selectedWatchlist.name}`}
                     extraColumn={{
                       wide: true,
-                      header: "Order",
+                      header: "Actions",
                       render: (player) => {
                         const index = selectedWatchlist.players.findIndex(
                           (p) => p._id === player._id,
                         )
                         const name = player.name
                         return (
-                          <div className="flex items-center gap-0.5">
+                          <div className="flex flex-wrap items-center gap-0.5">
                             <Button
                               type="button"
                               onClick={() => movePlayer(index, -1)}
@@ -473,6 +448,21 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
                             >
                               <OutlineIcons.XMarkIcon className="h-4 w-4" aria-hidden="true" />
                             </Button>
+                            {candidateIds.has(player._id) ? (
+                              <Chip tone="success" size="xs">
+                                In recruitment
+                              </Chip>
+                            ) : (
+                              <Button
+                                size="xs"
+                                variant="outline"
+                                disabled={!candidatesQuery.isSuccess || pipeline.create.isPending}
+                                aria-label={`Recruit ${name}`}
+                                onClick={() => startRecruiting(player._id)}
+                              >
+                                Recruit
+                              </Button>
+                            )}
                           </div>
                         )
                       },
@@ -484,6 +474,16 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
           )}
         </Panel>
       </div>
+
+      <PlayerPicker
+        open={isPickerOpen}
+        onOpenChange={setIsPickerOpen}
+        title={`Add to ${selectedWatchlistName}`}
+        description="New players go to the end of the board."
+        takenIds={takenIds}
+        onAdd={(playerId) => addPlayerToWatchlist({ watchlistId: selectedWatchlistId, playerId })}
+        onAdded={() => invalidateWatchlistQueries(selectedWatchlistId)}
+      />
 
       <ConfirmDialog
         open={isDeleteDialogOpen}

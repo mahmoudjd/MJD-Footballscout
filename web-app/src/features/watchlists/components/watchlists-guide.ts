@@ -16,7 +16,7 @@ export const watchlistGuideSections: GuideSection[] = [
     label: "2. Manage",
     description: "Edit board details and maintain your selected players.",
     points: [
-      "Use Add player to include players not in the board.",
+      "Use Add players to search and add several players at once.",
       "Remove players that no longer fit your strategy.",
       "Save edits to keep name and description updated.",
     ],
@@ -27,7 +27,7 @@ export const watchlistGuideSections: GuideSection[] = [
     description: "Reorder players to keep your priority list current.",
     points: [
       "Move players up/down to update scouting priority.",
-      "Top entries should represent next actions.",
+      "Use Recruit to start the recruitment process for a player.",
       "Delete board only when it is no longer needed.",
     ],
   },
