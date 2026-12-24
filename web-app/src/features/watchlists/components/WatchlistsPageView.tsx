@@ -66,23 +66,14 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
   const pipeline = useRecruitmentPipelineMutations()
   const watchlists = useMemo(() => watchlistsQuery.data ?? [], [watchlistsQuery.data])
 
-  const invalidateWatchlistQueries = async (watchlistId?: string) => {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: queryKeys.watchlists.all }),
-      ...(watchlistId
-        ? [
-            queryClient.invalidateQueries({
-              queryKey: queryKeys.watchlists.detail(watchlistId),
-            }),
-          ]
-        : []),
-    ])
-  }
+  // The key of the list is also the start of every detail key, so this covers both.
+  const invalidateWatchlistQueries = () =>
+    queryClient.invalidateQueries({ queryKey: queryKeys.watchlists.all })
 
   const createWatchlistMutation = useMutation({
     mutationFn: createWatchlist,
     onSuccess: async (created) => {
-      await invalidateWatchlistQueries(created._id)
+      await invalidateWatchlistQueries()
       setSelectedWatchlistId(created._id)
       setNewName("")
       setNewDescription("")
@@ -94,7 +85,7 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
   const updateWatchlistMutation = useMutation({
     mutationFn: updateWatchlist,
     onSuccess: async () => {
-      await invalidateWatchlistQueries(selectedWatchlistId)
+      await invalidateWatchlistQueries()
       toast.success("Watchlist updated")
     },
     onError: () => toast.error("Failed to update watchlist"),
@@ -102,9 +93,13 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
 
   const deleteWatchlistMutation = useMutation({
     mutationFn: deleteWatchlist,
-    onSuccess: async () => {
-      await invalidateWatchlistQueries(selectedWatchlistId)
-      setSelectedWatchlistId("")
+    onSuccess: async (_data, { watchlistId }) => {
+      // Leave the deleted list first, or its details would be requested again.
+      const remaining = watchlists.filter((list) => list._id !== watchlistId)
+      const next = remaining.find((list) => list._id === initialList) ?? remaining[0]
+      setSelectedWatchlistId(next?._id ?? "")
+      queryClient.setQueryData(queryKeys.watchlists.all, remaining)
+      await queryClient.invalidateQueries({ queryKey: queryKeys.watchlists.all, exact: true })
       toast.success("Watchlist deleted")
     },
     onError: () => toast.error("Failed to delete watchlist"),
@@ -129,7 +124,7 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
   const removePlayerMutation = useMutation({
     mutationFn: removePlayerFromWatchlist,
     onSuccess: async () => {
-      await invalidateWatchlistQueries(selectedWatchlistId)
+      await invalidateWatchlistQueries()
       toast.success("Player removed")
     },
     onError: () => toast.error("Failed to remove player"),
@@ -499,7 +494,7 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
         description="New players go to the end of the board."
         takenIds={takenIds}
         onAdd={(playerId) => addPlayerToWatchlist({ watchlistId: selectedWatchlistId, playerId })}
-        onAdded={() => invalidateWatchlistQueries(selectedWatchlistId)}
+        onAdded={() => invalidateWatchlistQueries()}
       />
 
       <ConfirmDialog

@@ -32,10 +32,7 @@ export function AddToWatchlistMenu({
   const addPlayer = useMutation({
     mutationFn: addPlayerToWatchlist,
     onSuccess: async (watchlist) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.watchlists.all }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.watchlists.detail(watchlist._id) }),
-      ])
+      await queryClient.invalidateQueries({ queryKey: queryKeys.watchlists.all })
       toast.success(`Added to ${watchlist.name}`)
     },
     onError: () => toast.error("The player could not be added to the watchlist."),
