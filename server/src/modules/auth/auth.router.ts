@@ -265,11 +265,12 @@ export default function createAuthRouter(context: AppContext) {
     const normalizedRecoveryCode = code.trim().toUpperCase();
     for (const hash of user.mfaRecoveryCodeHashes || []) {
       if (await bcrypt.compare(normalizedRecoveryCode, hash)) {
-        await context.users.updateOne(
-          { _id: user._id },
+        // Only the request that removes the code may use it: parallel ones find it gone.
+        const { modifiedCount } = await context.users.updateOne(
+          { _id: user._id, mfaRecoveryCodeHashes: hash },
           { $pull: { mfaRecoveryCodeHashes: hash } },
         );
-        return true;
+        return modifiedCount === 1;
       }
     }
     return false;
