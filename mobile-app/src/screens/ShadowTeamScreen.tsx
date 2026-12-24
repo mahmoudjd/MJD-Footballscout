@@ -2,7 +2,13 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
-import { createShadowTeam, deleteShadowTeam, getShadowTeam, getShadowTeams, updateShadowTeam } from "@/src/apiServices";
+import {
+  createShadowTeam,
+  deleteShadowTeam,
+  getShadowTeam,
+  getShadowTeams,
+  updateShadowTeam,
+} from "@/src/api/shadowTeams";
 import AppSelect from "@/src/components/ui/AppSelect";
 import AppButton from "@/src/components/ui/AppButton";
 import FormationBoard from "@/src/components/shadow/FormationBoard";

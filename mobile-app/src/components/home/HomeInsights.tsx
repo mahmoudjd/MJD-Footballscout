@@ -12,7 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import Colors from "@/src/constants/Colors";
 import { AppContext } from "@/src/context/AppContext";
-import { getPlayersHighlights, getPlayersStats } from "@/src/apiServices";
+import { getPlayersHighlights, getPlayersStats } from "@/src/api/players";
 import {
   PlayerHighlightsResponse,
   PlayerStatsResponse,

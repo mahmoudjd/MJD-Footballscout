@@ -17,7 +17,12 @@ import { AppContext } from "@/src/context/AppContext";
 import Colors from "@/src/constants/Colors";
 import SearchField from "@/src/components/SearchField";
 import { convert } from "@/src/convert";
-import { getAllPlayers, getSearchNotice, saveSearchedPlayer, searchPlayers } from "@/src/apiServices";
+import {
+  getAllPlayers,
+  getSearchNotice,
+  saveSearchedPlayer,
+  searchPlayers,
+} from "@/src/api/players";
 import ScreenContainer from "@/src/components/ui/ScreenContainer";
 import { useAuth } from "@/src/context/AuthContext";
 import { runAuthorizedRequest } from "@/src/utils/runAuthorizedRequest";

@@ -5,7 +5,7 @@ import { PlayerType } from "@/src/data/Types";
 import PlayerProfile from "@/src/components/PlayerProfile";
 import Colors from "@/src/constants/Colors";
 import { AppContext } from "@/src/context/AppContext";
-import { fetchPlayer } from "@/src/apiServices";
+import { fetchPlayer } from "@/src/api/players";
 import { useAuth } from "@/src/context/AuthContext";
 import LoadingState from "@/src/components/ui/LoadingState";
 import AuthRequiredState from "@/src/components/ui/AuthRequiredState";

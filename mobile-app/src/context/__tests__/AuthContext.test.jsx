@@ -1,11 +1,11 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { AuthProvider, useAuth } from "@/src/context/AuthContext";
-import { ApiError, loginUser, refreshAccessToken } from "@/src/apiServices";
+import { loginUser, refreshAccessToken } from "@/src/api/auth";
+import { ApiError } from "@/src/api/client";
 import { loadAuthSession, saveAuthSession } from "@/src/utils/authSessionStorage";
 
-jest.mock("@/src/apiServices", () => ({
-  ApiError: jest.requireActual("@/src/apiServices").ApiError,
+jest.mock("@/src/api/auth", () => ({
   loginUser: jest.fn(),
   refreshAccessToken: jest.fn(),
 }));

@@ -1,4 +1,4 @@
-import { ApiError } from "@/src/apiServices";
+import { ApiError } from "@/src/api/client";
 import { AuthSession } from "@/src/data/Types";
 
 type RunAuthorizedRequestOptions<T> = {

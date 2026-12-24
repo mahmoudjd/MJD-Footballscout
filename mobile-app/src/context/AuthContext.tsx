@@ -1,6 +1,13 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AuthResponse, AuthSession, LoginInput } from "@/src/data/Types";
-import { ApiError, googleLoginUser, loginUser, refreshAccessToken, registerUser, revokeSession } from "@/src/apiServices";
+import {
+  googleLoginUser,
+  loginUser,
+  refreshAccessToken,
+  registerUser,
+  revokeSession,
+} from "@/src/api/auth";
+import { ApiError } from "@/src/api/client";
 import { loadAuthSession, saveAuthSession } from "@/src/utils/authSessionStorage";
 
 const SESSION_TTL_MS = 60 * 60 * 1000;
@@ -50,6 +57,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [isAuthReady, setIsAuthReady] = useState(false);
   const [isAuthLoading, setIsAuthLoading] = useState(false);
+  // A slow request may refresh from an older render; it must not reuse the replaced token.
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
   const refreshInFlightRef = useRef<Promise<AuthSession | null> | null>(null);
 
   useEffect(() => {
@@ -159,7 +169,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return refreshInFlightRef.current;
     }
 
-    const currentSession = session;
+    const currentSession = sessionRef.current;
     if (!currentSession?.refreshToken) return null;
 
     refreshInFlightRef.current = (async () => {

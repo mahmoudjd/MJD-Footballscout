@@ -14,10 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import Colors from "@/src/constants/Colors";
 import { AppContext } from "@/src/context/AppContext";
 import { useAuth } from "@/src/context/AuthContext";
-import {
-  comparePlayers,
-  getAllPlayers,
-} from "@/src/apiServices";
+import { comparePlayers, getAllPlayers } from "@/src/api/players";
 import {
   ComparePlayersResponse,
   PlayerType,

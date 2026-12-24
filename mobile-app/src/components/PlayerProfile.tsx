@@ -43,7 +43,7 @@ import {
   getPlayerReports,
   updatePlayer,
   upsertPlayerReport,
-} from "../apiServices";
+} from "@/src/api/players";
 import { useAuth } from "../context/AuthContext";
 import { runAuthorizedRequest } from "@/src/utils/runAuthorizedRequest";
 import AppBackground from "@/src/components/ui/AppBackground";

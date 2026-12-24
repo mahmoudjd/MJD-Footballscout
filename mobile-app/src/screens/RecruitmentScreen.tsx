@@ -6,9 +6,9 @@ import {
   createRecruitmentCandidate,
   deleteRecruitmentCandidate,
   getRecruitmentCandidates,
-  getWatchlists,
   updateRecruitmentCandidate,
-} from "@/src/apiServices";
+} from "@/src/api/recruitment";
+import { getWatchlists } from "@/src/api/watchlists";
 import PlayerPicker from "@/src/components/PlayerPicker";
 import AppSelect from "@/src/components/ui/AppSelect";
 import AppButton from "@/src/components/ui/AppButton";

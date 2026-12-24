@@ -7,7 +7,7 @@ import Colors from "@/src/constants/Colors";
 import { AppContext } from "@/src/context/AppContext";
 import { useAuth } from "@/src/context/AuthContext";
 import { getGoogleLoginConfigurationError, isGoogleLoginConfigured, requestGoogleIdToken } from "@/src/utils/googleAuth";
-import { ApiError } from "@/src/apiServices";
+import { ApiError } from "@/src/api/client";
 import AuthScreenCard from "@/src/components/auth/AuthScreenCard";
 
 function resolveCallbackUrl(rawValue: unknown) {
