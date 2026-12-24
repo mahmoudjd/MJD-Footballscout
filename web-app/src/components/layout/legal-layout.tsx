@@ -31,12 +31,12 @@ export function LegalLayout({
         <header>
           <h1 className="text-4xl lg:text-5xl">{title}</h1>
           <p className="mt-3 text-sm text-stone-500">Last updated: {updated}</p>
-          {intro ? <p className="mt-4 text-[#39455a]">{intro}</p> : null}
+          {intro ? <p className="mt-4 text-stone-700">{intro}</p> : null}
         </header>
 
         <div
           className={[
-            "mt-6 text-[#39455a]",
+            "mt-6 text-stone-700",
             "[&_p]:mt-4",
             "[&_h2]:mt-[1.7em] [&_h2]:mb-[0.6em] [&_h2]:text-emerald-950",
             "[&_h3]:mt-4 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-emerald-950",

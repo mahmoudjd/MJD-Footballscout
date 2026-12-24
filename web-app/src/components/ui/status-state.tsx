@@ -12,12 +12,12 @@ interface StatusStateProps {
 }
 
 const toneStyles: Record<NonNullable<StatusStateProps["tone"]>, string> = {
-  error: "border-[#f3c6cc] bg-[#fff5f6] text-[#9e2433]",
+  error: "border-danger-border bg-danger-subtle text-danger-strong",
   empty: "border-stone-200 bg-white text-emerald-950",
 }
 
 const toneIconStyles: Record<NonNullable<StatusStateProps["tone"]>, string> = {
-  error: "bg-[#ffe8eb] text-[#b42230]",
+  error: "bg-danger-soft text-danger",
   empty: "bg-emerald-50 text-emerald-700",
 }
 

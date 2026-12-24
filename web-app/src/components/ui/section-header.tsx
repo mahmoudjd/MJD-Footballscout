@@ -43,7 +43,7 @@ export function SectionHeader({
               <span
                 className={cn(
                   "inline-flex rounded-md px-2 py-1 text-xs font-bold tabular-nums",
-                  glass ? "bg-white/20 text-white" : "bg-[#e3f6eb] text-[#00673e]",
+                  glass ? "bg-white/20 text-white" : "bg-lime-100 text-emerald-700",
                 )}
               >
                 {badge}

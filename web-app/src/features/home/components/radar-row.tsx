@@ -20,7 +20,7 @@ import { AddToWatchlistMenu } from "@/features/watchlists/components/add-to-watc
 const cardWidthClassName = "w-[200px] shrink-0"
 
 const arrowClassName =
-  "disabled:opacity-40 inline-flex h-10 w-10 items-center justify-center rounded-lg text-stone-500 transition-colors hover:bg-emerald-50 hover:text-emerald-950 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+  "disabled:opacity-40 inline-flex h-10 w-10 items-center justify-center rounded-lg text-stone-500 transition-colors hover:bg-emerald-50 hover:text-emerald-950 focus-visible:outline-3 focus-visible:outline-focus"
 
 /**
  * docs/web-design-v2 `index.html` "On the radar": a user-driven row of the
@@ -121,7 +121,7 @@ export function RadarRow() {
                 >
                   <Link
                     href={`/players/${player._id}`}
-                    className="group block rounded-xl focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3888fa]"
+                    className="group focus-visible:outline-focus block rounded-xl focus-visible:outline-3 focus-visible:outline-offset-3"
                   >
                     <PlayerPortrait
                       image={player.image}
@@ -137,7 +137,7 @@ export function RadarRow() {
                         {toText(player.currentClub, "Free agent")} ·{" "}
                         {normalizePosition(player.position)}
                       </span>
-                      <span className="mt-2 inline-block max-w-[calc(100%-40px)] truncate rounded-[5px] bg-[#e3f6eb] px-2 py-0.5 text-[12px] font-bold text-[#00673e] tabular-nums">
+                      <span className="mt-2 inline-block max-w-[calc(100%-40px)] truncate rounded-[5px] bg-lime-100 px-2 py-0.5 text-[12px] font-bold text-emerald-700 tabular-nums">
                         {player.elo > 0
                           ? `ELO ${formatElo(player.elo)}`
                           : formatMarketValue(player.value, player.currency)}

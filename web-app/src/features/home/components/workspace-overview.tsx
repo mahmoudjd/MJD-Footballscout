@@ -36,7 +36,7 @@ function OverviewCard({
         </Text>
         <Link
           href={href}
-          className="inline-flex min-h-[30px] items-center gap-1.5 text-[13px] font-semibold text-emerald-700 underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+          className="focus-visible:outline-focus inline-flex min-h-[30px] items-center gap-1.5 text-[13px] font-semibold text-emerald-700 underline-offset-4 hover:underline focus-visible:outline-3"
         >
           Open
           <OutlineIcons.ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
@@ -67,7 +67,7 @@ function OverviewCard({
 }
 
 const rowClassName =
-  "flex min-h-14 items-center justify-between gap-3 rounded-[9px] px-3 py-2 transition-colors hover:bg-emerald-50 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+  "flex min-h-14 items-center justify-between gap-3 rounded-[9px] px-3 py-2 transition-colors hover:bg-emerald-50 focus-visible:outline-3 focus-visible:outline-focus"
 
 /** Signed-in shortcuts into the user's own lists and recruitment pipeline (docs/web-design-v2 `index.html` `.two`). */
 export function WorkspaceOverview() {

@@ -34,7 +34,7 @@ export const BrandMark = ({ className }: { className?: string }) => (
 )
 
 const toolIconClassName =
-  "inline-flex h-10 w-10 items-center justify-center rounded-full text-emerald-950 transition-colors hover:bg-emerald-50 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+  "inline-flex h-10 w-10 items-center justify-center rounded-full text-emerald-950 transition-colors hover:bg-emerald-50 focus-visible:outline-3 focus-visible:outline-focus"
 
 const Header = () => {
   const search = useRef<HTMLInputElement>(null)
@@ -76,7 +76,7 @@ const Header = () => {
         <Link
           href="/"
           aria-label="MJD Football Scout"
-          className="flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+          className="focus-visible:outline-focus flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-3"
         >
           <BrandMark className="h-[34px] w-8 text-emerald-700 lg:h-[39px] lg:w-9" />
           <span className="font-display text-[26px] leading-none font-bold tracking-[-0.04em] whitespace-nowrap uppercase lg:text-[30px]">
@@ -93,7 +93,7 @@ const Header = () => {
                 href={resolveNavHref(link, isAuthed)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex items-center text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-3 focus-visible:outline-[#3888fa]",
+                  "focus-visible:outline-focus relative inline-flex items-center text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-3",
                   active
                     ? "text-emerald-600 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-emerald-600"
                     : "text-stone-600 hover:text-emerald-600",
@@ -156,7 +156,7 @@ const Header = () => {
                   <button
                     type="button"
                     aria-label={`${userName} • My account`}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-[13px] font-bold text-emerald-800 transition-colors hover:bg-emerald-200 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3888fa]"
+                    className="focus-visible:outline-focus inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-[13px] font-bold text-emerald-800 transition-colors hover:bg-emerald-200 focus-visible:outline-3 focus-visible:outline-offset-3"
                   >
                     {userInitials}
                   </button>

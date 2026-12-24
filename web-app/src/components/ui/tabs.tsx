@@ -51,7 +51,7 @@ export function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex min-h-11 shrink-0 touch-manipulation items-center justify-center gap-2 border-b-[3px] px-0 pt-3 pb-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-[#3888fa]",
+        "focus-visible:outline-focus inline-flex min-h-11 shrink-0 touch-manipulation items-center justify-center gap-2 border-b-[3px] px-0 pt-3 pb-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-3 focus-visible:-outline-offset-3",
         triggerToneClasses[tone],
         className,
       )}

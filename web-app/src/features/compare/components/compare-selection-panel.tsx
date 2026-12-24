@@ -105,7 +105,7 @@ export function CompareSelectionPanel({
         />
       </div>
 
-      <div className="rounded-[9px] border border-stone-200 bg-[#f5f7f6] p-3">
+      <div className="rounded-[9px] border border-stone-200 bg-stone-50 p-3">
         {selectedIds.length === 0 ? (
           <Text as="p" tone="muted">
             No players selected.

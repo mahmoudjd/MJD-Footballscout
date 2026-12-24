@@ -35,12 +35,16 @@ export function SkillRadar({ attributes }: { attributes: ScoredAttribute[] }) {
       className="mx-auto w-full max-w-[380px] text-stone-500"
     >
       {RINGS.map((ring) => (
-        <polygon key={ring} points={polygon(() => RADIUS * ring)} fill="none" stroke="#dce1ea" />
+        <polygon
+          key={ring}
+          points={polygon(() => RADIUS * ring)}
+          fill="none"
+          className="stroke-stone-200"
+        />
       ))}
       <polygon
         points={polygon((index) => (RADIUS * attributes[index].score) / 100)}
-        fill="#31c79748"
-        stroke="#068062"
+        className="fill-lime-500/28 stroke-emerald-600"
         strokeWidth={2}
       />
       {attributes.map((attribute, index) => {

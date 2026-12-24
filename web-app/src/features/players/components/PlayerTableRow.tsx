@@ -72,7 +72,7 @@ const PlayerTableRow = memo(
       <tr
         {...dragProps}
         className={cn(
-          "transition-colors hover:bg-[#f7fbf9]",
+          "transition-colors hover:bg-stone-50",
           dragProps && "cursor-grab active:cursor-grabbing",
           isDropTarget && "bg-emerald-50 outline-2 -outline-offset-2 outline-emerald-700",
         )}
@@ -87,7 +87,7 @@ const PlayerTableRow = memo(
         <td className={`${cell} ${rank !== undefined ? "" : "pl-3"}`}>
           <Link
             href={profileHref}
-            className="grid max-w-[14rem] min-w-0 grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-1.5 rounded-lg focus-visible:outline-3 focus-visible:outline-[#3888fa] sm:max-w-[18rem] @[330px]:grid-cols-[2.25rem_minmax(0,1fr)] @[330px]:gap-2.5"
+            className="focus-visible:outline-focus grid max-w-[14rem] min-w-0 grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-1.5 rounded-lg focus-visible:outline-3 sm:max-w-[18rem] @[330px]:grid-cols-[2.25rem_minmax(0,1fr)] @[330px]:gap-2.5"
           >
             <PlayerPortrait
               image={player.image}
@@ -120,7 +120,7 @@ const PlayerTableRow = memo(
           {formatAge(player.age)}
         </td>
         <td className={wideExtra ? cell + " hidden @[330px]:table-cell" : cell}>
-          <span className="inline-flex rounded-[5px] bg-[#e3f6eb] px-2 py-1 text-[13px] font-bold text-[#00673e] tabular-nums">
+          <span className="inline-flex rounded-[5px] bg-lime-100 px-2 py-1 text-[13px] font-bold text-emerald-700 tabular-nums">
             {formatElo(player.elo)}
           </span>
         </td>
@@ -137,7 +137,7 @@ const PlayerTableRow = memo(
                 <Link
                   href={profileHref}
                   aria-label={`Open ${displayName}`}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-stone-500 transition-colors hover:bg-emerald-50 hover:text-emerald-950 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+                  className="focus-visible:outline-focus inline-flex h-9 w-9 items-center justify-center rounded-lg text-stone-500 transition-colors hover:bg-emerald-50 hover:text-emerald-950 focus-visible:outline-3"
                 >
                   <OutlineIcons.ChevronRightIcon className="h-[18px] w-[18px]" aria-hidden="true" />
                 </Link>
@@ -148,7 +148,7 @@ const PlayerTableRow = memo(
                   title={`Delete ${displayName}`}
                   variant="ghost"
                   size="icon-sm"
-                  className="text-[#b42230] hover:bg-[#ffe8eb] hover:text-[#b42230]"
+                  className="text-danger hover:bg-danger-soft hover:text-danger"
                   aria-label={`Delete ${displayName}`}
                 >
                   <OutlineIcons.TrashIcon className="h-[18px] w-[18px]" aria-hidden="true" />

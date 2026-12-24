@@ -16,7 +16,7 @@ export function AttributeBars({ attributes }: { attributes: AttributeType[] }) {
             <b className="tabular-nums">{attribute.score}</b>
           </div>
           <div
-            className="mt-[7px] h-[7px] overflow-hidden rounded-lg bg-[#edf0f5]"
+            className="mt-[7px] h-[7px] overflow-hidden rounded-lg bg-stone-100"
             role="progressbar"
             aria-label={`${attribute.name} score`}
             aria-valuemin={0}

@@ -85,7 +85,7 @@ export function HomeInsightsSkeleton() {
   return (
     <div className="space-y-6" role="status">
       <span className="sr-only">Loading player statistics</span>
-      <div className="grid gap-4 rounded-xl bg-[#f2f7f4] p-5 sm:grid-cols-3">
+      <div className="grid gap-4 rounded-xl bg-lime-50 p-5 sm:grid-cols-3">
         {Array.from({ length: 3 }).map((_, index) => (
           <div key={index}>
             <Skeleton className="h-3 w-24 max-w-full" />

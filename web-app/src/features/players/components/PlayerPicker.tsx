@@ -217,7 +217,7 @@ function PickerBody({
       </>
     )
     const className =
-      "flex w-full items-center gap-3 rounded-lg px-2 py-2.5 focus-within:outline-2 focus-within:outline-[#3888fa]"
+      "flex w-full items-center gap-3 rounded-lg px-2 py-2.5 focus-within:outline-2 focus-within:outline-focus"
     return (
       <li key={key}>
         {single ? (
@@ -333,7 +333,7 @@ function PickerBody({
         {single ? null : (
           <section
             aria-label="Selected players"
-            className="flex flex-col rounded-xl bg-[#f5f7f6] p-3 md:h-[46vh]"
+            className="flex flex-col rounded-xl bg-stone-50 p-3 md:h-[46vh]"
           >
             <h3 className="text-sm font-bold" aria-live="polite">
               {selected.length} selected
@@ -381,7 +381,7 @@ function PickerBody({
                 )
               })}
             </ul>
-            <div className="sticky -bottom-[23px] -mb-3 bg-[#f5f7f6] py-3">
+            <div className="sticky -bottom-[23px] -mb-3 bg-stone-50 py-3">
               {errorMessage}
               <Button
                 fullWidth

@@ -112,7 +112,7 @@ export function SearchesPanel({
                 <span
                   className={cn(
                     "rounded-full px-2 py-1 text-xs font-bold",
-                    delta > 0 ? "bg-[#e3f6eb] text-[#00673e]" : "bg-stone-100 text-stone-600",
+                    delta > 0 ? "bg-lime-100 text-emerald-700" : "bg-stone-100 text-stone-600",
                   )}
                 >
                   {delta > 0 ? `+${delta} new` : `${count} matches`}

@@ -43,7 +43,7 @@ function metricCardValueClass(highlighted: boolean) {
   return cn(
     "rounded-md border px-2 py-1",
     highlighted
-      ? "border-[#bfe6cf] bg-[#e3f6eb] text-[#00673e]"
+      ? "border-emerald-200 bg-lime-100 text-emerald-700"
       : "border-stone-200 text-stone-700",
   )
 }
@@ -51,7 +51,7 @@ function metricCardValueClass(highlighted: boolean) {
 function metricTableCellClass(highlighted: boolean) {
   return cn(
     "px-3 py-2",
-    highlighted ? "bg-[#e3f6eb] font-semibold text-[#00673e]" : "text-stone-700",
+    highlighted ? "bg-lime-100 font-semibold text-emerald-700" : "text-stone-700",
   )
 }
 

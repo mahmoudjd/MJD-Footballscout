@@ -12,7 +12,7 @@ export function SectionIntro({
   const danger = tone === "danger"
   return (
     <div className="min-w-0">
-      <Text as="h2" variant="h2" className={danger ? "text-[#9e2433]" : undefined}>
+      <Text as="h2" variant="h2" className={danger ? "text-danger-strong" : undefined}>
         {title}
       </Text>
       <Text as="p" variant="body" tone="muted" className="mt-2 max-w-2xl">

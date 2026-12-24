@@ -11,7 +11,7 @@ const formatDate = (value: Date | string) => dateFormatter.format(new Date(value
 const formatDelta = (value: number) => (value > 0 ? `+${value}` : `${value}`)
 
 const alertToneClasses = {
-  high: "border-[#f3c6cc] bg-[#fff5f6] text-[#9e2433]",
+  high: "border-danger-border bg-danger-subtle text-danger-strong",
   medium: "border-amber-200 bg-amber-50 text-amber-900",
   low: "border-stone-200 bg-stone-50 text-emerald-950",
 } as const
@@ -59,7 +59,7 @@ export default function PlayerHistory({ playerId }: { playerId: string }) {
                         <span
                           className={cn(
                             "mr-2 text-xs",
-                            delta > 0 ? "text-emerald-700" : "text-[#b42230]",
+                            delta > 0 ? "text-emerald-700" : "text-danger",
                           )}
                         >
                           {formatDelta(delta)}
@@ -69,7 +69,7 @@ export default function PlayerHistory({ playerId }: { playerId: string }) {
                     </span>
                   </div>
                   <div
-                    className="mt-[7px] h-[7px] overflow-hidden rounded-lg bg-[#edf0f5]"
+                    className="mt-[7px] h-[7px] overflow-hidden rounded-lg bg-stone-100"
                     aria-hidden="true"
                   >
                     <div

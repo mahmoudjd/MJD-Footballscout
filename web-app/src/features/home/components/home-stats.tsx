@@ -49,7 +49,7 @@ export function HomeStats({ signedIn }: { signedIn: boolean }) {
           <SquadPreview />
         </div>
       ) : null}
-      <div className="grid grid-cols-1 gap-x-8 gap-y-4 rounded-xl bg-[#f2f7f4] px-[26px] py-[22px] sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-8 gap-y-4 rounded-xl bg-lime-50 px-[26px] py-[22px] sm:grid-cols-3">
         {figures.map((figure) => (
           <div key={figure.label}>
             <small className="block text-[13px] text-stone-500">{figure.label}</small>

@@ -32,11 +32,11 @@ function FitResults({
         <Link
           key={player._id}
           href={`/players/${player._id}`}
-          className="rounded-xl border border-stone-200 bg-white p-3 transition-[border-color,background-color] hover:border-emerald-600 hover:bg-[#ebf6f0] focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+          className="focus-visible:outline-focus rounded-xl border border-stone-200 bg-white p-3 transition-[border-color,background-color] hover:border-emerald-600 hover:bg-emerald-50 focus-visible:outline-3"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="truncate font-bold text-emerald-950">{player.name}</span>
-            <span className="inline-flex rounded-[5px] bg-[#e3f6eb] px-2 py-1 text-[13px] font-bold text-[#00673e] tabular-nums">
+            <span className="inline-flex rounded-[5px] bg-lime-100 px-2 py-1 text-[13px] font-bold text-emerald-700 tabular-nums">
               {score}%
             </span>
           </div>

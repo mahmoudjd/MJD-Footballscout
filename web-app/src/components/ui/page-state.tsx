@@ -32,7 +32,7 @@ export function PageState({
       )}
     >
       <Icon
-        className={cn("h-14 w-14", tone === "error" ? "text-[#b42230]" : "text-emerald-600")}
+        className={cn("h-14 w-14", tone === "error" ? "text-danger" : "text-emerald-600")}
         aria-hidden="true"
       />
       <Heading className="text-4xl lg:text-5xl">{title}</Heading>

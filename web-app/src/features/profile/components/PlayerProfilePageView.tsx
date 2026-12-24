@@ -82,7 +82,7 @@ const profileTabs: Array<[ProfileTab, string]> = [
 ]
 
 const textLinkClassName =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-emerald-700 hover:text-emerald-800 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+  "inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-emerald-700 hover:text-emerald-800 focus-visible:outline-3 focus-visible:outline-focus"
 
 export function PlayerProfilePageView({ playerId }: PlayerProfilePageViewProps) {
   const router = useRouter()

@@ -12,14 +12,14 @@ interface ChipProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const toneClasses: Record<ChipTone, string> = {
-  slate: "bg-[#eef4f1] text-[#485550]",
+  slate: "bg-stone-100 text-stone-600",
   cyan: "bg-sky-50 text-sky-700",
-  emerald: "bg-[#e3f6eb] text-[#00673e]",
+  emerald: "bg-lime-100 text-emerald-700",
   amber: "bg-amber-50 text-amber-800",
   violet: "bg-indigo-50 text-indigo-700",
   rose: "bg-rose-50 text-rose-700",
-  danger: "bg-[#ffe8eb] text-[#b42230]",
-  success: "bg-[#e3f6eb] text-[#00673e]",
+  danger: "bg-danger-soft text-danger",
+  success: "bg-lime-100 text-emerald-700",
   neutral: "border-stone-200 bg-white text-stone-600",
 }
 

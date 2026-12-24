@@ -223,7 +223,7 @@ export default function ScoutingReports({ playerId }: ScoutingReportsProps) {
                     type="button"
                     onClick={() => setDeleteDialogOpen(true)}
                     variant="outline"
-                    className="text-[#b42230] hover:bg-[#fff5f6]"
+                    className="text-danger hover:bg-danger-subtle"
                     disabled={isMutating}
                   >
                     <OutlineIcons.TrashIcon className="h-4 w-4" aria-hidden="true" />
