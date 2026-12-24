@@ -73,18 +73,11 @@ export function createFeatureRequestLogger(feature: string): RequestHandler {
   };
 }
 
-export function logFeatureError(
-  feature: string,
-  operation: string,
-  req: Request,
-  error: unknown,
-  status: number,
-) {
+export function logRequestError(req: Request, error: unknown, status: number) {
   writeLog(
     status,
-    `[${feature}] operation failed ${JSON.stringify({
+    `[server] request failed ${JSON.stringify({
       requestId: resRequestId(req),
-      operation,
       method: req.method,
       path: getRequestPath(req),
       status,

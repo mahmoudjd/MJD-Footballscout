@@ -11,9 +11,7 @@ import {
   updatePlayerFromWebSites,
 } from "./players.controller";
 import { AppContext } from "../../context/types";
-import logger from "../../logger/logger";
 import { createActiveAuthMiddleware } from "../../middleware/auth-middleware";
-import { handleControllerError } from "../../middleware/controller-error-handler";
 import { createFeatureRequestLogger } from "../../middleware/feature-request-logger";
 import {
   comparePlayers,
@@ -51,60 +49,37 @@ const createPlayersRouter = (context: AppContext) => {
   const refreshRateLimiter = createRateLimiter({ windowMs: 10 * 60 * 1000, max: 30 });
 
   router.get("/players", async (req: Request, res: Response) => {
-    try {
-      const players = await getPlayers(context);
-      res.status(200).json(players);
-    } catch (error) {
-      logger.error("Failed to get players: ", error);
-      res.status(500).json({ error: "Internal server error" });
-    }
+    const players = await getPlayers(context);
+    res.status(200).json(players);
   });
 
   router.get("/players/stats", async (_req: Request, res: Response) => {
-    try {
-      const stats = await getPlayersStats(context);
-      res.status(200).json(stats);
-    } catch (error) {
-      logger.error("Failed to get players stats: ", error);
-      res.status(500).json({ error: "Internal server error" });
-    }
+    const stats = await getPlayersStats(context);
+    res.status(200).json(stats);
   });
 
   router.get("/players/highlights", async (_req: Request, res: Response) => {
-    try {
-      const highlights = await getPlayersHighlights(context);
-      res.status(200).json(highlights);
-    } catch (error) {
-      logger.error("Failed to get players highlights: ", error);
-      res.status(500).json({ error: "Internal server error" });
-    }
+    const highlights = await getPlayersHighlights(context);
+    res.status(200).json(highlights);
   });
 
   router.get("/players/advanced", async (req: Request, res: Response) => {
-    try {
-      const result = await getAdvancedPlayers(
-        context,
-        req.query as Record<string, unknown>,
-      );
-      return res.status(200).json(result);
-    } catch (error) {
-      return handleControllerError("players", "advanced", error, req, res);
-    }
+    const result = await getAdvancedPlayers(
+      context,
+      req.query as Record<string, unknown>,
+    );
+    return res.status(200).json(result);
   });
 
   router.get(
     "/players/compare",
     activeAuthMiddleware,
     async (req: Request, res: Response) => {
-      try {
-        const comparison = await comparePlayers(
-          context,
-          req.query as Record<string, unknown>,
-        );
-        return res.status(200).json(comparison);
-      } catch (error) {
-        return handleControllerError("players", "compare", error, req, res);
-      }
+      const comparison = await comparePlayers(
+        context,
+        req.query as Record<string, unknown>,
+      );
+      return res.status(200).json(comparison);
     },
   );
 
@@ -112,15 +87,11 @@ const createPlayersRouter = (context: AppContext) => {
     "/players/compare",
     activeAuthMiddleware,
     async (req: Request, res: Response) => {
-      try {
-        const comparison = await comparePlayers(
-          context,
-          req.body as Record<string, unknown>,
-        );
-        return res.status(200).json(comparison);
-      } catch (error) {
-        return handleControllerError("players", "compare", error, req, res);
-      }
+      const comparison = await comparePlayers(
+        context,
+        req.body as Record<string, unknown>,
+      );
+      return res.status(200).json(comparison);
     },
   );
 
@@ -129,12 +100,8 @@ const createPlayersRouter = (context: AppContext) => {
     "/players",
     activeAuthMiddleware,
     async (req: Request, res: Response): Promise<any> => {
-      try {
-        const player = await createPlayer(context, req.body?.data);
-        return res.status(200).json(player);
-      } catch (error) {
-        return handleControllerError("players", "create", error, req, res);
-      }
+      const player = await createPlayer(context, req.body?.data);
+      return res.status(200).json(player);
     },
   );
 
@@ -142,16 +109,12 @@ const createPlayersRouter = (context: AppContext) => {
     "/players/:id/history",
     activeAuthMiddleware,
     async (req: Request, res: Response): Promise<any> => {
-      try {
-        const history = await getPlayerHistory(
-          context,
-          getRouteParam(req.params.id),
-          req.query as Record<string, unknown>,
-        );
-        return res.status(200).json(history);
-      } catch (error) {
-        return handleControllerError("players", "get-history", error, req, res);
-      }
+      const history = await getPlayerHistory(
+        context,
+        getRouteParam(req.params.id),
+        req.query as Record<string, unknown>,
+      );
+      return res.status(200).json(history);
     },
   );
 
@@ -159,16 +122,12 @@ const createPlayersRouter = (context: AppContext) => {
     "/players/:id/similar",
     activeAuthMiddleware,
     async (req: Request, res: Response): Promise<any> => {
-      try {
-        const result = await findSimilarPlayers(
-          context,
-          getRouteParam(req.params.id),
-          req.query as Record<string, unknown>,
-        );
-        return res.status(200).json(result);
-      } catch (error) {
-        return handleControllerError("players", "find-similar", error, req, res);
-      }
+      const result = await findSimilarPlayers(
+        context,
+        getRouteParam(req.params.id),
+        req.query as Record<string, unknown>,
+      );
+      return res.status(200).json(result);
     },
   );
 
@@ -177,13 +136,9 @@ const createPlayersRouter = (context: AppContext) => {
     activeAuthMiddleware,
     async (req: Request, res: Response): Promise<any> => {
       const playerId = getRouteParam(req.params.id);
-      try {
-        const player = await getPlayerById(context, playerId);
-        if (!player) return res.status(404).json("not found player");
-        return res.status(200).json(player);
-      } catch (error) {
-        return handleControllerError("players", "get-detail", error, req, res);
-      }
+      const player = await getPlayerById(context, playerId);
+      if (!player) return res.status(404).json("not found player");
+      return res.status(200).json(player);
     },
   );
 
@@ -191,15 +146,11 @@ const createPlayersRouter = (context: AppContext) => {
     "/players/:id/reports",
     activeAuthMiddleware,
     async (req: Request, res: Response): Promise<any> => {
-      try {
-        const reports = await getPlayerReports(
-          context,
-          getRouteParam(req.params.id),
-        );
-        return res.status(200).json(reports);
-      } catch (error) {
-        return handleControllerError("players", "list-reports", error, req, res);
-      }
+      const reports = await getPlayerReports(
+        context,
+        getRouteParam(req.params.id),
+      );
+      return res.status(200).json(reports);
     },
   );
 
@@ -211,17 +162,13 @@ const createPlayersRouter = (context: AppContext) => {
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }
-      try {
-        const report = await upsertPlayerReport(
-          context,
-          getRouteParam(req.params.id),
-          userId,
-          req.body,
-        );
-        return res.status(201).json(report);
-      } catch (error) {
-        return handleControllerError("players", "create-report", error, req, res);
-      }
+      const report = await upsertPlayerReport(
+        context,
+        getRouteParam(req.params.id),
+        userId,
+        req.body,
+      );
+      return res.status(201).json(report);
     },
   );
 
@@ -233,17 +180,13 @@ const createPlayersRouter = (context: AppContext) => {
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }
-      try {
-        const report = await updateScoutingReport(
-          context,
-          getRouteParam(req.params.reportId),
-          userId,
-          req.body,
-        );
-        return res.status(200).json(report);
-      } catch (error) {
-        return handleControllerError("players", "update-report", error, req, res);
-      }
+      const report = await updateScoutingReport(
+        context,
+        getRouteParam(req.params.reportId),
+        userId,
+        req.body,
+      );
+      return res.status(200).json(report);
     },
   );
 
@@ -255,16 +198,12 @@ const createPlayersRouter = (context: AppContext) => {
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }
-      try {
-        await deleteScoutingReport(
-          context,
-          getRouteParam(req.params.reportId),
-          userId,
-        );
-        return res.status(204).send();
-      } catch (error) {
-        return handleControllerError("players", "delete-report", error, req, res);
-      }
+      await deleteScoutingReport(
+        context,
+        getRouteParam(req.params.reportId),
+        userId,
+      );
+      return res.status(204).send();
     },
   );
 
@@ -274,13 +213,9 @@ const createPlayersRouter = (context: AppContext) => {
     refreshRateLimiter,
     async (req: Request, res: Response): Promise<any> => {
       const playerId = getRouteParam(req.params.id);
-      try {
-        const player = await updatePlayerFromWebSites(context, playerId);
-        if (!player) return res.status(404).json("not found player");
-        return res.status(202).json(player);
-      } catch (error) {
-        return handleControllerError("players", "update-player", error, req, res);
-      }
+      const player = await updatePlayerFromWebSites(context, playerId);
+      if (!player) return res.status(404).json("not found player");
+      return res.status(202).json(player);
     },
   );
 
@@ -299,11 +234,7 @@ const createPlayersRouter = (context: AppContext) => {
       if (typeof name !== "string" || name.trim().length < 3 || name.length > 100) {
         return res.status(400).json({ error: "Invalid name parameter" });
       }
-      try {
-        return res.json(await searchCatalogue(context, name.trim()));
-      } catch (error) {
-        return handleControllerError("players", "catalogue", error, req, res);
-      }
+      return res.json(await searchCatalogue(context, name.trim()));
     },
   );
 
@@ -311,21 +242,17 @@ const createPlayersRouter = (context: AppContext) => {
     if (process.env.PLAYERELO_API_KEY && req.headers.authorization) return activeAuthMiddleware(req, res, next);
     next();
   }, async (req: Request, res: Response): Promise<any> => {
-    const { name } = req.body;
-    try {
-      if (
-        typeof name !== "string" ||
-        name.trim().length < 2 ||
-        name.trim().length > 100
-      ) {
-        return res.status(400).json({ error: "Invalid name parameter" });
-      }
-
-      const foundedPlayers = await searchPlayers(context, name.trim());
-      res.status(200).json(getAuthenticatedUserId(req) ? await addPlayerElo(name.trim(), foundedPlayers) : foundedPlayers);
-    } catch (error) {
-      return handleControllerError("players", "search", error, req, res);
+    const name = req.body?.name;
+    if (
+      typeof name !== "string" ||
+      name.trim().length < 2 ||
+      name.trim().length > 100
+    ) {
+      return res.status(400).json({ error: "Invalid name parameter" });
     }
+
+    const foundedPlayers = await searchPlayers(context, name.trim());
+    res.status(200).json(getAuthenticatedUserId(req) ? await addPlayerElo(name.trim(), foundedPlayers) : foundedPlayers);
   });
 
   router.delete(
@@ -334,13 +261,9 @@ const createPlayersRouter = (context: AppContext) => {
     requireRole(context, ["admin"]),
     async (req: Request, res: Response): Promise<any> => {
       const playerId = getRouteParam(req.params.id);
-      try {
-        const player = await deletePlayerById(context, playerId);
-        if (!player) return res.status(404).json("not found player");
-        return res.status(204).send();
-      } catch (error) {
-        return handleControllerError("players", "delete-player", error, req, res);
-      }
+      const player = await deletePlayerById(context, playerId);
+      if (!player) return res.status(404).json("not found player");
+      return res.status(204).send();
     },
   );
 
@@ -349,12 +272,7 @@ const createPlayersRouter = (context: AppContext) => {
     activeAuthMiddleware,
     requireRole(context, ["admin"]),
     async (_req: Request, res: Response) => {
-      try {
-        res.status(200).json(await updateAllPlayers(context));
-      } catch (error) {
-        logger.error("Failed to update all players: ", error);
-        res.status(500).json({ error: "Internal server error" });
-      }
+      res.status(200).json(await updateAllPlayers(context));
     },
   );
 
