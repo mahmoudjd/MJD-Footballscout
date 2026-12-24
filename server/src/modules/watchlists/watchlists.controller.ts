@@ -4,9 +4,11 @@ import {AppContext} from "../../context/types";
 import {type Watchlist, WatchlistInputSchema} from "./watchlist.model";
 import {ApiError} from "../../middleware/customErrors";
 
-const WatchlistPlayerMutationSchema = z.object({
-    playerId: z.string().min(1),
-});
+// App versions that are already installed still send a single `playerId`.
+const WatchlistPlayerMutationSchema = z.union([
+    z.object({playerIds: z.array(z.string().min(1)).min(1).max(200)}),
+    z.object({playerId: z.string().min(1)}).transform(({playerId}) => ({playerIds: [playerId]})),
+]);
 
 const WatchlistReorderSchema = z.object({
     playerIds: z.array(z.string().min(1)).default([]),
@@ -124,24 +126,27 @@ export async function deleteWatchlist(context: AppContext, watchlistId: string, 
     }
 }
 
-export async function addPlayerToWatchlist(
+/** Adds all players or, if one of them does not exist, none. */
+export async function addPlayersToWatchlist(
     context: AppContext,
     watchlistId: string,
     userId: string,
     payload: unknown,
 ) {
-    const parsed = WatchlistPlayerMutationSchema.parse(payload);
-    if (!ObjectId.isValid(parsed.playerId)) {
+    const playerIds = uniqueIds(WatchlistPlayerMutationSchema.parse(payload).playerIds);
+    if (!playerIds.every((playerId) => ObjectId.isValid(playerId))) {
         throw new ApiError(400, "Invalid player id");
     }
 
-    const playerExists = await context.players.findOne({_id: new ObjectId(parsed.playerId)});
-    if (!playerExists) {
+    const existing = await context.players.countDocuments({
+        _id: {$in: playerIds.map((playerId) => new ObjectId(playerId))},
+    });
+    if (existing !== playerIds.length) {
         throw new ApiError(404, "Player not found");
     }
 
     return applyToWatchlist(context, watchlistId, userId, {
-        $addToSet: {playerIds: parsed.playerId},
+        $addToSet: {playerIds: {$each: playerIds}},
         $set: {updatedAt: new Date()},
     });
 }

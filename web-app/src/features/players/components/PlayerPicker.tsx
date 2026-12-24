@@ -24,6 +24,7 @@ import {
 import { usePlayersQuery } from "@/features/players/hooks/usePlayersQuery"
 import {
   addPicks,
+  addPicksAtOnce,
   findPlayers,
   pickerPositions,
   pickKey,
@@ -49,7 +50,10 @@ const priorityOptions = [
 interface PickerProps {
   title: string
   description: string
-  onAdd: (playerId: string, priority: RecruitmentPriorityType) => unknown
+  /** Called for one player after the other. */
+  onAdd?: (playerId: string, priority: RecruitmentPriorityType) => unknown
+  /** Called once with all players, instead of `onAdd`. */
+  onAddAll?: (playerIds: string[]) => unknown
   /** Refreshes the page behind the picker once everything is added. */
   onAdded?: () => Promise<unknown>
   /** Shown as already added. */
@@ -122,7 +126,8 @@ function FilterButton({
 }
 
 function PickerBody({
-  onAdd,
+  onAdd = () => {},
+  onAddAll,
   onAdded,
   takenIds,
   watchlistIds,
@@ -171,7 +176,9 @@ function PickerBody({
   const submit = async (chosen: PlayerPick[]) => {
     setSaving(true)
     setError("")
-    const failed = await addPicks(chosen, savePlayer, onAdd)
+    const failed = onAddAll
+      ? await addPicksAtOnce(chosen, savePlayer, onAddAll)
+      : await addPicks(chosen, savePlayer, onAdd)
     if (chosen.some(({ player }) => !player._id))
       await queryClient.invalidateQueries({ queryKey: queryKeys.players.all })
     await onAdded?.()
@@ -217,7 +224,7 @@ function PickerBody({
       </>
     )
     const className =
-      "flex w-full items-center gap-3 rounded-lg px-2 py-2.5 focus-within:outline-2 focus-within:outline-focus"
+      "flex w-full items-center gap-3 rounded-lg px-2 py-2.5 has-focus-visible:outline-2 has-focus-visible:outline-focus"
     return (
       <li key={key}>
         {single ? (

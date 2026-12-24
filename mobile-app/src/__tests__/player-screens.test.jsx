@@ -172,15 +172,15 @@ test("a player can be saved to a watchlist from the profile", async () => {
   const lists = [{ _id: "w1", name: "Summer", playerIds: [] }];
   answers["GET /players/a"] = () => players[0];
   answers["GET /watchlists"] = () => lists;
-  answers["POST /watchlists/w1/players"] = ({ playerId }) => {
-    lists[0] = { ...lists[0], playerIds: [playerId] };
+  answers["POST /watchlists/w1/players"] = ({ playerIds }) => {
+    lists[0] = { ...lists[0], playerIds };
     return lists[0];
   };
   await open(PlayerDetailScreen);
   await click(await until(() => host.querySelector('[aria-label="Watchlist"]:not([aria-disabled="true"])')));
   await click(await until(() => [...document.querySelectorAll("*")].filter((node) => node.textContent === "Summer").pop()));
   await until(() => sent.length);
-  expect(sent).toEqual([["POST /watchlists/w1/players", { playerId: "a" }]]);
+  expect(sent).toEqual([["POST /watchlists/w1/players", { playerIds: ["a"] }]]);
 });
 
 test("a found player can be added to the list", async () => {

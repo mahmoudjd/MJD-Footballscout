@@ -34,15 +34,15 @@ export async function reorderWatchlistPlayers(
   });
 }
 
-export async function addPlayerToWatchlist(
+export async function addPlayersToWatchlist(
   accessToken: string,
   watchlistId: string,
-  playerId: string,
+  playerIds: string[],
 ) {
   return requestJson<WatchlistDetails>(`/watchlists/${watchlistId}/players`, {
     method: "POST",
     accessToken,
-    body: JSON.stringify({ playerId }),
+    body: JSON.stringify({ playerIds }),
   });
 }
 

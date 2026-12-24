@@ -14,7 +14,7 @@ export default function AddToWatchlist({ playerId }: { playerId: string }) {
   const colors = useColors();
   const tab = useTabSegment();
   const { data: watchlists, isLoading, refetch } = useWatchlists();
-  const { addPlayer, refresh } = useWatchlistMutations();
+  const { addPlayers, refresh } = useWatchlistMutations();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const saved = watchlists?.some((list) => list.playerIds?.includes(playerId));
@@ -23,7 +23,7 @@ export default function AddToWatchlist({ playerId }: { playerId: string }) {
     setOpen(false);
     setSaving(true);
     try {
-      await addPlayer(watchlistId, playerId);
+      await addPlayers(watchlistId, [playerId]);
       await refresh();
     } catch (error) {
       showError("Error", error);

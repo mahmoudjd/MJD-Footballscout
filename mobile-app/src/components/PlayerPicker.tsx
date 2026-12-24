@@ -15,6 +15,7 @@ import type { RecruitmentPriority, SearchPlayerType } from "@/src/data/Types";
 import { getPlayerDisplayName } from "@/src/utils/playerDisplay";
 import {
   addPicks,
+  addPicksAtOnce,
   findPlayers,
   pickerPositions,
   pickKey,
@@ -28,7 +29,10 @@ const priorities: RecruitmentPriority[] = ["low", "medium", "high", "critical"];
 
 interface PickerProps {
   title: string;
-  onAdd: (playerId: string, priority: RecruitmentPriority) => unknown;
+  /** Called for one player after the other. */
+  onAdd?: (playerId: string, priority: RecruitmentPriority) => unknown;
+  /** Called once with all players, instead of `onAdd`. */
+  onAddAll?: (playerIds: string[]) => unknown;
   /** Refreshes the screen behind the picker once everything is added. */
   onAdded?: () => Promise<unknown>;
   onClose: () => void;
@@ -61,7 +65,8 @@ export default function PlayerPicker({ visible, ...props }: PickerProps & { visi
 
 function PickerBody({
   title,
-  onAdd,
+  onAdd = () => {},
+  onAddAll,
   onAdded,
   onClose,
   takenIds,
@@ -152,11 +157,9 @@ function PickerBody({
   const submit = async () => {
     setSaving(true);
     setError("");
-    const failed = await addPicks(
-      selected,
-      savePlayer,
-      onAdd,
-    );
+    const failed = onAddAll
+      ? await addPicksAtOnce(selected, savePlayer, onAddAll)
+      : await addPicks(selected, savePlayer, onAdd);
     await onAdded?.();
     setSaving(false);
     if (!failed.length) return onClose();

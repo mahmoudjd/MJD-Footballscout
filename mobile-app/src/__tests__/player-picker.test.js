@@ -1,4 +1,4 @@
-import { addPicks, findPlayers } from "@/src/utils/playerPicker"
+import { addPicks, addPicksAtOnce, findPlayers } from "@/src/utils/playerPicker"
 
 const players = [
   { _id: "a", name: "José Low", position: "Centre Midfielder", currentClub: "North", elo: 60 },
@@ -47,4 +47,17 @@ test("one failure does not stop the others and a retry does not save the player 
   })
   expect(added).toEqual([["saved-3", "high"]]);
   expect(failed.map((pick) => pick.player._id)).toEqual([undefined, "saved-2"]);
+})
+
+test("several players are added with one request and stay picked when it fails", async () => {
+  const picks = [{ player: { _id: "a" } }, { player: { transfermarktId: "1" } }, { player: { transfermarktId: "2" } }]
+  const save = async (player) => {
+    if (player.transfermarktId === "2") throw new Error("offline")
+    return { ...player, _id: "saved" }
+  }
+  const requests = []
+  const failed = await addPicksAtOnce(picks, save, async (ids) => requests.push(ids))
+  expect([requests, failed]).toEqual([[["a", "saved"]], [picks[2]]])
+  const all = await addPicksAtOnce(picks, save, async () => { throw new Error("offline") })
+  expect(all.map((pick) => pick.player._id)).toEqual(["a", "saved", undefined])
 })

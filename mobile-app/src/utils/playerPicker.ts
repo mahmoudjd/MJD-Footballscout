@@ -72,3 +72,32 @@ export async function addPicks(
   }
   return failed;
 }
+
+/**
+ * Saves new players and then adds all picks with a single request.
+ * Returns the picks that failed, ready for another attempt.
+ */
+export async function addPicksAtOnce(
+  picks: PlayerPick[],
+  save: (player: SearchPlayerType) => Promise<SearchPlayerType>,
+  addAll: (playerIds: string[]) => unknown,
+) {
+  const failed: PlayerPick[] = [];
+  const ready = await Promise.all(
+    picks.map(async (pick) => {
+      if (pick.player._id) return pick;
+      try {
+        return { ...pick, player: await save(pick.player) };
+      } catch {
+        failed.push(pick);
+      }
+    }),
+  ).then((results) => results.filter((pick) => pick !== undefined));
+  if (!ready.length) return failed;
+  try {
+    await addAll(ready.map(({ player }) => player._id!));
+    return failed;
+  } catch {
+    return [...ready, ...failed];
+  }
+}

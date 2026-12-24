@@ -85,7 +85,7 @@ beforeEach(async () => {
     if (!id) return reply(lists.map((item) => ({ ...item, playerCount: item.playerIds.length })));
     if (!list) return reply({ error: "Not found" }, 404);
     if (method === "PUT") list.playerIds = input.playerIds;
-    if (method === "POST") list.playerIds = [...list.playerIds, input.playerId];
+    if (method === "POST") list.playerIds = [...list.playerIds, ...input.playerIds];
     if (method === "DELETE" && playerId)
       list.playerIds = list.playerIds.filter((item) => item !== playerId);
     else if (method === "DELETE") lists = lists.filter((item) => item !== list);
@@ -126,7 +126,9 @@ test("players can be sorted, removed and added", async () => {
   await press(button("Add players"));
   await press(all("Ben,")[0]);
   await press(all("Cara,")[0]);
+  global.fetch.mockClear();
   await press(button("Add 2 players"));
+  expect(global.fetch.mock.calls.filter(([, options]) => options?.method === "POST")).toHaveLength(1);
   expect(lists[0].playerIds).toEqual(["gone", "a", "b", "c"]);
   expect(shown()).toEqual(["Anna", "Ben", "Cara"]);
 });

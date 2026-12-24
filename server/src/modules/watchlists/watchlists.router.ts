@@ -5,7 +5,7 @@ import { createFeatureRequestLogger } from "../../middleware/feature-request-log
 import { disablePrivateApiCaching } from "../../middleware/private-api-cache";
 import { getAuthenticatedUserId, getRouteParam } from "../../shared/http";
 import {
-  addPlayerToWatchlist,
+  addPlayersToWatchlist,
   createWatchlist,
   deleteWatchlist,
   getWatchlist,
@@ -68,7 +68,7 @@ export default function createWatchlistsRouter(context: AppContext) {
   router.post("/:id/players", async (req: Request, res: Response) => {
     const userId = getAuthenticatedUserId(req);
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
-    const watchlist = await addPlayerToWatchlist(
+    const watchlist = await addPlayersToWatchlist(
       context,
       getRouteParam(req.params.id),
       userId,
