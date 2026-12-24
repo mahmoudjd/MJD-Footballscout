@@ -8,7 +8,8 @@ import { Text } from "@/components/ui/text"
 import { pickerPositions } from "@/features/players/lib/player-picker"
 import { matchesSearch } from "@/features/recruitment/recruitment-tools"
 import { cn } from "@/lib/cn"
-import type { PlayerType, SavedRecruitmentSearchType } from "@/lib/types/type"
+import type { PlayerType } from "@/lib/types/player"
+import type { SavedRecruitmentSearchType } from "@/lib/types/recruitment"
 
 const searchPositionOptions = [
   { value: "", label: "All" },

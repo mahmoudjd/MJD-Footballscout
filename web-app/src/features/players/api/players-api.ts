@@ -2,12 +2,12 @@ import { apiClient } from "@/lib/hooks/apiClient"
 import type {
   PlayerHighlightsType,
   PlayerHistoryResponseType,
-  PlayerReportsResponseType,
   PlayerStatsType,
   PlayerType,
   SearchPlayerType,
   SimilarPlayersResponseType,
-} from "@/lib/types/type"
+} from "@/lib/types/player"
+import type { PlayerReportsResponseType } from "@/lib/types/scouting"
 
 export type UpdatedPlayer = PlayerType & {
   updateStatus?: "updated" | "unchanged" | "unavailable"

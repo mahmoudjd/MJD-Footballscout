@@ -1,4 +1,4 @@
-import { SearchPlayerType } from "@/lib/types/type"
+import { SearchPlayerType } from "@/lib/types/player"
 import { SearchPlayerCard } from "@/features/search/components/SearchPlayerCard"
 import { Panel } from "@/components/ui/panel"
 

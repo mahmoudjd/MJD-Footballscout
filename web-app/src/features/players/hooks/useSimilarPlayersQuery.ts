@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { fetchSimilarPlayers } from "@/features/players/api/players-api"
 import { queryKeys } from "@/lib/react-query/query-keys"
-import type { SimilarPlayersResponseType } from "@/lib/types/type"
+import type { SimilarPlayersResponseType } from "@/lib/types/player"
 
 export function useSimilarPlayersQuery(playerId: string, limit = 6) {
   return useQuery<SimilarPlayersResponseType>({

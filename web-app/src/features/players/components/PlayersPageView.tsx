@@ -27,7 +27,7 @@ import { Text } from "@/components/ui/text"
 import { playersGuideSections } from "@/features/players/components/players-guide"
 import { Chip } from "@/components/ui/chip"
 import { queryKeys } from "@/lib/react-query/query-keys"
-import type { PlayerType } from "@/lib/types/type"
+import type { PlayerType } from "@/lib/types/player"
 
 const PAGE_SIZE_OPTIONS = [5, 10, 25] as const
 const DEFAULT_PAGE_SIZE = PAGE_SIZE_OPTIONS[0]

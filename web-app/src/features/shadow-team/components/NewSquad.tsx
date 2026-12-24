@@ -9,7 +9,7 @@ import {
   ShadowTeamFormationSchema,
   type ShadowTeamCreateInputType,
   type ShadowTeamFormationType,
-} from "@/lib/types/type"
+} from "@/lib/types/shadow-team"
 import { Pitch } from "./FormationPitch"
 
 // Schematic rows for the preview. Saved squads use the server's precise slot coordinates.

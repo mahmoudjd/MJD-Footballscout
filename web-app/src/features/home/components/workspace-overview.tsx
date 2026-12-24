@@ -7,7 +7,7 @@ import { OutlineIcons } from "@/components/icons/outline-icons"
 import { Panel } from "@/components/ui/panel"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Text } from "@/components/ui/text"
-import { useWatchlistsQuery } from "@/features/watchlists/hooks/useWatchlistsQuery"
+import { useWatchlistsQuery } from "@/features/watchlists/hooks/useWatchlists"
 import { getPipelineMetrics } from "@/features/recruitment/pipeline-metrics"
 import { useRecruitmentCandidates } from "@/features/recruitment/hooks/useRecruitmentPipeline"
 

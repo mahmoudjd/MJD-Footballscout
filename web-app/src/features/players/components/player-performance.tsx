@@ -1,4 +1,4 @@
-import type { SearchPlayerType } from "@/lib/types/type"
+import type { SearchPlayerType } from "@/lib/types/player"
 
 export function RatingLabels({ player }: { player: SearchPlayerType }) {
   if (!player.elo && !player.playerElo) return null

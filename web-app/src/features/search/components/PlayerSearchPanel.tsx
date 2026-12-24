@@ -10,7 +10,7 @@ import {
   useSearchNoticeQuery,
 } from "@/features/search/hooks/usePlayerSearchMutation"
 import { useDebounce } from "@/lib/hooks/useDebounce"
-import type { SearchPlayerType } from "@/lib/types/type"
+import type { SearchPlayerType } from "@/lib/types/player"
 import { SearchResultsList } from "@/features/search/components/search-results-list"
 import { useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"

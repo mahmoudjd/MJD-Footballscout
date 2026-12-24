@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
-import type { SearchPlayerType } from "@/lib/types/type"
+import type { SearchPlayerType } from "@/lib/types/player"
 import { apiClient } from "@/lib/hooks/apiClient"
 
 export function usePlayerSearchMutation() {

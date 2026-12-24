@@ -1,5 +1,5 @@
 import type { Route } from "next"
-import type { PlayerType } from "@/lib/types/type"
+import type { PlayerType } from "@/lib/types/player"
 import { parseCompactCurrency } from "@/features/players/lib/player-filtering"
 
 const CURRENCY_CODES_BY_SYMBOL = {

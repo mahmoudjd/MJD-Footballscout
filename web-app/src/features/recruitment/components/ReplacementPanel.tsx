@@ -7,7 +7,8 @@ import { Select } from "@/components/ui/select"
 import { Text } from "@/components/ui/text"
 import { PlayerPicker } from "@/features/players/components/PlayerPicker"
 import { suggestSuccessors } from "@/features/recruitment/recruitment-tools"
-import type { PlayerType, RecruitmentWorkspaceInputType } from "@/lib/types/type"
+import type { PlayerType } from "@/lib/types/player"
+import type { RecruitmentWorkspaceInputType } from "@/lib/types/recruitment"
 
 type Plan = RecruitmentWorkspaceInputType["replacementPlans"][number]
 

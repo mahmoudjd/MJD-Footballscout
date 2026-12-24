@@ -1,4 +1,4 @@
-import type { PlayerType } from "@/lib/types/type"
+import type { PlayerType } from "@/lib/types/player"
 
 export type SortBy = "default" | "elo" | "age" | "value" | "name" | "timestamp"
 export type SortOrder = "asc" | "desc"

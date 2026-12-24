@@ -1,4 +1,5 @@
-import type { RecruitmentPriorityType, SearchPlayerType } from "@/lib/types/type"
+import type { SearchPlayerType } from "@/lib/types/player"
+import type { RecruitmentPriorityType } from "@/lib/types/recruitment"
 
 export const pickerPositions = ["Goalkeeper", "Defender", "Midfielder", "Forward"] as const
 export type PickerPosition = (typeof pickerPositions)[number]

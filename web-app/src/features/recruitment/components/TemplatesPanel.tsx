@@ -7,7 +7,7 @@ import { Select } from "@/components/ui/select"
 import { StatusState } from "@/components/ui/status-state"
 import { Text } from "@/components/ui/text"
 import { pickerPositions } from "@/features/players/lib/player-picker"
-import type { RecruitmentTemplateType } from "@/lib/types/type"
+import type { RecruitmentTemplateType } from "@/lib/types/recruitment"
 
 const positionGroups = ["All", ...pickerPositions] as const
 const positionGroupOptions = positionGroups.map((value) => ({ value, label: value }))

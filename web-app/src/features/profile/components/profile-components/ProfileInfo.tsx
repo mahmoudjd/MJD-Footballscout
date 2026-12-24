@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { DetailList } from "@/components/ui/detail-list"
-import type { PlayerType } from "@/lib/types/type"
+import type { PlayerType } from "@/lib/types/player"
 import {
   getPlayerDisplayName,
   safeDecode,

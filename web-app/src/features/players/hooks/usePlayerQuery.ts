@@ -1,4 +1,4 @@
-import type { PlayerType } from "@/lib/types/type"
+import type { PlayerType } from "@/lib/types/player"
 import { useQuery } from "@tanstack/react-query"
 import { queryKeys } from "@/lib/react-query/query-keys"
 import { fetchPlayerById } from "@/features/players/api/players-api"

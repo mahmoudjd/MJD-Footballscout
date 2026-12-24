@@ -7,7 +7,7 @@ import { Panel } from "@/components/ui/panel"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Text } from "@/components/ui/text"
 import PlayersTable from "@/features/players/components/PlayersTable"
-import type { PlayerHighlightsType } from "@/lib/types/type"
+import type { PlayerHighlightsType } from "@/lib/types/player"
 
 const rankings = [
   { key: "topEloPlayers", label: "Top ELO" },

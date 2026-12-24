@@ -1,5 +1,5 @@
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
-import type { PlayerType } from "@/lib/types/type"
+import type { PlayerType } from "@/lib/types/player"
 import { StatusState } from "@/components/ui/status-state"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Button } from "@/components/ui/button"

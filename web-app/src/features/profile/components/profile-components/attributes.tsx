@@ -1,6 +1,6 @@
 import { IndicatorNote } from "@/features/players/components/player-performance"
 import { CardSection } from "@/components/ui/detail-list"
-import type { AttributeType } from "@/lib/types/type"
+import type { AttributeType } from "@/lib/types/player"
 import {
   scoreAttributes,
   SkillRadar,

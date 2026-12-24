@@ -8,7 +8,8 @@ import { StatusState } from "@/components/ui/status-state"
 import { Text } from "@/components/ui/text"
 import { parseCompactCurrency } from "@/features/players/lib/player-filtering"
 import { rankByFit } from "@/features/recruitment/recruitment-tools"
-import type { FitProfileType, PlayerType, RecruitmentCandidateType } from "@/lib/types/type"
+import type { PlayerType } from "@/lib/types/player"
+import type { FitProfileType, RecruitmentCandidateType } from "@/lib/types/recruitment"
 
 const money = new Intl.NumberFormat("en-GB", {
   style: "currency",

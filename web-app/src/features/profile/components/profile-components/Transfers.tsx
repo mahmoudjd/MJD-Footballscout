@@ -1,5 +1,5 @@
 import { CardSection, DetailList } from "@/components/ui/detail-list"
-import type { TransferType } from "@/lib/types/type"
+import type { TransferType } from "@/lib/types/player"
 
 const amountFormatter = new Intl.NumberFormat("en-GB")
 

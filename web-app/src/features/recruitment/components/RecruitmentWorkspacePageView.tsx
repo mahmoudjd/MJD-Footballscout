@@ -20,7 +20,7 @@ import {
   useRecruitmentCandidates,
   useRecruitmentPipelineMutations,
 } from "@/features/recruitment/hooks/useRecruitmentPipeline"
-import { useWatchlistsQuery } from "@/features/watchlists/hooks/useWatchlistsQuery"
+import { useWatchlistsQuery } from "@/features/watchlists/hooks/useWatchlists"
 import { useToast } from "@/lib/hooks/useToast"
 import { getPipelineMetrics } from "../pipeline-metrics"
 import { PipelineBoard, stages } from "@/features/recruitment/components/PipelineBoard"
@@ -29,7 +29,7 @@ import type {
   RecruitmentCandidateInputType,
   RecruitmentCandidateType,
   RecruitmentStageType,
-} from "@/lib/types/type"
+} from "@/lib/types/recruitment"
 
 export function RecruitmentWorkspacePageView() {
   const { status, data: session } = useSession()

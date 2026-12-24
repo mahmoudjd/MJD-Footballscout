@@ -1,4 +1,4 @@
-import type { RecruitmentCandidateType } from "@/lib/types/type"
+import type { RecruitmentCandidateType } from "@/lib/types/recruitment"
 export function getPipelineMetrics(candidates: RecruitmentCandidateType[]) {
   const now = Date.now()
   const nextWeek = now + 7 * 24 * 60 * 60 * 1000

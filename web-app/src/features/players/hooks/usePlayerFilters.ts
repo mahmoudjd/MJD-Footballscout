@@ -1,4 +1,4 @@
-import type { PlayerType } from "@/lib/types/type"
+import type { PlayerType } from "@/lib/types/player"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   countActivePlayerFilters,

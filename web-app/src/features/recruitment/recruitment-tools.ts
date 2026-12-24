@@ -1,10 +1,10 @@
 import { parseCompactCurrency } from "@/features/players/lib/player-filtering"
+import type { PlayerType } from "@/lib/types/player"
 import type {
   FitProfileType,
-  PlayerType,
   RecruitmentCandidateType,
   SavedRecruitmentSearchType,
-} from "@/lib/types/type"
+} from "@/lib/types/recruitment"
 
 const stageScores = {
   discovered: 40,

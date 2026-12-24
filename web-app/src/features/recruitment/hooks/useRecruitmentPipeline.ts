@@ -12,7 +12,7 @@ import type {
   RecruitmentCandidateInputType,
   RecruitmentCandidateType,
   RecruitmentWorkspaceInputType,
-} from "@/lib/types/type"
+} from "@/lib/types/recruitment"
 
 const updateKey = ["recruitment", "update-candidate"]
 const workspaceKey = ["recruitment", "update-workspace"]
