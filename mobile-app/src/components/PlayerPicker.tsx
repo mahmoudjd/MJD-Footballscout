@@ -37,6 +37,9 @@ interface PickerProps {
   /** Offered first, for example the players on a watchlist. */
   watchlistIds?: ReadonlySet<string>;
   withPriority?: boolean;
+  /** Picking another player replaces the first one. */
+  single?: boolean;
+  initialPosition?: PickerPosition;
 }
 
 export default function PlayerPicker({ visible, ...props }: PickerProps & { visible: boolean }) {
@@ -64,6 +67,8 @@ function PickerBody({
   takenIds,
   watchlistIds,
   withPriority,
+  single,
+  initialPosition,
   saving,
   setSaving,
 }: PickerProps & { saving: boolean; setSaving: (saving: boolean) => void }) {
@@ -78,7 +83,7 @@ function PickerBody({
     players: [],
   });
   const [search, setSearch] = useState("");
-  const [position, setPosition] = useState<PickerPosition | null>(null);
+  const [position, setPosition] = useState<PickerPosition | null>(initialPosition ?? null);
   const [showAll, setShowAll] = useState(false);
   const [showSelected, setShowSelected] = useState(false);
   const [picks, setPicks] = useState<PlayerPick[]>([]);
@@ -135,7 +140,7 @@ function PickerBody({
     setPicks((current) =>
       current.some((pick) => pickKey(pick.player) === key)
         ? current.filter((pick) => pickKey(pick.player) !== key)
-        : [...current, { player, priority: "medium" }],
+        : [...(single ? [] : current), { player, priority: "medium" }],
     );
   };
 

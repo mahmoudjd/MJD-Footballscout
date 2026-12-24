@@ -214,7 +214,7 @@ test("the squad builder changes the primary player and moves on after deleting a
     return {};
   };
   await open(ShadowTeamScreen);
-  await press("Make primary");
+  await press("Start");
   expect(sent[0][1].assignments).toEqual([{ slotId: "gk", playerIds: ["b", "a"] }]);
   expect(text()).toContain("★ Ben");
 
@@ -225,6 +225,28 @@ test("the squad builder changes the primary player and moves on after deleting a
   await wait();
   expect(text()).toContain("Second squad");
   expect(text()).not.toContain("First squad");
+});
+
+test("tapping an open position picks one player for it", async () => {
+  const slot = { id: "lb", label: "Left Back", shortLabel: "LB", positionGroup: "Defender", x: 14, y: 70 };
+  const forward = { ...player("f", "Finn"), position: "Forward" };
+  const squad = { _id: "t1", name: "First squad", formation: "4-3-3", slots: [slot], players: [], assignments: [] };
+  jest.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ width: 390, height: 590 });
+  answers["GET /players"] = () => [...players, forward];
+  answers["GET /shadow-teams"] = () => [squad];
+  answers["GET /shadow-teams/t1"] = () => squad;
+  answers["PUT /shadow-teams/t1"] = (input) => Object.assign(squad, input, { players });
+  const row = (name) => document.querySelector(`[role="checkbox"][aria-label^="${name}"]`);
+  await open(ShadowTeamScreen);
+  await press("Add player");
+  await click(await until(() => row("Anna")));
+  expect(row("Finn")).toBeNull();
+  await click(row("Ben"));
+  await click([...document.querySelectorAll("*")].filter((node) => node.textContent === "Add player").pop());
+  await until(() => sent.length);
+  expect(sent).toEqual([
+    ["PUT /shadow-teams/t1", { name: "First squad", formation: "4-3-3", assignments: [{ slotId: "lb", playerIds: ["b"] }] }],
+  ]);
 });
 
 test("a failed load can be repeated", async () => {

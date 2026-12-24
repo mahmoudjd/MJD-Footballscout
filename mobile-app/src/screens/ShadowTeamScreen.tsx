@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { router } from "expo-router";
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { Text } from "@/src/components/ui/Text";
 import { PlayerSummary } from "@/src/components/PlayerItem";
+import PlayerPicker from "@/src/components/PlayerPicker";
 import AppButton from "@/src/components/ui/AppButton";
 import FormationBoard from "@/src/components/shadow/FormationBoard";
 import AuthRequiredState from "@/src/components/ui/AuthRequiredState";
@@ -27,10 +28,12 @@ import { useSquad, useSquadMutations, useSquads } from "@/src/queries/squads";
 import { useRefreshOnFocus } from "@/src/queries/useRefreshOnFocus";
 import { showError } from "@/src/utils/showError";
 import { useColors } from "@/src/utils/useColors";
+import { pickerPositions } from "@/src/utils/playerPicker";
 import { usePlayerHrefBuilder } from "@/src/utils/usePlayerHref";
 import { formatMarketValue, getPlayerDisplayName } from "@/src/utils/playerDisplay";
 
 const formations: ShadowTeamFormation[] = ["4-3-3", "4-2-3-1", "4-4-2", "3-5-2"];
+const MAX_PER_SLOT = 5;
 
 export default function ShadowTeamScreen() {
   const { isAuthenticated, isAuthReady } = useAuth();
@@ -41,6 +44,9 @@ export default function ShadowTeamScreen() {
   const mutations = useSquadMutations();
   const [chosenId, setChosenId] = useState("");
   const [chosenSlotId, setChosenSlotId] = useState("");
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const editorTop = useRef(0);
   const [showForm, setShowForm] = useState(false);
   const [newName, setNewName] = useState("");
   const [newFormation, setNewFormation] = useState<ShadowTeamFormation>("4-3-3");
@@ -76,12 +82,39 @@ export default function ShadowTeamScreen() {
     );
   };
 
+  const selectSlot = (slotId: string) => {
+    setChosenSlotId(slotId);
+    if (detail?.assignments.some((item) => item.slotId === slotId && item.playerIds.length)) {
+      // The players are below the pitch; part of it stays visible under the header.
+      scrollRef.current?.scrollTo({ y: Math.max(0, editorTop.current - 180), animated: true });
+    } else if (!saving) setIsPickerOpen(true);
+  };
+
+  /** The first player of a position starts, further ones are alternatives. */
+  const addPlayer = (playerId: string) => {
+    if (!detail) return;
+    const rest = detail.assignments.filter((item) => item.slotId !== selectedSlotId);
+    return mutations.assign.mutateAsync({
+      squad: detail,
+      assignments: [...rest, { slotId: selectedSlotId, playerIds: [...(selectedAssignment?.playerIds ?? []), playerId] }],
+    });
+  };
+
   const setPrimary = (playerId: string) => {
     if (!detail || !selectedSlotId) return;
     const rest = detail.assignments.filter((item) => item.slotId !== selectedSlotId);
     const current = selectedAssignment?.playerIds.filter((id) => id !== playerId) || [];
-    saveAssignments([...rest, { slotId: selectedSlotId, playerIds: [playerId, ...current].slice(0, 5) }]);
+    saveAssignments([...rest, { slotId: selectedSlotId, playerIds: [playerId, ...current].slice(0, MAX_PER_SLOT) }]);
   };
+  const removeAlternative = (playerId: string) =>
+    detail &&
+    saveAssignments(
+      detail.assignments.map((item) =>
+        item.slotId === selectedSlotId
+          ? { ...item, playerIds: item.playerIds.filter((id) => id !== playerId) }
+          : item,
+      ),
+    );
   const clearSlot = () => detail && saveAssignments(detail.assignments.filter((item) => item.slotId !== selectedSlotId));
 
   const create = () => {
@@ -117,6 +150,7 @@ export default function ShadowTeamScreen() {
   return (
     <ScreenContainer edgeToEdge>
       <ScrollView
+        ref={scrollRef}
         contentInsetAdjustmentBehavior="automatic"
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
@@ -168,7 +202,7 @@ export default function ShadowTeamScreen() {
               assignments={detail.assignments}
               playersById={playersById}
               selectedSlotId={selectedSlotId}
-              onSelectSlot={setChosenSlotId}
+              onSelectSlot={selectSlot}
             />
             {analytics ? (
               <View style={styles.analytics}>
@@ -191,67 +225,87 @@ export default function ShadowTeamScreen() {
               </View>
             ) : null}
             {selectedSlot ? (
-              <CardSurface>
-                <View style={styles.row}>
-                  <Text accessibilityRole="header" style={[typography.h2, styles.grow, { color: colors.text }]}>
-                    {selectedSlot.label}
-                  </Text>
-                  {selectedAssignment?.playerIds.length ? (
-                    <AppButton label="Clear" size="sm" variant="danger" fullWidth={false} disabled={saving} onPress={clearSlot} />
-                  ) : null}
-                </View>
-                {selectedAssignment?.playerIds.length ? null : (
-                  <Text style={[styles.hint, { color: colors.notification }]}>No player in this position yet.</Text>
-                )}
-                {selectedAssignment?.playerIds.map((id, index, ids) => {
-                  const player = playersById.get(id);
-                  return (
-                    <ListRow
-                      key={id}
-                      last={index === ids.length - 1}
-                      accessibilityHint="Opens the player profile"
-                      onPress={index === 0 && player ? () => router.push(buildHref(id)) : undefined}
-                    >
-                      <Portrait image={player?.image} name={getPlayerDisplayName(player)} />
-                      <Text numberOfLines={1} style={[typography.rowTitle, styles.grow, { color: colors.text }]}>
-                        {index === 0 ? "★ " : ""}
-                        {getPlayerDisplayName(player)}
-                      </Text>
-                      {index > 0 ? (
-                        <AppButton
-                          label="Make primary"
-                          size="sm"
-                          variant="ghost"
-                          fullWidth={false}
-                          disabled={saving}
-                          onPress={() => setPrimary(id)}
-                        />
-                      ) : (
-                        <Badge>{player?.elo ? Math.round(player.elo) : "–"}</Badge>
-                      )}
-                    </ListRow>
-                  );
-                })}
-                {alternatives.length ? (
-                  <>
-                    <Text style={[typography.small, styles.hint, { color: colors.notification }]}>
-                      Alternatives · tap to make primary
+              <View onLayout={({ nativeEvent }) => { editorTop.current = nativeEvent.layout.y; }}>
+                <CardSurface>
+                  <View style={styles.row}>
+                    <Text accessibilityRole="header" style={[typography.h2, styles.grow, { color: colors.text }]}>
+                      {selectedSlot.label}
                     </Text>
-                    {alternatives.map((player, index) => (
+                    {selectedAssignment?.playerIds.length ? (
+                      <AppButton label="Clear" size="sm" variant="danger" fullWidth={false} disabled={saving} onPress={clearSlot} />
+                    ) : null}
+                  </View>
+                  {selectedAssignment?.playerIds.length ? null : (
+                    <Text style={[styles.hint, { color: colors.notification }]}>No player in this position yet.</Text>
+                  )}
+                  {selectedAssignment?.playerIds.map((id, index, ids) => {
+                    const player = playersById.get(id);
+                    return (
                       <ListRow
-                        key={player._id}
-                        last={index === alternatives.length - 1}
-                        accessibilityLabel={`Make ${getPlayerDisplayName(player)} the primary player`}
-                        disabled={saving}
-                        onPress={() => setPrimary(player._id)}
+                        key={id}
+                        last={index === ids.length - 1}
+                        accessibilityHint="Opens the player profile"
+                        onPress={index === 0 && player ? () => router.push(buildHref(id)) : undefined}
                       >
-                        <PlayerSummary player={player} />
-                        <Badge>{player.elo ? Math.round(player.elo) : "–"}</Badge>
+                        <Portrait image={player?.image} name={getPlayerDisplayName(player)} />
+                        <Text numberOfLines={1} style={[typography.rowTitle, styles.grow, { color: colors.text }]}>
+                          {index === 0 ? "★ " : ""}
+                          {getPlayerDisplayName(player)}
+                        </Text>
+                        {index > 0 ? (
+                          <>
+                            <AppButton
+                              label="Start"
+                              size="sm"
+                              variant="ghost"
+                              fullWidth={false}
+                              disabled={saving}
+                              onPress={() => setPrimary(id)}
+                            />
+                            <IconButton
+                              icon="close"
+                              accessibilityLabel={`Remove ${getPlayerDisplayName(player)}`}
+                              disabled={saving}
+                              onPress={() => removeAlternative(id)}
+                            />
+                          </>
+                        ) : (
+                          <Badge>{player?.elo ? Math.round(player.elo) : "–"}</Badge>
+                        )}
                       </ListRow>
-                    ))}
-                  </>
-                ) : null}
-              </CardSurface>
+                    );
+                  })}
+                  {(selectedAssignment?.playerIds.length ?? 0) < MAX_PER_SLOT ? (
+                    <AppButton
+                      label={selectedAssignment?.playerIds.length ? "Add alternative" : "Add player"}
+                      icon="add"
+                      size="md"
+                      style={styles.hint}
+                      disabled={saving}
+                      onPress={() => setIsPickerOpen(true)}
+                    />
+                  ) : null}
+                  {alternatives.length ? (
+                    <>
+                      <Text style={[typography.small, styles.hint, { color: colors.notification }]}>
+                        Suggestions · tap to make primary
+                      </Text>
+                      {alternatives.map((player, index) => (
+                        <ListRow
+                          key={player._id}
+                          last={index === alternatives.length - 1}
+                          accessibilityLabel={`Make ${getPlayerDisplayName(player)} the primary player`}
+                          disabled={saving}
+                          onPress={() => setPrimary(player._id)}
+                        >
+                          <PlayerSummary player={player} />
+                          <Badge>{player.elo ? Math.round(player.elo) : "–"}</Badge>
+                        </ListRow>
+                      ))}
+                    </>
+                  ) : null}
+                </CardSurface>
+              </View>
             ) : null}
           </>
         ) : teamsQuery.isLoadingError ? (
@@ -264,6 +318,15 @@ export default function ShadowTeamScreen() {
           <LoadingSection layout="squad" label="Loading formation" />
         )}
       </ScrollView>
+      <PlayerPicker
+        visible={isPickerOpen}
+        title={selectedSlot ? `Add ${selectedSlot.label}` : "Add player"}
+        single
+        initialPosition={pickerPositions.find((item) => item === selectedSlot?.positionGroup)}
+        takenIds={assignedIds}
+        onAdd={addPlayer}
+        onClose={() => setIsPickerOpen(false)}
+      />
     </ScreenContainer>
   );
 }
