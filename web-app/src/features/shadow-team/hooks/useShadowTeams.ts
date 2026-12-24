@@ -7,7 +7,7 @@ import {
   updateShadowTeam,
 } from "@/features/shadow-team/api/shadow-team-api"
 import { queryKeys } from "@/lib/react-query/query-keys"
-import type { ShadowTeamUpdateInputType } from "@/lib/types/type"
+import type { ShadowTeamUpdateInputType } from "@/lib/types/shadow-team"
 
 export function useShadowTeamsQuery(enabled = true) {
   return useQuery({ queryKey: queryKeys.shadowTeams.all, queryFn: fetchShadowTeams, enabled })

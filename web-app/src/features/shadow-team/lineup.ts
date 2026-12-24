@@ -1,9 +1,9 @@
+import type { PlayerReferenceType } from "@/lib/types/player"
 import type {
-  PlayerReferenceType,
   ShadowTeamAssignmentType,
   ShadowTeamDetailType,
   ShadowTeamSlotType,
-} from "@/lib/types/type"
+} from "@/lib/types/shadow-team"
 
 export const shortlistLimit = 5
 

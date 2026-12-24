@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { apiClient } from "@/lib/hooks/apiClient"
-import type { ComparePlayersResponseType } from "@/lib/types/type"
+import type { ComparePlayersResponseType } from "@/lib/types/compare"
 import axios from "axios"
 import { queryKeys } from "@/lib/react-query/query-keys"
 

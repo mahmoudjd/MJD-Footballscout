@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { PlusIcon } from "@heroicons/react/24/outline"
 import { PlayerPortrait } from "@/components/ui/player-portrait"
 import { cn } from "@/lib/cn"
-import type { ShadowTeamDetailType, ShadowTeamSlotType } from "@/lib/types/type"
+import type { ShadowTeamDetailType, ShadowTeamSlotType } from "@/lib/types/shadow-team"
 import { playerLabel, playersAt } from "../lineup"
 
 export function Pitch({ children, className }: { children: ReactNode; className?: string }) {

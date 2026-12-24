@@ -5,7 +5,7 @@ import {
   RecruitmentWorkspaceSchema,
   type RecruitmentCandidateInputType,
   type RecruitmentWorkspaceInputType,
-} from "@/lib/types/type"
+} from "@/lib/types/recruitment"
 
 export async function fetchRecruitmentCandidates() {
   const response = await apiClient.get<unknown>("/recruitment/candidates")

@@ -1,6 +1,6 @@
 import { useMutation, type UseMutationOptions } from "@tanstack/react-query"
 import { apiClient } from "@/lib/hooks/apiClient"
-import type { ScoutingReportInputType, ScoutingReportType } from "@/lib/types/type"
+import type { ScoutingReportInputType, ScoutingReportType } from "@/lib/types/scouting"
 
 interface UpsertPlayerReportInput {
   playerId: string

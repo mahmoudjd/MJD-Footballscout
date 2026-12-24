@@ -7,11 +7,8 @@ import { Input } from "@/components/ui/input"
 import { PlayerPortrait } from "@/components/ui/player-portrait"
 import { Panel } from "@/components/ui/panel"
 import { usePlayersQuery } from "@/features/players/hooks/usePlayersQuery"
-import type {
-  PlayerReferenceType,
-  ShadowTeamDetailType,
-  ShadowTeamSlotType,
-} from "@/lib/types/type"
+import type { PlayerReferenceType } from "@/lib/types/player"
+import type { ShadowTeamDetailType, ShadowTeamSlotType } from "@/lib/types/shadow-team"
 import {
   availableCandidates,
   nextVacancy,

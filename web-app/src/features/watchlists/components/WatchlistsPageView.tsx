@@ -3,20 +3,24 @@
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import { useEffect, useMemo, useState, type FormEvent } from "react"
 import { useSession } from "next-auth/react"
-import { useQueryClient } from "@tanstack/react-query"
-import { useWatchlistsQuery } from "@/features/watchlists/hooks/useWatchlistsQuery"
-import { useWatchlistQuery } from "@/features/watchlists/hooks/useWatchlistQuery"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import {
+  addPlayerToWatchlist,
+  createWatchlist,
+  deleteWatchlist,
+  removePlayerFromWatchlist,
+  updateWatchlist,
+} from "@/features/watchlists/api/watchlists-api"
+import {
+  useReorderWatchlistPlayersMutation,
+  useWatchlistQuery,
+  useWatchlistsQuery,
+} from "@/features/watchlists/hooks/useWatchlists"
 import { PlayerPicker } from "@/features/players/components/PlayerPicker"
 import {
   useRecruitmentCandidates,
   useRecruitmentPipelineMutations,
 } from "@/features/recruitment/hooks/useRecruitmentPipeline"
-import { useCreateWatchlistMutation } from "@/features/watchlists/hooks/useCreateWatchlistMutation"
-import { useDeleteWatchlistMutation } from "@/features/watchlists/hooks/useDeleteWatchlistMutation"
-import { useUpdateWatchlistMutation } from "@/features/watchlists/hooks/useUpdateWatchlistMutation"
-import { addPlayerToWatchlist } from "@/features/watchlists/hooks/useAddPlayerToWatchlistMutation"
-import { useRemovePlayerFromWatchlistMutation } from "@/features/watchlists/hooks/useRemovePlayerFromWatchlistMutation"
-import { useReorderWatchlistPlayersMutation } from "@/features/watchlists/hooks/useReorderWatchlistPlayersMutation"
 import { Panel } from "@/components/ui/panel"
 import { SectionHeader } from "@/components/ui/section-header"
 import { StatusState } from "@/components/ui/status-state"
@@ -75,7 +79,8 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
     ])
   }
 
-  const createWatchlistMutation = useCreateWatchlistMutation({
+  const createWatchlistMutation = useMutation({
+    mutationFn: createWatchlist,
     onSuccess: async (created) => {
       await invalidateWatchlistQueries(created._id)
       setSelectedWatchlistId(created._id)
@@ -86,7 +91,8 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
     onError: () => toast.error("Failed to create watchlist"),
   })
 
-  const updateWatchlistMutation = useUpdateWatchlistMutation({
+  const updateWatchlistMutation = useMutation({
+    mutationFn: updateWatchlist,
     onSuccess: async () => {
       await invalidateWatchlistQueries(selectedWatchlistId)
       toast.success("Watchlist updated")
@@ -94,7 +100,8 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
     onError: () => toast.error("Failed to update watchlist"),
   })
 
-  const deleteWatchlistMutation = useDeleteWatchlistMutation({
+  const deleteWatchlistMutation = useMutation({
+    mutationFn: deleteWatchlist,
     onSuccess: async () => {
       await invalidateWatchlistQueries(selectedWatchlistId)
       setSelectedWatchlistId("")
@@ -119,7 +126,8 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
       },
     )
 
-  const removePlayerMutation = useRemovePlayerFromWatchlistMutation({
+  const removePlayerMutation = useMutation({
+    mutationFn: removePlayerFromWatchlist,
     onSuccess: async () => {
       await invalidateWatchlistQueries(selectedWatchlistId)
       toast.success("Player removed")

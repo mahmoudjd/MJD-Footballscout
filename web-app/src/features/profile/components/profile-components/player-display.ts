@@ -1,4 +1,4 @@
-import { PlayerType } from "@/lib/types/type"
+import { PlayerType } from "@/lib/types/player"
 
 export function safeDecode(value: string | null | undefined) {
   if (typeof value !== "string") return ""

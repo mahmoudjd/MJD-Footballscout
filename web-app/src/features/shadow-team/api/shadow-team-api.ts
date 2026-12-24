@@ -6,7 +6,7 @@ import {
   ShadowTeamSchema,
   type ShadowTeamCreateInputType,
   type ShadowTeamUpdateInputType,
-} from "@/lib/types/type"
+} from "@/lib/types/shadow-team"
 
 // Axios returns dates as strings. Parse at the boundary so cached types stay accurate.
 

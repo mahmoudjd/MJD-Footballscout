@@ -17,7 +17,7 @@ import type {
   ShadowTeamAssignmentType,
   ShadowTeamDetailType,
   ShadowTeamSlotType,
-} from "@/lib/types/type"
+} from "@/lib/types/shadow-team"
 import {
   useShadowTeamMutations,
   useShadowTeamQuery,

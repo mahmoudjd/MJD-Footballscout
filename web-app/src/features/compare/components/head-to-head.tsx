@@ -8,7 +8,7 @@ import {
   marketCurrency,
 } from "@/features/players/components/player-utils"
 import { parseCompactCurrency } from "@/features/players/lib/player-filtering"
-import type { PlayerType } from "@/lib/types/type"
+import type { PlayerType } from "@/lib/types/player"
 
 function Player({ player }: { player: PlayerType }) {
   const name = getPlayerDisplayName(player)

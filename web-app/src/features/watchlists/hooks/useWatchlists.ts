@@ -1,21 +1,26 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { apiClient } from "@/lib/hooks/apiClient"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+  fetchWatchlist,
+  fetchWatchlists,
+  reorderWatchlistPlayers,
+} from "@/features/watchlists/api/watchlists-api"
 import { queryKeys } from "@/lib/react-query/query-keys"
-import type { WatchlistDetailType, WatchlistType } from "@/lib/types/type"
+import type { WatchlistDetailType } from "@/lib/types/watchlist"
 
-interface ReorderWatchlistPlayersInput {
-  watchlistId: string
-  playerIds: string[]
+export function useWatchlistsQuery(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.watchlists.all,
+    queryFn: fetchWatchlists,
+    enabled,
+  })
 }
 
-async function reorderWatchlistPlayers(input: ReorderWatchlistPlayersInput) {
-  const response = await apiClient.put<WatchlistType>(
-    `/watchlists/${input.watchlistId}/players/reorder`,
-    {
-      playerIds: input.playerIds,
-    },
-  )
-  return response.data
+export function useWatchlistQuery(watchlistId: string, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.watchlists.detail(watchlistId),
+    queryFn: () => fetchWatchlist(watchlistId),
+    enabled: enabled && Boolean(watchlistId),
+  })
 }
 
 const reorderKey = ["watchlists", "reorder"]

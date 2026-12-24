@@ -26,7 +26,7 @@ import type {
   RecruitmentCandidateType,
   RecruitmentPriorityType,
   RecruitmentStageType,
-} from "@/lib/types/type"
+} from "@/lib/types/recruitment"
 
 export const stages: Array<{ value: RecruitmentStageType; label: string; description: string }> = [
   { value: "discovered", label: "Discovered", description: "Newly identified targets" },

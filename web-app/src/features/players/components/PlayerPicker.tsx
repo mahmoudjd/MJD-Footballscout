@@ -35,7 +35,8 @@ import { cn } from "@/lib/cn"
 import { useDebounce } from "@/lib/hooks/useDebounce"
 import { useToast } from "@/lib/hooks/useToast"
 import { queryKeys } from "@/lib/react-query/query-keys"
-import type { RecruitmentPriorityType, SearchPlayerType } from "@/lib/types/type"
+import type { SearchPlayerType } from "@/lib/types/player"
+import type { RecruitmentPriorityType } from "@/lib/types/recruitment"
 
 const pageSize = 40
 const priorityOptions = [

@@ -6,7 +6,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { OutlineIcons } from "@/components/icons/outline-icons"
 import { cn } from "@/lib/cn"
-import type { PlayerType } from "@/lib/types/type"
+import type { PlayerType } from "@/lib/types/player"
 import { AddToWatchlistMenu } from "@/features/watchlists/components/add-to-watchlist-menu"
 import {
   formatAge,

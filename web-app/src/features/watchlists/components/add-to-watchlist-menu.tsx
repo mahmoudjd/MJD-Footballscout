@@ -3,7 +3,7 @@
 import { Skeleton } from "@/components/ui/skeleton"
 import { useState } from "react"
 import Link from "next/link"
-import { useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { OutlineIcons } from "@/components/icons/outline-icons"
 import { Button } from "@/components/ui/button"
 import {
@@ -13,8 +13,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { useAddPlayerToWatchlistMutation } from "@/features/watchlists/hooks/useAddPlayerToWatchlistMutation"
-import { useWatchlistsQuery } from "@/features/watchlists/hooks/useWatchlistsQuery"
+import { addPlayerToWatchlist } from "@/features/watchlists/api/watchlists-api"
+import { useWatchlistsQuery } from "@/features/watchlists/hooks/useWatchlists"
 import { useToast } from "@/lib/hooks/useToast"
 import { queryKeys } from "@/lib/react-query/query-keys"
 
@@ -29,7 +29,8 @@ export function AddToWatchlistMenu({
   const toast = useToast()
   const [open, setOpen] = useState(false)
   const { data: watchlists = [], isLoading, isError } = useWatchlistsQuery(open)
-  const addPlayer = useAddPlayerToWatchlistMutation({
+  const addPlayer = useMutation({
+    mutationFn: addPlayerToWatchlist,
     onSuccess: async (watchlist) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.watchlists.all }),

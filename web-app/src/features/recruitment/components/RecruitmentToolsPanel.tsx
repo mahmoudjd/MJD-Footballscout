@@ -14,11 +14,11 @@ import {
   useRecruitmentWorkspaceMutation,
 } from "@/features/recruitment/hooks/useRecruitmentPipeline"
 import { useToast } from "@/lib/hooks/useToast"
+import type { PlayerType } from "@/lib/types/player"
 import type {
-  PlayerType,
   RecruitmentCandidateType,
   RecruitmentWorkspaceInputType,
-} from "@/lib/types/type"
+} from "@/lib/types/recruitment"
 
 type ToolTab = "pipeline" | "templates" | "replacements" | "searches" | "fit"
 const tabs: Array<{ id: ToolTab; label: string }> = [

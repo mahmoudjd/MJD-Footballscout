@@ -1,4 +1,4 @@
-import type { AttributeType } from "@/lib/types/type"
+import type { AttributeType } from "@/lib/types/player"
 
 export type ScoredAttribute = { name: string; score: number }
 
