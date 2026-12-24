@@ -5,6 +5,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState, useMemo } from "react";
 import { AppContext } from "../context/AppContext";
 import { AuthProvider } from "../context/AuthContext";
+import QueryProvider from "../queries/QueryProvider";
 import Colors from "../constants/Colors";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
@@ -104,35 +105,37 @@ function RootLayoutNav() {
     <SafeAreaProvider style={{ flex: 1, backgroundColor: Colors[isDark ? "dark" : "light"].background }}>
       <PaperProvider theme={paperTheme}>
         <AuthProvider>
-          <AppContext.Provider value={appContext}>
-            <ThemeProvider value={navigationTheme}>
-              <Stack
-                screenOptions={{
-                  contentStyle: { backgroundColor: Colors[isDark ? "dark" : "light"].background },
-                  headerShadowVisible: false,
-                  headerTintColor: Colors[isDark ? "dark" : "light"].text,
-                  headerStyle: { backgroundColor: Colors[isDark ? "dark" : "light"].card },
-                }}
-              >
-              <Stack.Screen
-                name="(tabs)"
-                options={{ title: "Back", headerShown: false }}
-              />
-              {/* Everything else (player detail, Compare, Recruitment, Watchlists,
-                  Help, Profile, Settings) now lives inside the tab stacks so the
-                  native bottom tab bar stays visible. Only the auth screens remain
-                  at the root — on-demand gated flows shown without the tab bar.
-                  They render their own branded card with an in-card back button,
-                  so the native header is intentionally hidden. */}
-              <Stack.Screen name="login" options={{ headerShown: false }} />
-              <Stack.Screen name="signup" options={{ headerShown: false }} />
-              <Stack.Screen name="forgot-password" options={{ headerShown: false }} />
-              <Stack.Screen name="reset-password" options={{ headerShown: false }} />
-              <Stack.Screen name="verify-email" options={{ headerShown: false }} />
-              </Stack>
-            </ThemeProvider>
-            <StatusBar style={isDark ? "light" : "dark"} />
-          </AppContext.Provider>
+          <QueryProvider>
+            <AppContext.Provider value={appContext}>
+              <ThemeProvider value={navigationTheme}>
+                <Stack
+                  screenOptions={{
+                    contentStyle: { backgroundColor: Colors[isDark ? "dark" : "light"].background },
+                    headerShadowVisible: false,
+                    headerTintColor: Colors[isDark ? "dark" : "light"].text,
+                    headerStyle: { backgroundColor: Colors[isDark ? "dark" : "light"].card },
+                  }}
+                >
+                <Stack.Screen
+                  name="(tabs)"
+                  options={{ title: "Back", headerShown: false }}
+                />
+                {/* Everything else (player detail, Compare, Recruitment, Watchlists,
+                    Help, Profile, Settings) now lives inside the tab stacks so the
+                    native bottom tab bar stays visible. Only the auth screens remain
+                    at the root — on-demand gated flows shown without the tab bar.
+                    They render their own branded card with an in-card back button,
+                    so the native header is intentionally hidden. */}
+                <Stack.Screen name="login" options={{ headerShown: false }} />
+                <Stack.Screen name="signup" options={{ headerShown: false }} />
+                <Stack.Screen name="forgot-password" options={{ headerShown: false }} />
+                <Stack.Screen name="reset-password" options={{ headerShown: false }} />
+                <Stack.Screen name="verify-email" options={{ headerShown: false }} />
+                </Stack>
+              </ThemeProvider>
+              <StatusBar style={isDark ? "light" : "dark"} />
+            </AppContext.Provider>
+          </QueryProvider>
         </AuthProvider>
       </PaperProvider>
     </SafeAreaProvider>

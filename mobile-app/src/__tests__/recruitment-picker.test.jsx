@@ -1,6 +1,7 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import RecruitmentScreen from "@/src/screens/RecruitmentScreen";
+import QueryProvider from "@/src/queries/QueryProvider";
 import { AuthProvider } from "@/src/context/AuthContext";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
@@ -66,7 +67,7 @@ beforeEach(async () => {
     root.render(
       <SafeAreaInsetsContext.Provider value={{ top: 0, right: 0, bottom: 0, left: 0 }}>
         <AuthProvider>
-          <RecruitmentScreen />
+          <QueryProvider><RecruitmentScreen /></QueryProvider>
         </AuthProvider>
       </SafeAreaInsetsContext.Provider>,
     ),

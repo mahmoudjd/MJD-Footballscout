@@ -1,20 +1,13 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "expo-router";
-import {
-  createRecruitmentCandidate,
-  deleteRecruitmentCandidate,
-  getRecruitmentCandidates,
-  updateRecruitmentCandidate,
-} from "@/src/api/recruitment";
-import { getWatchlists } from "@/src/api/watchlists";
 import PlayerPicker from "@/src/components/PlayerPicker";
 import AppSelect from "@/src/components/ui/AppSelect";
 import AppButton from "@/src/components/ui/AppButton";
 import AnimatedEntrance from "@/src/components/ui/AnimatedEntrance";
 import AuthRequiredState from "@/src/components/ui/AuthRequiredState";
 import CardSurface from "@/src/components/ui/CardSurface";
+import LoadError from "@/src/components/ui/LoadError";
 import LoadingState from "@/src/components/ui/LoadingState";
 import PageHeaderCard from "@/src/components/ui/PageHeaderCard";
 import ScreenContainer from "@/src/components/ui/ScreenContainer";
@@ -28,7 +21,11 @@ import {
   RecruitmentPriority,
   RecruitmentStage,
 } from "@/src/data/Types";
-import { useAuthorizedRequest } from "@/src/utils/useAuthorizedRequest";
+import { queryKeys } from "@/src/queries/queryKeys";
+import { useCandidateMutations, useCandidates } from "@/src/queries/recruitment";
+import { useRefreshOnFocus } from "@/src/queries/useRefreshOnFocus";
+import { useWatchlists } from "@/src/queries/watchlists";
+import { showError } from "@/src/utils/showError";
 import { getPlayerDisplayName } from "@/src/utils/playerDisplay";
 
 const stages: Array<{ value: RecruitmentStage; label: string }> = [
@@ -63,36 +60,20 @@ function payload(candidate: RecruitmentCandidate, changes: Partial<RecruitmentCa
 
 export default function RecruitmentScreen() {
   const { isDark } = React.useContext(AppContext);
-  const { session, isAuthenticated, isAuthReady } = useAuth();
+  const { isAuthenticated, isAuthReady } = useAuth();
   const colors = Colors[isDark ? "dark" : "light"];
-  const [candidates, setCandidates] = useState<RecruitmentCandidate[]>([]);
-  const [watchlistIds, setWatchlistIds] = useState<ReadonlySet<string>>(new Set());
+  const candidatesQuery = useCandidates();
+  // Watchlists only pre-filter the picker; the pipeline works without them.
+  const { data: watchlists } = useWatchlists();
+  const mutations = useCandidateMutations();
   const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
+  useRefreshOnFocus(queryKeys.candidates);
 
-  const authorized = useAuthorizedRequest();
-
-  const load = useCallback(async () => {
-    if (!session) return;
-    setLoading(true);
-    try {
-      const [nextCandidates, watchlists] = await Promise.all([
-        authorized(getRecruitmentCandidates),
-        // Watchlists only pre-filter the picker; the pipeline works without them.
-        authorized(getWatchlists).catch(() => []),
-      ]);
-      setCandidates(nextCandidates);
-      setWatchlistIds(new Set(watchlists.flatMap((item) => item.playerIds ?? [])));
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Recruitment data could not be loaded";
-      Alert.alert("Could not load", message);
-    } finally {
-      setLoading(false);
-    }
-  }, [session, authorized]);
-
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
-
+  const candidates = useMemo(() => candidatesQuery.data ?? [], [candidatesQuery.data]);
+  const watchlistIds = useMemo(
+    () => new Set(watchlists?.flatMap((item) => item.playerIds ?? [])),
+    [watchlists],
+  );
   const candidateIds = useMemo(() => new Set(candidates.map((item) => item.playerId)), [candidates]);
   const metrics = useMemo(() => ({
     active: candidates.filter((item) => item.stage !== "rejected").length,
@@ -106,32 +87,34 @@ export default function RecruitmentScreen() {
     return grouped;
   }, [candidates]);
 
-  const add = async (playerId: string, priority: RecruitmentPriority) => {
-    const created = await authorized((token) => createRecruitmentCandidate(token, {
+  const add = (playerId: string, priority: RecruitmentPriority) =>
+    mutations.create.mutateAsync({
       playerId, priority, stage: "discovered", assignee: "", deadline: null, notes: "",
-    }));
-    setCandidates((current) => [created, ...current]);
-  };
+    });
 
-  const update = async (candidate: RecruitmentCandidate, changes: Partial<RecruitmentCandidateInput>) => {
-    try {
-      const updated = await authorized((token) => updateRecruitmentCandidate(token, candidate._id, payload(candidate, changes)));
-      setCandidates((current) => current.map((item) => item._id === updated._id ? updated : item));
-    } catch (error) { Alert.alert("Could not update", error instanceof Error ? error.message : "Please try again"); }
-  };
+  const update = (candidate: RecruitmentCandidate, changes: Partial<RecruitmentCandidateInput>) =>
+    mutations.update.mutate(
+      { id: candidate._id, input: payload(candidate, changes) },
+      { onError: (error) => showError("Could not update", error) },
+    );
 
   const remove = (candidate: RecruitmentCandidate) => Alert.alert(
     "Remove candidate?",
     `${getPlayerDisplayName(candidate.player || undefined)} will leave the pipeline.`,
-    [{ text: "Cancel", style: "cancel" }, { text: "Remove", style: "destructive", onPress: async () => {
-      try {
-        await authorized((token) => deleteRecruitmentCandidate(token, candidate._id));
-        setCandidates((current) => current.filter((item) => item._id !== candidate._id));
-      } catch (error) { Alert.alert("Could not remove", error instanceof Error ? error.message : "Please try again"); }
-    }}],
+    [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Remove",
+        style: "destructive",
+        onPress: () =>
+          mutations.remove.mutate(candidate._id, {
+            onError: (error) => showError("Could not remove", error),
+          }),
+      },
+    ],
   );
 
-  if (!isAuthReady || (isAuthenticated && loading)) return <LoadingState withTopInset layout="summary" label="Loading recruitment" />;
+  if (!isAuthReady || candidatesQuery.isLoading) return <LoadingState withTopInset layout="summary" label="Loading recruitment" />;
   if (!isAuthenticated) return <AuthRequiredState withTopInset callbackUrl="/account/recruitment" message="Sign in to manage your recruitment pipeline." />;
 
   return <ScreenContainer edgeToEdge style={styles.screen}>
@@ -181,7 +164,7 @@ export default function RecruitmentScreen() {
                         </View>
                         <Pressable onPress={() => remove(candidate)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Remove candidate"><Ionicons name="trash-outline" size={19} color="#dc2626" /></Pressable>
                       </View>
-                      <View style={styles.formRow}><AppSelect compact placeholder="Stage" options={stages} value={candidate.stage} onChange={(value) => void update(candidate, { stage: value as RecruitmentStage })} /><AppSelect compact placeholder="Priority" options={priorities.map((item) => ({ value: item, label: item }))} value={candidate.priority} onChange={(value) => void update(candidate, { priority: value as RecruitmentPriority })} /></View>
+                      <View style={styles.formRow}><AppSelect compact placeholder="Stage" options={stages} value={candidate.stage} onChange={(value) => update(candidate, { stage: value as RecruitmentStage })} /><AppSelect compact placeholder="Priority" options={priorities.map((item) => ({ value: item, label: item }))} value={candidate.priority} onChange={(value) => update(candidate, { priority: value as RecruitmentPriority })} /></View>
                     </CardSurface>
                   </AnimatedEntrance>
                 );
@@ -189,7 +172,7 @@ export default function RecruitmentScreen() {
             </View>
           );
         })}
-        {!candidates.length ? <CardSurface><Text style={[styles.title, { color: colors.text }]}>Pipeline is empty</Text><Text style={[styles.muted, { color: colors.notification }]}>Add players to start a recruitment process.</Text></CardSurface> : null}
+        {candidatesQuery.isLoadingError ? <CardSurface><LoadError message="Recruitment data could not be loaded." onRetry={candidatesQuery.refetch} /></CardSurface> : !candidates.length ? <CardSurface><Text style={[styles.title, { color: colors.text }]}>Pipeline is empty</Text><Text style={[styles.muted, { color: colors.notification }]}>Add players to start a recruitment process.</Text></CardSurface> : null}
       </>
     </ScrollView>
     <PlayerPicker
