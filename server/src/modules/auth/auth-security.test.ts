@@ -5,12 +5,12 @@ import jwt from "jsonwebtoken";
 import { ObjectId } from "mongodb";
 import type { AppContext } from "../../context/types";
 import { testRequest } from "../../shared/test-request";
-import { linkGoogleAccount } from "./auth.controller";
+import { linkProviderAccount } from "./auth.controller";
 import createAuthRouter from "./auth.router";
 import type { User } from "./user.model";
 
 const jwtSecret = "test-secret-with-enough-entropy";
-const google = { email: "scout@example.com", name: "Scout", googleId: "google-1" };
+const google = { email: "scout@example.com", name: "Scout", provider: "google" as const, id: "google-1" };
 
 function account(overrides: Partial<User> = {}): User {
   return {
@@ -40,7 +40,7 @@ async function link(user: User) {
       deleteMany: async ({ userId }: { userId: string }) => revoked.push(userId),
     },
   } as unknown as AppContext;
-  await linkGoogleAccount(context, user, google);
+  await linkProviderAccount(context, user, google);
   return { update, revoked };
 }
 
@@ -71,6 +71,13 @@ test("linking Google to a verified account keeps its password and sessions", asy
   assert.equal(update.$inc, undefined);
   assert.equal(update.$set.authProvider, undefined);
   assert.deepEqual(revoked, []);
+});
+
+test("linking a second provider keeps the first one as the account's sign-in method", async () => {
+  const user = account({ emailVerifiedAt: new Date(), password: undefined, authProvider: "apple", appleId: "apple-1" });
+  const { update } = await link(user);
+  assert.equal(update.$set.googleId, "google-1");
+  assert.equal(update.$set.authProvider, undefined);
 });
 
 test("reset links are only returned in explicit development environments", async () => {

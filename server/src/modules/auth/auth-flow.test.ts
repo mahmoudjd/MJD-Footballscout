@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { generateKeyPairSync } from "node:crypto";
 import { beforeEach, test } from "node:test";
 import axios from "axios";
 import bcrypt from "bcryptjs";
@@ -93,6 +94,13 @@ function collection() {
 function setup() {
   const users = collection();
   const authSessions = collection();
+  const content = {
+    watchlists: collection(),
+    shadowTeams: collection(),
+    scoutingReports: collection(),
+    recruitmentCandidates: collection(),
+    recruitmentWorkspaces: collection(),
+  };
   const server = express();
   server.use(express.json());
   server.use(
@@ -100,6 +108,7 @@ function setup() {
       config: { env: "development", clientUrl: "*" }, // returns the emailed links in the response
       users,
       authSessions,
+      ...content,
     } as unknown as AppContext),
   );
   server.use(errorHandler);
@@ -113,6 +122,8 @@ function setup() {
   return {
     users,
     authSessions,
+    content,
+    delete: (url: string, body?: unknown, accessToken?: string) => request("DELETE", url, body, accessToken),
     post: (url: string, body?: unknown, accessToken?: string) => request("POST", url, body, accessToken),
     get: (url: string, accessToken?: string) => request("GET", url, undefined, accessToken),
     login: (extra: Doc = {}) => request("POST", "/login", { email: EMAIL, password: PASSWORD, ...extra }),
@@ -138,6 +149,7 @@ beforeEach(() => {
   process.env.JWT_SECRET = JWT_SECRET;
   process.env.MFA_ENCRYPTION_KEY = Buffer.alloc(32, 1).toString("base64");
   process.env.GOOGLE_CLIENT_ID = "our-client";
+  process.env.APPLE_CLIENT_ID = "our.app";
   delete process.env.RESEND_API_KEY; // never send real emails
 });
 
@@ -318,6 +330,46 @@ test("a deactivated account loses access at once", async () => {
   assert.equal((await app.post("/refresh", { refreshToken })).status, 401);
 });
 
+test("deleting an account removes all of its data and nobody else's", async (t) => {
+  const app = setup();
+  const user = await app.addUser();
+  const other = await app.addUser({ email: "other@example.com" });
+  for (const { _id } of [user, other])
+    for (const docs of Object.values(app.content)) await docs.insertOne({ userId: _id.toString() });
+  await app.login({ email: "other@example.com" });
+  const { accessToken, refreshToken } = (await app.login()).body;
+
+  assert.equal((await app.delete("/me", { password: PASSWORD })).status, 401);
+  assert.equal((await app.delete("/me", { password: "wrong-password" }, accessToken)).status, 400);
+  assert.equal((await app.delete("/me", undefined, accessToken)).status, 400);
+  assert.equal(app.users.docs.length, 2);
+
+  const outage = t.mock.method(app.content.watchlists, "deleteMany", async () => {
+    throw new Error("db down");
+  });
+  assert.equal((await app.delete("/me", { password: PASSWORD }, accessToken)).status, 500);
+  outage.mock.restore();
+  assert.equal(app.users.docs.length, 2, "the account outlives a failed deletion");
+
+  assert.equal((await app.delete("/me", { password: PASSWORD }, accessToken)).status, 200);
+  const left = other._id.toString();
+  assert.deepEqual(app.users.docs.map((doc) => doc._id.toString()), [left]);
+  for (const { docs } of [app.authSessions, ...Object.values(app.content)])
+    assert.deepEqual(docs.map((doc) => doc.userId), [left]);
+  assert.equal((await app.get("/me", accessToken)).status, 401);
+  assert.equal((await app.post("/refresh", { refreshToken })).status, 401);
+  assert.equal((await app.login()).status, 401);
+});
+
+test("a Google account without a password can be deleted", async () => {
+  const app = setup();
+  const user = await app.addUser();
+  const { accessToken } = (await app.login()).body;
+  delete user.password;
+  assert.equal((await app.delete("/me", {}, accessToken)).status, 200);
+  assert.equal(app.users.docs.length, 0);
+});
+
 test("a password reset works once and ends every session", async () => {
   const app = setup();
   const user = await app.addUser();
@@ -390,6 +442,73 @@ test("Google sign-in accepts only verified tokens issued for this app", async (t
   assert.equal((await signIn()).status, 409, "the email belongs to another Google account");
 });
 
+test("Apple sign-in accepts only genuine tokens for this app, and deleting the account revokes access", async (t) => {
+  const app = setup();
+  const apple = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const stranger = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const ourKey = generateKeyPairSync("ec", { namedCurve: "P-256" });
+  process.env.APPLE_TEAM_ID = "team";
+  process.env.APPLE_KEY_ID = "key";
+  // Hosting dashboards store the line breaks as "\\n".
+  process.env.APPLE_PRIVATE_KEY = ourKey.privateKey.export({ type: "pkcs8", format: "pem" }).toString().replace(/\n/g, "\\n");
+  t.after(() => {
+    for (const name of ["APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_PRIVATE_KEY"]) delete process.env[name];
+  });
+  t.mock.method(axios, "get", async () => ({
+    data: { keys: [{ ...apple.publicKey.export({ format: "jwk" }), kid: "apple-key" }] },
+  }));
+  const calls: [string, Doc][] = [];
+  t.mock.method(axios, "post", async (url: string, form: URLSearchParams) => {
+    calls.push([new URL(url).pathname, Object.fromEntries(form)]);
+    return { data: { refresh_token: "apple-refresh" } };
+  });
+  const claims = { iss: "https://appleid.apple.com", aud: "our.app", sub: "apple-1", email: EMAIL, email_verified: true };
+  const signIn = (changes: Doc = {}, key = apple.privateKey, expiresIn = 600) => {
+    const payload = Object.fromEntries(Object.entries({ ...claims, ...changes }).filter(([, value]) => value !== undefined));
+    const idToken = jwt.sign(payload, key, { algorithm: "RS256", keyid: "apple-key", expiresIn });
+    return app.post("/apple-login", { idToken, authorizationCode: "code", name: "Alex" });
+  };
+
+  assert.equal((await signIn({}, stranger.privateKey)).status, 401, "signed by someone else");
+  assert.equal((await signIn({ aud: "other.app" })).status, 401);
+  assert.equal((await signIn({ iss: "https://example.com" })).status, 401);
+  assert.equal((await signIn({}, apple.privateKey, -10)).status, 401, "expired");
+  assert.equal((await app.post("/apple-login", { idToken: "garbage" })).status, 401);
+  assert.equal((await signIn({ email_verified: "false" })).status, 400);
+  assert.equal(app.users.docs.length, 0);
+  calls.length = 0;
+
+  const first = await signIn();
+  assert.deepEqual([first.status, first.body.name], [200, "Alex"]);
+  assert.equal((await signIn({ email: undefined, email_verified: undefined })).status, 200, "later tokens may lack the email");
+  assert.equal(app.users.docs.length, 1);
+  const profile = await app.get("/me", first.body.accessToken);
+  assert.equal(profile.body.authProvider, "apple");
+  assert.ok(!JSON.stringify([app.users.docs, profile.body]).includes("apple-refresh"), "stored encrypted only");
+  assert.equal((await signIn({ sub: "apple-2" })).status, 409, "the email belongs to another Apple account");
+
+  calls.length = 0;
+  assert.equal((await app.delete("/me", {}, first.body.accessToken)).status, 200);
+  assert.equal(app.users.docs.length, 0);
+  const [[path, form]] = calls;
+  assert.deepEqual([path, form.token, form.client_id], ["/auth/revoke", "apple-refresh", "our.app"]);
+  const secret = jwt.verify(form.client_secret, ourKey.publicKey, { algorithms: ["ES256"], audience: claims.iss }) as Doc;
+  assert.deepEqual([secret.iss, secret.sub], ["team", "our.app"]);
+});
+
+test("a failed Apple revocation does not block deleting the account", async (t) => {
+  const app = setup();
+  const user = await app.addUser();
+  const { accessToken } = (await app.login()).body;
+  Object.assign(user, { appleId: "apple-1", appleClientId: "our.app", appleRefreshTokenEncrypted: "broken" });
+  const post = t.mock.method(axios, "post", async () => {
+    throw new Error("Apple is down");
+  });
+  assert.equal((await app.delete("/me", { password: PASSWORD }, accessToken)).status, 200);
+  assert.equal(app.users.docs.length, 0);
+  assert.equal(post.mock.callCount(), 0);
+});
+
 test("related routes share one rate limit, so guessing cannot move on to the next route", async () => {
   const app = setup();
   await app.addUser();
@@ -401,7 +520,7 @@ test("related routes share one rate limit, so guessing cannot move on to the nex
   };
 
   await statuses("/login", 9, {});
-  for (const url of ["/login", "/google-login", "/verify-email", "/reset-password"])
+  for (const url of ["/login", "/google-login", "/apple-login", "/verify-email", "/reset-password"])
     assert.deepEqual(await statuses(url, 1, {}), [429], url);
 
   await statuses("/forgot-password", 5, {});

@@ -21,10 +21,11 @@ export default function DeleteAccountPage() {
         <ul>
           <li>Open the app (iOS, Android or web) and sign in.</li>
           <li>
-            Go to <strong>More → My Account → Danger zone</strong>.
+            Go to <strong>More → My Account</strong> and open the <strong>Account</strong> tab (on
+            the web: <strong>Danger zone</strong>).
           </li>
           <li>
-            Choose <strong>Deactivate / delete account</strong> and confirm.
+            Choose <strong>Delete my account</strong> and confirm.
           </li>
         </ul>
       </section>

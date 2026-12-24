@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   ChangePasswordInputSchema,
-  DeactivateAccountInputSchema,
+  DeleteAccountInputSchema,
   ForgotPasswordInputSchema,
   ResetPasswordInputSchema,
   UserLoginInputSchema,
@@ -52,10 +52,10 @@ test("forgot password normalizes email without exposing account data", () => {
   assert.equal(result.email, "user@example.com");
 });
 
-test("account deactivation accepts an optional reason and password", () => {
-  const result = DeactivateAccountInputSchema.parse({
+test("account deletion still accepts the reason that older apps send", () => {
+  const result = DeleteAccountInputSchema.parse({
     password: "Secure123!",
     reason: "Taking a break",
   });
-  assert.equal(result.reason, "Taking a break");
+  assert.deepEqual(result, { password: "Secure123!" });
 });

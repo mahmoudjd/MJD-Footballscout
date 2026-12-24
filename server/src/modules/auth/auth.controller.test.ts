@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ObjectId } from "mongodb";
-import { createGoogleUser, createUser } from "./auth.controller";
+import { createProviderUser, createUser } from "./auth.controller";
 import { AppContext } from "../../context/types";
 
-// Minimal context: createUser/createGoogleUser only touch context.users.insertOne.
+// Minimal context: createUser/createProviderUser only touch context.users.insertOne.
 const stubContext = () =>
   ({
     users: { insertOne: async () => ({ insertedId: new ObjectId() }) },
@@ -22,10 +22,11 @@ test("credentials signups require email verification and are not pre-verified", 
 });
 
 test("google signups are pre-verified by Google", async () => {
-  const user = await createGoogleUser(stubContext(), {
+  const user = await createProviderUser(stubContext(), {
     email: "scout@example.com",
     name: "Test Scout",
-    googleId: "google-sub-123",
+    provider: "google",
+    id: "google-sub-123",
   });
   assert.ok(user.emailVerifiedAt instanceof Date);
   assert.equal(user.password, undefined);

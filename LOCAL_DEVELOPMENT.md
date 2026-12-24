@@ -47,9 +47,9 @@ For production email delivery, configure these backend variables:
 
 Reset links expire after 30 minutes and can be used only once.
 
-## Account Deactivation
+## Account Deletion
 
-Account deletion is implemented as a soft deactivation. The user document remains in MongoDB with `isActive: false`, `deactivatedAt`, and `deactivationReason`. Existing access and refresh tokens become invalid immediately.
+`DELETE /auth/me` permanently deletes the user document, all sessions, watchlists, shadow teams, scouting reports and recruitment data. A new collection with a `userId` must be added there. Documents with `isActive: false` are blocked accounts, including those deactivated before permanent deletion was introduced.
 - Role: `user`
 
 You can also create additional accounts on `/signup`.

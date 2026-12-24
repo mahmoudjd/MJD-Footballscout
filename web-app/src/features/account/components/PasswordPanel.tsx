@@ -4,7 +4,11 @@ import { type FormEvent, useState } from "react"
 import { signOut } from "next-auth/react"
 import { useMutation } from "@tanstack/react-query"
 import { CheckCircleIcon, KeyIcon } from "@heroicons/react/24/outline"
-import { changeAccountPassword, type AccountProfile } from "@/features/account/accountApi"
+import {
+  changeAccountPassword,
+  managedByProvider,
+  type AccountProfile,
+} from "@/features/account/accountApi"
 import { FormError } from "@/features/account/components/FormError"
 import { SectionIntro } from "@/features/account/components/SectionIntro"
 import { Button } from "@/components/ui/button"
@@ -71,6 +75,7 @@ function PasswordStrength({ password }: { password: string }) {
 }
 
 export function PasswordPanel({ provider }: { provider: AccountProfile["authProvider"] }) {
+  const managedBy = managedByProvider(provider)
   const toast = useToast()
   const [currentPassword, setCurrentPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
@@ -112,11 +117,11 @@ export function PasswordPanel({ provider }: { provider: AccountProfile["authProv
             title="Password & Security"
             description="Protect your account and invalidate old sessions when your password changes."
           />
-          {provider === "google" ? (
+          {managedBy ? (
             <StatusState
               tone="empty"
-              title="Password Managed by Google"
-              description="Open your Google Account settings to update your password. Your MJD profile stays connected automatically."
+              title={`Password Managed by ${managedBy}`}
+              description={`Open your ${managedBy} Account settings to update your password. Your MJD profile stays connected automatically.`}
             />
           ) : (
             <form className="max-w-2xl space-y-5" onSubmit={handlePasswordSubmit} noValidate>

@@ -24,6 +24,13 @@ export const UserGoogleLoginInputSchema = z.object({
   idToken: z.string().min(1),
 });
 
+export const AppleLoginInputSchema = z.object({
+  idToken: z.string().min(1).max(8192),
+  authorizationCode: z.string().min(1).max(2048).optional(),
+  // Apple tells only the app the name, and only at the first sign-in.
+  name: z.string().trim().max(80).optional(),
+});
+
 const OptionalCredentialSchema = (schema: z.ZodString) =>
   z.preprocess(
     (value) =>
@@ -117,9 +124,8 @@ export const ResetPasswordInputSchema = z.object({
   newPassword: PasswordSchema,
 });
 
-export const DeactivateAccountInputSchema = z.object({
+export const DeleteAccountInputSchema = z.object({
   password: z.string().max(128).optional(),
-  reason: z.string().trim().max(300).optional(),
 });
 
 export const UserSchema = z.object({
@@ -128,8 +134,12 @@ export const UserSchema = z.object({
   name: z.string(),
   role: z.enum(["admin", "user"]).default("user"),
   password: z.string().optional(),
-  authProvider: z.enum(["credentials", "google"]).optional(),
+  authProvider: z.enum(["credentials", "google", "apple"]).optional(),
   googleId: z.string().optional(),
+  appleId: z.string().optional(),
+  // Needed to revoke access when the account is deleted.
+  appleRefreshTokenEncrypted: z.string().optional(),
+  appleClientId: z.string().optional(),
   isActive: z.boolean().optional(),
   authVersion: z.number().int().nonnegative().default(0),
   deactivatedAt: z.date().optional(),

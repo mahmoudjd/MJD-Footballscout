@@ -7,7 +7,7 @@ export interface AccountProfile {
   name: string
   email: string
   role: "admin" | "user"
-  authProvider: "credentials" | "google"
+  authProvider: "credentials" | "google" | "apple"
   isActive: boolean
   createdAt: string
   updatedAt?: string
@@ -57,12 +57,16 @@ export async function changeAccountPassword(input: {
   }
 }
 
-export async function deactivateAccount(input: { password?: string; reason?: string }) {
+/** Who manages the password and MFA. Undefined when the account has its own password. */
+export const managedByProvider = (provider?: AccountProfile["authProvider"]) =>
+  provider === "google" ? "Google" : provider === "apple" ? "Apple" : undefined
+
+export async function deleteAccount(input: { password?: string }) {
   try {
     const response = await apiClient.delete<ApiMessage>("/auth/me", { data: input })
     return response.data
   } catch (error) {
-    throw new Error(resolveApiError(error, "Account could not be deactivated."), { cause: error })
+    throw new Error(resolveApiError(error, "Account could not be deleted."), { cause: error })
   }
 }
 

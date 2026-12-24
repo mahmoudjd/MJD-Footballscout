@@ -116,7 +116,7 @@ export async function revokeAuthSession(
   });
 }
 
-/** Revokes every refresh session for a user (password change/reset/deactivation). */
+/** Revokes every refresh session for a user (password change/reset, account deletion). */
 export async function revokeAllUserSessions(context: AppContext, userId: string) {
   await context.authSessions.deleteMany({ userId });
 }

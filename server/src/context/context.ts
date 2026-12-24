@@ -54,6 +54,13 @@ export async function createContext({
       partialFilterExpression: { googleId: { $type: "string" } },
     },
   );
+  await users.createIndex(
+    { appleId: 1 },
+    {
+      unique: true,
+      partialFilterExpression: { appleId: { $type: "string" } },
+    },
+  );
   await users.createIndex({ passwordResetTokenHash: 1 }, { sparse: true });
   await users.createIndex({ emailVerificationTokenHash: 1 }, { sparse: true });
   await watchlists.createIndex({ userId: 1, updatedAt: -1 });

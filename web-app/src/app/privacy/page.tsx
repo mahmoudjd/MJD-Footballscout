@@ -59,6 +59,11 @@ export default function PrivacyPolicyPage() {
           <li>Name and email address.</li>
           <li>A password hash (bcrypt). We never store your password in plain text.</li>
           <li>If you sign in with Google: your Google account email, name and Google user ID.</li>
+          <li>
+            If you sign in with Apple: your Apple user ID, name and email address. If you hide your
+            address, we only receive Apple&apos;s relay address. We also store an encrypted Apple
+            token, so that we can end the connection when you delete your account.
+          </li>
           <li>Email verification status and your notification preferences.</li>
         </ul>
         <h3>Content you create</h3>
@@ -77,8 +82,8 @@ export default function PrivacyPolicyPage() {
           </li>
         </ul>
         <p>
-          Providing this data is voluntary, but without an email address and password (or Google
-          login) we cannot create an account for you.
+          Providing this data is voluntary, but without an email address and password (or Google or
+          Apple login) we cannot create an account for you.
         </p>
       </section>
 
@@ -126,8 +131,8 @@ export default function PrivacyPolicyPage() {
         <ul>
           <li>
             <strong>Account &amp; security emails</strong> — verification, password reset,
-            password/MFA changes, account deactivation and new sign-in alerts. Legal basis: Art.
-            6(1)(b) and (f) GDPR.
+            password/MFA changes, account deletion and new sign-in alerts. Legal basis: Art. 6(1)(b)
+            and (f) GDPR.
           </li>
           <li>
             <strong>Onboarding tips</strong> — a few emails after sign-up with tips on using{" "}
@@ -196,6 +201,14 @@ export default function PrivacyPolicyPage() {
             </a>
             .
           </li>
+          <li>
+            <strong>Apple Distribution International Ltd. / Apple Inc.</strong> — Sign in with
+            Apple, only if you choose it in the iOS app. Apple&apos;s own privacy policy applies:{" "}
+            <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noreferrer">
+              apple.com/legal/privacy
+            </a>
+            .
+          </li>
         </ul>
       </section>
 
@@ -239,10 +252,11 @@ export default function PrivacyPolicyPage() {
           <a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a>.
         </p>
         <p>
-          <strong>Deleting your account:</strong> open <em>My Account → Danger zone</em> in the app,
-          or follow the steps at <a href="/delete-account">{LEGAL.webUrl}/delete-account</a>. Your
-          profile, content and device entries are then deleted. Backups held by our database
-          provider are overwritten on a rolling basis.
+          <strong>Deleting your account:</strong> open <em>My Account → Danger zone</em> on the web
+          or <em>My Account → Account</em> in the mobile app, or follow the steps at{" "}
+          <a href="/delete-account">{LEGAL.webUrl}/delete-account</a>. Your profile, content and
+          device entries are then deleted. Backups held by our database provider are overwritten on
+          a rolling basis.
         </p>
         <p>
           <strong>Right to lodge a complaint:</strong> you may complain to any data protection

@@ -3,7 +3,11 @@
 import { type FormEvent, useState } from "react"
 import { useSession } from "next-auth/react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { updateAccountProfile, type AccountProfile } from "@/features/account/accountApi"
+import {
+  updateAccountProfile,
+  managedByProvider,
+  type AccountProfile,
+} from "@/features/account/accountApi"
 import { SectionIntro } from "@/features/account/components/SectionIntro"
 import { Button } from "@/components/ui/button"
 import { FormField } from "@/components/ui/form-field"
@@ -53,7 +57,8 @@ export function ProfilePanel({
   const { update } = useSession()
   const [profileError, setProfileError] = useState("")
   const profileIsDirty = name.trim() !== savedName.trim()
-  const providerLabel = profile?.authProvider === "google" ? "Google" : "Email & Password"
+  const managedBy = managedByProvider(profile?.authProvider)
+  const providerLabel = managedBy ?? "Email & Password"
   const memberSince = profile?.createdAt
     ? accountDateFormatter.format(new Date(profile.createdAt))
     : "—"
@@ -125,7 +130,7 @@ export function ProfilePanel({
               <FormField
                 label="Email Address"
                 htmlFor="account-email"
-                hint="Your sign-in provider manages this email address."
+                hint={managedBy ? `${managedBy} manages this email address.` : "This email address can't be changed here."}
               >
                 <Input
                   id="account-email"
