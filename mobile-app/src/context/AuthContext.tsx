@@ -31,7 +31,8 @@ type AuthContextType = {
   register: (input: RegisterInput) => Promise<{ verificationRequired: boolean }>;
   logout: () => void;
   refreshSession: () => Promise<AuthSession | null>;
-  updateSession: (session: AuthSession | null) => void;
+  /** Changes single fields, so a token that was refreshed meanwhile is kept. */
+  updateSession: (changes: Partial<AuthSession>) => void;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -182,6 +183,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           role: refreshed.role || currentSession.role,
           expiresAt: Date.now() + SESSION_TTL_MS,
         };
+        sessionRef.current = next;
         setSession(next);
         await saveAuthSession(next);
         return next;
@@ -198,7 +200,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return refreshInFlightRef.current;
   };
 
-  const updateSession = (next: AuthSession | null) => {
+  const updateSession = (changes: Partial<AuthSession>) => {
+    if (!sessionRef.current) return;
+    const next = { ...sessionRef.current, ...changes };
     setSession(next);
     void saveAuthSession(next);
   };

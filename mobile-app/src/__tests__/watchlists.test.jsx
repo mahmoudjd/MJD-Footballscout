@@ -165,7 +165,7 @@ test("coming back to the screen shows changes made elsewhere", async () => {
 
 test("another account never sees the lists of the previous one", async () => {
   global.fetch.mockImplementation(() => new Promise(() => {}));
-  await act(async () => auth.updateSession({ ...auth.session, id: "user-2" }));
+  await act(async () => auth.updateSession({ id: "user-2" }));
   expect(shown()).toEqual([]);
   expect(text()).not.toContain("Summer");
 });

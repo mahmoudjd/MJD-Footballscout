@@ -1,15 +1,14 @@
 import { Stack, router, useLocalSearchParams, useNavigation } from "expo-router";
-import { View, Text, Pressable } from "react-native";
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { PlayerType } from "@/src/data/Types";
+import { Text, Pressable } from "react-native";
+import { useCallback, useContext, useEffect, useMemo } from "react";
 import PlayerProfile from "@/src/components/PlayerProfile";
 import Colors from "@/src/constants/Colors";
 import { AppContext } from "@/src/context/AppContext";
-import { fetchPlayer } from "@/src/api/players";
+import { usePlayer } from "@/src/queries/players";
 import { useAuth } from "@/src/context/AuthContext";
 import LoadingState from "@/src/components/ui/LoadingState";
 import AuthRequiredState from "@/src/components/ui/AuthRequiredState";
-import { runAuthorizedRequest } from "@/src/utils/runAuthorizedRequest";
+import { errorMessage } from "@/src/utils/showError";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AppBackground from "@/src/components/ui/AppBackground";
 import { getPlayerDisplayName } from "@/src/utils/playerDisplay";
@@ -24,7 +23,7 @@ const ProfileScreen = () => {
   // Everything that returns from this screen must stay in that tab.
   const tab = useTabSegment();
   const tabRoot = `/${tab}`;
-  const { session, isAuthenticated, isAuthReady, refreshSession } = useAuth();
+  const { isAuthenticated, isAuthReady } = useAuth();
   const resolvedPlayerId = useMemo(() => {
     const rawId = Array.isArray(id) ? id[0] : id;
     const rawFallback = Array.isArray(_id) ? _id[0] : _id;
@@ -38,9 +37,8 @@ const ProfileScreen = () => {
     [resolvedPlayerId, tabRoot],
   );
 
-  const [player, setPlayer] = useState<PlayerType | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const query = usePlayer(resolvedPlayerId);
+  const player = query.data;
   const colorKey = isDark ? "dark" : "light";
 
   const handleBack = useCallback(() => {
@@ -61,49 +59,6 @@ const ProfileScreen = () => {
     }
   }, [isAuthReady, isAuthenticated, loginCallback]);
 
-  useEffect(() => {
-    if (!isAuthReady || !isAuthenticated) {
-      setIsLoading(false);
-      return;
-    }
-    if (!resolvedPlayerId) {
-      setErrorMessage("Missing player id");
-      setIsLoading(false);
-      return;
-    }
-
-    let isMounted = true;
-    const loadPlayer = async () => {
-      try {
-        setIsLoading(true);
-        setErrorMessage(null);
-        const data = await runAuthorizedRequest({
-          session,
-          refreshSession,
-          request: (accessToken) => fetchPlayer(resolvedPlayerId, accessToken),
-        });
-        if (isMounted) {
-          setPlayer(data);
-        }
-      } catch (error) {
-        console.error(error);
-        const message = error instanceof Error ? error.message : "Failed to load player";
-        if (isMounted) {
-          setErrorMessage(message);
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
-    };
-
-    loadPlayer();
-    return () => {
-      isMounted = false;
-    };
-  }, [resolvedPlayerId, isAuthReady, isAuthenticated, session, refreshSession]);
-
   if (!isAuthReady) {
     return <LoadingState layout="profile" label="Loading player profile" />;
   }
@@ -119,62 +74,38 @@ const ProfileScreen = () => {
     );
   }
 
-  if (isLoading) {
-    return (
-      <>
-        <Stack.Screen
-          options={{
-            title: "Profile",
-            headerLeft: () => (
-              <Pressable onPress={handleBack} style={{ paddingHorizontal: 4 }}>
-                <Ionicons name="chevron-back" size={24} color={Colors[colorKey].text} />
-              </Pressable>
-            ),
-          }}
-        />
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          title: player ? getPlayerDisplayName(player) : "Profile",
+          headerLeft: () => (
+            <Pressable onPress={handleBack} style={{ paddingHorizontal: 4 }}>
+              <Ionicons name="chevron-back" size={24} color={Colors[colorKey].text} />
+            </Pressable>
+          ),
+        }}
+      />
+      {player ? (
+        <PlayerProfile key={player._id} player={player} />
+      ) : query.isLoading ? (
         <LoadingState layout="profile" label="Loading player profile" />
-      </>
-    );
-  }
-
-  return !player ? (
-    <>
-      <Stack.Screen
-        options={{
-          title: "Profile",
-          headerLeft: () => (
-            <Pressable onPress={handleBack} style={{ paddingHorizontal: 4 }}>
-              <Ionicons name="chevron-back" size={24} color={Colors[colorKey].text} />
-            </Pressable>
-          ),
-        }}
-      />
-      <SafeAreaView
-        edges={["left", "right", "bottom"]}
-        style={{
-          backgroundColor: Colors[colorKey].background,
-          flex: 1,
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <AppBackground />
-        <Text style={{ color: "red" }}>{errorMessage || "Error: not found player"}</Text>
-      </SafeAreaView>
-    </>
-  ) : (
-    <>
-      <Stack.Screen
-        options={{
-          title: getPlayerDisplayName(player),
-          headerLeft: () => (
-            <Pressable onPress={handleBack} style={{ paddingHorizontal: 4 }}>
-              <Ionicons name="chevron-back" size={24} color={Colors[colorKey].text} />
-            </Pressable>
-          ),
-        }}
-      />
-      <PlayerProfile person={player} />
+      ) : (
+        <SafeAreaView
+          edges={["left", "right", "bottom"]}
+          style={{
+            backgroundColor: Colors[colorKey].background,
+            flex: 1,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <AppBackground />
+          <Text style={{ color: "red" }}>
+            {resolvedPlayerId ? errorMessage(query.error) : "Missing player id"}
+          </Text>
+        </SafeAreaView>
+      )}
     </>
   );
 };

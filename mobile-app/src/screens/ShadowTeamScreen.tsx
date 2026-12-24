@@ -1,19 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "expo-router";
-import {
-  createShadowTeam,
-  deleteShadowTeam,
-  getShadowTeam,
-  getShadowTeams,
-  updateShadowTeam,
-} from "@/src/api/shadowTeams";
 import AppSelect from "@/src/components/ui/AppSelect";
 import AppButton from "@/src/components/ui/AppButton";
 import FormationBoard from "@/src/components/shadow/FormationBoard";
 import AuthRequiredState from "@/src/components/ui/AuthRequiredState";
 import CardSurface from "@/src/components/ui/CardSurface";
+import LoadError from "@/src/components/ui/LoadError";
 import LoadingState, { LoadingSection } from "@/src/components/ui/LoadingState";
 import PageHeaderCard from "@/src/components/ui/PageHeaderCard";
 import ScreenContainer from "@/src/components/ui/ScreenContainer";
@@ -21,8 +14,11 @@ import Colors from "@/src/constants/Colors";
 import { numeric } from "@/src/constants/Theme";
 import { AppContext } from "@/src/context/AppContext";
 import { useAuth } from "@/src/context/AuthContext";
-import { ShadowTeamAssignment, ShadowTeamDetail, ShadowTeamFormation, ShadowTeamSummary } from "@/src/data/Types";
-import { runAuthorizedRequest } from "@/src/utils/runAuthorizedRequest";
+import { ShadowTeamAssignment, ShadowTeamFormation } from "@/src/data/Types";
+import { queryKeys } from "@/src/queries/queryKeys";
+import { useSquad, useSquadMutations, useSquads } from "@/src/queries/squads";
+import { useRefreshOnFocus } from "@/src/queries/useRefreshOnFocus";
+import { showError } from "@/src/utils/showError";
 import { getPlayerDisplayName } from "@/src/utils/playerDisplay";
 
 const formations: ShadowTeamFormation[] = ["4-3-3", "4-2-3-1", "4-4-2", "3-5-2"];
@@ -37,45 +33,31 @@ function formatMoney(value: number) {
 
 export default function ShadowTeamScreen() {
   const { isDark } = React.useContext(AppContext);
-  const { session, isAuthenticated, isAuthReady, refreshSession } = useAuth();
+  const { isAuthenticated, isAuthReady } = useAuth();
   const colors = Colors[isDark ? "dark" : "light"];
-  const [teams, setTeams] = useState<ShadowTeamSummary[]>([]);
-  const [detail, setDetail] = useState<ShadowTeamDetail | null>(null);
-  const [selectedId, setSelectedId] = useState("");
+  const teamsQuery = useSquads();
+  const teams = teamsQuery.data ?? [];
+  const mutations = useSquadMutations();
+  const [chosenId, setChosenId] = useState("");
+  const [chosenSlotId, setChosenSlotId] = useState("");
   const [newName, setNewName] = useState("");
   const [newFormation, setNewFormation] = useState<ShadowTeamFormation>("4-3-3");
-  const [selectedSlotId, setSelectedSlotId] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  useRefreshOnFocus(queryKeys.squads);
 
-  const authorized = useCallback(async <T,>(request: (token: string) => Promise<T>) => {
-    if (!session) throw new Error("Login required");
-    return runAuthorizedRequest({ session, refreshSession, request });
-  }, [session, refreshSession]);
+  // The first squad is open until another one is chosen, also after deleting one.
+  const selectedId = (teams.find((team) => team._id === chosenId) ?? teams[0])?._id ?? "";
+  const detailQuery = useSquad(selectedId);
+  const detail = detailQuery.data;
+  const selectedSlot = detail?.slots.find((slot) => slot.id === chosenSlotId) ?? detail?.slots[0];
+  const selectedSlotId = selectedSlot?.id ?? "";
+  const saving = mutations.create.isPending || mutations.assign.isPending;
 
-  const loadTeams = useCallback(async () => {
-    if (!session) return;
-    setLoading(true);
-    try {
-      const nextTeams = await authorized(getShadowTeams);
-      setTeams(nextTeams);
-      setSelectedId((current) => current || nextTeams[0]?._id || "");
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Squads could not be loaded";
-      Alert.alert("Could not load", message);
-    } finally { setLoading(false); }
-  }, [session, authorized]);
-
-  useFocusEffect(useCallback(() => { void loadTeams(); }, [loadTeams]));
-  useEffect(() => {
-    if (!selectedId) { setDetail(null); return; }
-    void authorized((token) => getShadowTeam(token, selectedId)).then((value) => {
-      setDetail(value); setSelectedSlotId(value.slots[0]?.id || "");
-    }).catch((error) => Alert.alert("Could not open team", error instanceof Error ? error.message : "Please try again"));
-  }, [selectedId, authorized]);
+  const openTeam = (teamId: string) => {
+    setChosenId(teamId);
+    setChosenSlotId("");
+  };
 
   const playersById = useMemo(() => new Map((detail?.players || []).map((player) => [player._id, player])), [detail?.players]);
-  const selectedSlot = detail?.slots.find((slot) => slot.id === selectedSlotId);
   const selectedAssignment = detail?.assignments.find((item) => item.slotId === selectedSlotId);
   const assignedIds = useMemo(() => new Set(detail?.assignments.flatMap((item) => item.playerIds) || []), [detail?.assignments]);
   // The detail endpoint returns assigned players; alternatives contain the best unassigned candidates per role.
@@ -85,45 +67,49 @@ export default function ShadowTeamScreen() {
   }, [detail, selectedSlotId, assignedIds]);
   const analytics = detail?.analytics;
 
-  const saveAssignments = async (assignments: ShadowTeamAssignment[]) => {
+  const saveAssignments = (assignments: ShadowTeamAssignment[]) => {
     if (!detail || saving) return;
-    setSaving(true);
-    try {
-      await authorized((token) => updateShadowTeam(token, detail._id, { name: detail.name, formation: detail.formation, assignments }));
-      const refreshed = await authorized((token) => getShadowTeam(token, detail._id));
-      setDetail(refreshed);
-      void loadTeams();
-    } catch (error) { Alert.alert("Could not save", error instanceof Error ? error.message : "Please try again"); }
-    finally { setSaving(false); }
+    mutations.assign.mutate(
+      { squad: detail, assignments },
+      { onError: (error) => showError("Could not save", error) },
+    );
   };
 
   const setPrimary = (playerId: string) => {
     if (!detail || !selectedSlotId) return;
     const rest = detail.assignments.filter((item) => item.slotId !== selectedSlotId);
     const current = selectedAssignment?.playerIds.filter((id) => id !== playerId) || [];
-    void saveAssignments([...rest, { slotId: selectedSlotId, playerIds: [playerId, ...current].slice(0, 5) }]);
+    saveAssignments([...rest, { slotId: selectedSlotId, playerIds: [playerId, ...current].slice(0, 5) }]);
   };
-  const clearSlot = () => detail && void saveAssignments(detail.assignments.filter((item) => item.slotId !== selectedSlotId));
+  const clearSlot = () => detail && saveAssignments(detail.assignments.filter((item) => item.slotId !== selectedSlotId));
 
-  const create = async () => {
+  const create = () => {
     if (!newName.trim() || saving) return;
-    setSaving(true);
-    try {
-      const team = await authorized((token) => createShadowTeam(token, { name: newName.trim(), formation: newFormation }));
-      setNewName(""); setTeams((current) => [team, ...current]); setSelectedId(team._id);
-    } catch (error) { Alert.alert("Could not create", error instanceof Error ? error.message : "Please try again"); }
-    finally { setSaving(false); }
+    mutations.create.mutate(
+      { name: newName.trim(), formation: newFormation },
+      {
+        onSuccess: (team) => {
+          setNewName("");
+          openTeam(team._id);
+        },
+        onError: (error) => showError("Could not create", error),
+      },
+    );
   };
 
   const removeTeam = () => detail && Alert.alert("Delete squad?", `“${detail.name}” will be permanently deleted.`, [
     { text: "Cancel", style: "cancel" },
-    { text: "Delete", style: "destructive", onPress: async () => {
-      try { await authorized((token) => deleteShadowTeam(token, detail._id)); setDetail(null); setSelectedId(""); await loadTeams(); }
-      catch (error) { Alert.alert("Could not delete", error instanceof Error ? error.message : "Please try again"); }
-    } },
+    {
+      text: "Delete",
+      style: "destructive",
+      onPress: () =>
+        mutations.remove.mutate(detail._id, {
+          onError: (error) => showError("Could not delete", error),
+        }),
+    },
   ]);
 
-  if (!isAuthReady || (isAuthenticated && loading)) return <LoadingState withTopInset layout="form" rows={2} label="Loading squads" />;
+  if (!isAuthReady || teamsQuery.isLoading) return <LoadingState withTopInset layout="form" rows={2} label="Loading squads" />;
   if (!isAuthenticated) return <AuthRequiredState withTopInset callbackUrl="/shadow-team" message="Sign in to build and save your squads." />;
 
   return <ScreenContainer edgeToEdge style={styles.screen}><ScrollView contentInsetAdjustmentBehavior="automatic" style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -135,7 +121,7 @@ export default function ShadowTeamScreen() {
         <AppSelect placeholder="Formation" options={formations.map((item) => ({ value: item, label: item }))} value={newFormation} onChange={(value) => setNewFormation(value as ShadowTeamFormation)} style={styles.formationSelect} />
         <AppButton label="Create team" icon="add" size="md" loading={saving} disabled={!newName.trim() || saving} onPress={create} style={styles.createBtn} />
       </CardSurface>
-      {teams.length ? <AppSelect placeholder="Choose team" options={teams.map((team) => ({ value: team._id, label: `${team.name} · ${team.formation}` }))} value={selectedId} onChange={setSelectedId} /> : null}
+      {teams.length ? <AppSelect placeholder="Choose team" options={teams.map((team) => ({ value: team._id, label: `${team.name} · ${team.formation}` }))} value={selectedId} onChange={openTeam} /> : null}
       {detail ? <>
         <CardSurface><View style={styles.headingRow}><View style={styles.grow}><Text style={[styles.teamName, { color: colors.text }]}>{detail.name}</Text><Text style={[styles.muted, { color: colors.notification }]}>{detail.formation} · {detail.assignments.filter((item) => item.playerIds.length).length}/11 positions filled</Text></View><Pressable onPress={removeTeam} hitSlop={10}><Ionicons name="trash-outline" size={20} color="#dc2626" /></Pressable></View></CardSurface>
         <FormationBoard
@@ -143,7 +129,7 @@ export default function ShadowTeamScreen() {
           assignments={detail.assignments}
           playersById={playersById}
           selectedSlotId={selectedSlotId}
-          onSelectSlot={setSelectedSlotId}
+          onSelectSlot={setChosenSlotId}
         />
         {analytics ? <CardSurface>
           <Text style={[styles.title, { color: colors.text }]}>Squad dashboard</Text>
@@ -178,7 +164,7 @@ export default function ShadowTeamScreen() {
           </View> : null}
         </CardSurface> : null}
         {selectedSlot ? <CardSurface><Text style={[styles.title, { color: colors.text }]}>{selectedSlot.label}</Text><Text style={[styles.muted, { color: colors.notification }]}>Select a recommended {selectedSlot.positionGroup.toLowerCase()} as primary player.</Text>{selectedAssignment?.playerIds.map((id, index) => <View key={id} style={[styles.assignedRow, { borderColor: colors.border }]}><Text style={[styles.grow, { color: colors.text, fontWeight: "700" }]}>{index === 0 ? "★ " : ""}{getPlayerDisplayName(playersById.get(id)) || id}</Text>{index > 0 ? <Pressable onPress={() => setPrimary(id)}><Text style={{ color: colors.tint, fontWeight: "800" }}>Make primary</Text></Pressable> : null}</View>)}<AppSelect placeholder="Add recommended player" options={roleOptions} value="" onChange={setPrimary} style={styles.recommendSelect} />{selectedAssignment ? <Pressable onPress={clearSlot} style={styles.clearButton}><Text style={styles.clearText}>Clear position</Text></Pressable> : null}</CardSurface> : null}
-      </> : teams.length === 0 ? <CardSurface><Text style={[styles.title, { color: colors.text }]}>No squads yet</Text><Text style={[styles.muted, { color: colors.notification }]}>Create your first formation above.</Text></CardSurface> : <LoadingSection layout="squad" label="Loading formation" />}
+      </> : teamsQuery.isLoadingError ? <CardSurface><LoadError message="Squads could not be loaded." onRetry={teamsQuery.refetch} /></CardSurface> : detailQuery.isLoadingError ? <CardSurface><LoadError message="This squad could not be loaded." onRetry={detailQuery.refetch} /></CardSurface> : teams.length === 0 ? <CardSurface><Text style={[styles.title, { color: colors.text }]}>No squads yet</Text><Text style={[styles.muted, { color: colors.notification }]}>Create your first formation above.</Text></CardSurface> : <LoadingSection layout="squad" label="Loading formation" />}
     </>
   </ScrollView></ScreenContainer>;
 }
