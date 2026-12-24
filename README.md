@@ -54,7 +54,7 @@ All private API routes use bearer access tokens. User-owned resources are scoped
 
 ### API
 
-- Node.js 24, Express 5, and TypeScript
+- Node.js 26, Express 5, and TypeScript
 - MongoDB native driver
 - Cheerio-based player extraction
 - JWT access and refresh tokens
@@ -81,7 +81,7 @@ All private API routes use bearer access tokens. User-owned resources are scoped
 
 ## Prerequisites
 
-- Node.js 24 recommended; Node.js 20 or newer supported
+- Node.js 26
 - npm (server and mobile app)
 - pnpm (web app)
 - MongoDB running locally or through MongoDB Atlas

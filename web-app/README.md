@@ -21,7 +21,7 @@ Next.js Frontend fuer die Football-Scout Plattform mit Suche, Vergleich, Profile
 
 ## Voraussetzungen
 
-- Node.js 20+ (empfohlen: 24)
+- Node.js 26
 - laufendes Backend (`NEXT_PUBLIC_API_HOST`)
 
 ## Installation
