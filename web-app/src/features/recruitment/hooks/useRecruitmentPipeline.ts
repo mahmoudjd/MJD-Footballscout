@@ -8,9 +8,14 @@ import {
   updateRecruitmentWorkspace,
 } from "@/features/recruitment/api/recruitment-api"
 import { queryKeys } from "@/lib/react-query/query-keys"
-import type { RecruitmentCandidateInputType, RecruitmentCandidateType } from "@/lib/types/type"
+import type {
+  RecruitmentCandidateInputType,
+  RecruitmentCandidateType,
+  RecruitmentWorkspaceInputType,
+} from "@/lib/types/type"
 
 const updateKey = ["recruitment", "update-candidate"]
+const workspaceKey = ["recruitment", "update-workspace"]
 
 export function useRecruitmentCandidates(enabled = true) {
   return useQuery({
@@ -69,8 +74,37 @@ export function useRecruitmentWorkspace(enabled = true) {
 
 export function useRecruitmentWorkspaceMutation() {
   const queryClient = useQueryClient()
+  const queryKey = queryKeys.recruitment.workspace
+  const isLast = () => queryClient.isMutating({ mutationKey: workspaceKey }) === 1
+  // Changes show right away and are sent one after the other. The API replaces the whole
+  // workspace, so every request carries the latest state, including changes made meanwhile.
   return useMutation({
-    mutationFn: updateRecruitmentWorkspace,
-    onSuccess: (workspace) => queryClient.setQueryData(queryKeys.recruitment.workspace, workspace),
+    mutationKey: workspaceKey,
+    scope: { id: workspaceKey.join() },
+    mutationFn: (_changes: Partial<RecruitmentWorkspaceInputType>) => {
+      const workspace = queryClient.getQueryData<RecruitmentWorkspaceInputType>(queryKey)
+      if (!workspace) throw new Error("Recruitment workspace is not loaded")
+      const { templates, replacementPlans, savedSearches, fitProfiles } = workspace
+      return updateRecruitmentWorkspace({
+        templates,
+        replacementPlans,
+        savedSearches,
+        fitProfiles,
+      })
+    },
+    onMutate: async (changes) => {
+      await queryClient.cancelQueries({ queryKey })
+      queryClient.setQueryData<RecruitmentWorkspaceInputType>(
+        queryKey,
+        (current) => current && { ...current, ...changes },
+      )
+    },
+    // An earlier answer would undo the changes that are still on their way.
+    onSuccess: (workspace) => {
+      if (isLast()) queryClient.setQueryData(queryKey, workspace)
+    },
+    onError: () => {
+      if (isLast()) return queryClient.invalidateQueries({ queryKey })
+    },
   })
 }
