@@ -22,9 +22,9 @@ REST API fuer Spielerverwaltung, Authentifizierung, Watchlists, Vergleich und Sc
 - `admin`: `DELETE /players/:id`
 
 ## Voraussetzungen
-- Node.js 20+ (empfohlen: 24)
+- Node.js 26
 - MongoDB (lokal oder remote)
-- npm oder pnpm
+- npm
 
 ## Installation
 ```bash

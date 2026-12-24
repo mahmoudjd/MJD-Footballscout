@@ -3,14 +3,7 @@ import { twMerge } from "tailwind-merge"
 type ClassDictionary = Record<string, boolean | null | undefined>
 type ClassArray = ClassInput[]
 
-export type ClassInput =
-  | string
-  | number
-  | null
-  | undefined
-  | false
-  | ClassDictionary
-  | ClassArray
+export type ClassInput = string | number | null | undefined | false | ClassDictionary | ClassArray
 
 function cx(...inputs: ClassInput[]): string {
   const classes: string[] = []

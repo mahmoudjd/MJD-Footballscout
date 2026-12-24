@@ -107,9 +107,7 @@ const authOptions: NextAuthOptions = {
             },
             {
               userAgent: header("user-agent"),
-              forwardedFor:
-                header("x-forwarded-for")?.split(",")[0]?.trim() ||
-                header("x-real-ip"),
+              forwardedFor: header("x-forwarded-for")?.split(",")[0]?.trim() || header("x-real-ip"),
               country: header("x-vercel-ip-country") || header("cf-ipcountry"),
               city: header("x-vercel-ip-city"),
             },

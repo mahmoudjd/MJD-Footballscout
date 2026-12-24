@@ -130,11 +130,7 @@ function toAuthApiError(error: unknown) {
 
 /** Ends the server-side session so the refresh token stops working after sign-out. */
 export async function revokeSession(refreshToken: string) {
-  await axios.post(
-    `${env.NEXT_PUBLIC_API_HOST}/auth/logout`,
-    { refreshToken },
-    { timeout: 5_000 },
-  )
+  await axios.post(`${env.NEXT_PUBLIC_API_HOST}/auth/logout`, { refreshToken }, { timeout: 5_000 })
 }
 
 export async function googleLogin({ idToken }: { idToken: string }) {

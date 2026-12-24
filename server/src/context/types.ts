@@ -1,5 +1,4 @@
 import { Collection } from "mongodb";
-import type { AxiosInstance } from "axios";
 import { PlayerType } from "../modules/players/player.model";
 import { User } from "../modules/auth/user.model";
 import { ScoutingReport } from "../modules/players/scouting-report.model";
@@ -21,7 +20,6 @@ export interface AppContext {
   recruitmentCandidates: Collection<RecruitmentCandidate>;
   recruitmentWorkspaces: Collection<RecruitmentWorkspace>;
   config: Config;
-  httpClient: AxiosInstance;
 }
 
 export interface Config {

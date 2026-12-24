@@ -41,14 +41,20 @@ const nextConfig: NextConfig = {
     return [
       {
         // ponytail: baseline headers only; a full script-src CSP needs nonces for
-        // Speed Insights / Google sign-in — add it when ads (AdSense) go live.
+        // Speed Insights / Google sign-in — add it if third-party scripts are introduced.
         source: "/:path*",
         headers: [
-          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+          },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), payment=()",
+          },
         ],
       },
       {

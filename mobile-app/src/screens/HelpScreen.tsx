@@ -65,7 +65,6 @@ const faqGroups: FaqGroup[] = [
       { question: "What if I forgot my password?", answer: "Open Forgot password from the login screen, submit your email and follow the reset link. The response never reveals whether an account exists." },
       { question: "Why do I need to verify my email?", answer: "New password-based accounts confirm their email before first sign-in. Verification links expire and can be requested again from the login screen." },
       { question: "Are Shadow Team and Recruitment free?", answer: "Yes. Every scouting tool — including Shadow Team and the Recruitment pipeline — is available to all signed-in users at no cost." },
-      { question: "Who sees advertising?", answer: "Content pages on the web app can show clearly labelled advertising, which keeps the platform free for everyone." },
     ],
   },
 ];

@@ -27,14 +27,3 @@ export function getPlayerDisplayName(player: PlayerLike) {
 
   return title || name || fullName || "Unknown Player";
 }
-
-export function getPlayerSubtitle(player: PlayerLike) {
-  if (!player) return "";
-  const club = normalizeText(player.currentClub);
-  const country = normalizeText(player.country);
-  const position = normalizeText(player.position);
-
-  const location = club || country || "-";
-  const role = position || "-";
-  return `${location} • ${role}`;
-}

@@ -23,9 +23,3 @@ export const IMPRESSUM = {
   phone: "", // optional, e.g. "+49 ..." — leave "" to hide
   vatId: "", // optional USt-IdNr (§ 27a UStG) — leave "" to hide
 } as const
-
-export const LEGAL_URLS = {
-  privacy: `${LEGAL.webUrl}/privacy`,
-  terms: `${LEGAL.webUrl}/terms`,
-  deleteAccount: `${LEGAL.webUrl}/delete-account`,
-} as const
