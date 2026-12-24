@@ -67,33 +67,35 @@ export default function ImpressumPage() {
       <section>
         <h2>Haftung für Inhalte</h2>
         <p>
-          Als Diensteanbieter sind wir für eigene Inhalte nach den allgemeinen Gesetzen verantwortlich. Wir sind
-          jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen. Bei
-          Bekanntwerden konkreter Rechtsverletzungen entfernen wir die betreffenden Inhalte umgehend.
+          Als Diensteanbieter sind wir für eigene Inhalte nach den allgemeinen Gesetzen
+          verantwortlich. Wir sind jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde
+          Informationen zu überwachen. Bei Bekanntwerden konkreter Rechtsverletzungen entfernen wir
+          die betreffenden Inhalte umgehend.
         </p>
         <p>
-          Spielerprofile, Statistiken, Marktwerte und Bilder werden aus öffentlich zugänglichen Quellen
-          zusammengeführt. Für deren Richtigkeit, Vollständigkeit und Aktualität übernehmen wir keine Gewähr. Die
-          Inhalte dienen der Information und stellen keine Beratung dar.
+          Spielerprofile, Statistiken, Marktwerte und Bilder werden aus öffentlich zugänglichen
+          Quellen zusammengeführt. Für deren Richtigkeit, Vollständigkeit und Aktualität übernehmen
+          wir keine Gewähr. Die Inhalte dienen der Information und stellen keine Beratung dar.
         </p>
       </section>
 
       <section>
         <h2>Haftung für Links</h2>
         <p>
-          Unser Angebot enthält Links zu externen Websites Dritter, auf deren Inhalte wir keinen Einfluss haben. Für
-          diese Inhalte ist stets der jeweilige Anbieter verantwortlich. Bei Bekanntwerden von Rechtsverletzungen
-          entfernen wir derartige Links umgehend.
+          Unser Angebot enthält Links zu externen Websites Dritter, auf deren Inhalte wir keinen
+          Einfluss haben. Für diese Inhalte ist stets der jeweilige Anbieter verantwortlich. Bei
+          Bekanntwerden von Rechtsverletzungen entfernen wir derartige Links umgehend.
         </p>
       </section>
 
       <section>
         <h2>Urheberrecht</h2>
         <p>
-          Die von uns erstellten Inhalte und Werke unterliegen dem deutschen Urheberrecht. Spielerbilder,
-          Vereinslogos und Marken sind Eigentum der jeweiligen Rechteinhaber. Sollten Sie der Ansicht sein, dass
-          Inhalte Ihre Rechte verletzen, kontaktieren Sie uns bitte unter{" "}
-          <a href={`mailto:${IMPRESSUM.email}`}>{IMPRESSUM.email}</a>. Wir entfernen betroffene Inhalte umgehend.
+          Die von uns erstellten Inhalte und Werke unterliegen dem deutschen Urheberrecht.
+          Spielerbilder, Vereinslogos und Marken sind Eigentum der jeweiligen Rechteinhaber. Sollten
+          Sie der Ansicht sein, dass Inhalte Ihre Rechte verletzen, kontaktieren Sie uns bitte unter{" "}
+          <a href={`mailto:${IMPRESSUM.email}`}>{IMPRESSUM.email}</a>. Wir entfernen betroffene
+          Inhalte umgehend.
         </p>
       </section>
 

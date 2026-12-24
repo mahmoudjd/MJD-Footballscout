@@ -10,9 +10,12 @@ interface RefreshTokenResponse {
 
 export async function refreshAccessToken(refreshToken: string) {
   try {
-    const response = await axios.post<RefreshTokenResponse>(`${env.NEXT_PUBLIC_API_HOST}/auth/refresh`, {
-      refreshToken,
-    })
+    const response = await axios.post<RefreshTokenResponse>(
+      `${env.NEXT_PUBLIC_API_HOST}/auth/refresh`,
+      {
+        refreshToken,
+      },
+    )
 
     const refreshedTokens = response.data
 

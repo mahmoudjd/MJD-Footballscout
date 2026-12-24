@@ -33,8 +33,11 @@ export default function DeleteAccountPage() {
         <h2>Delete by email</h2>
         <p>
           If you can no longer sign in, email{" "}
-          <a href={`mailto:${LEGAL.contactEmail}?subject=Account%20deletion%20request`}>{LEGAL.contactEmail}</a> from
-          the address on your account and request deletion. We may ask you to verify ownership before proceeding.
+          <a href={`mailto:${LEGAL.contactEmail}?subject=Account%20deletion%20request`}>
+            {LEGAL.contactEmail}
+          </a>{" "}
+          from the address on your account and request deletion. We may ask you to verify ownership
+          before proceeding.
         </p>
       </section>
 
@@ -46,8 +49,9 @@ export default function DeleteAccountPage() {
           <li>Your notification and account preferences.</li>
         </ul>
         <p>
-          Limited records may be retained only where required to comply with legal obligations or to prevent abuse.
-          Backups are purged on a rolling schedule. See our <a href="/privacy">Privacy Policy</a> for details.
+          Limited records may be retained only where required to comply with legal obligations or to
+          prevent abuse. Backups are purged on a rolling schedule. See our{" "}
+          <a href="/privacy">Privacy Policy</a> for details.
         </p>
       </section>
     </LegalLayout>
