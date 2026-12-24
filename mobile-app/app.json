@@ -2,7 +2,7 @@
   "expo": {
     "name": "MJD-FootballScout",
     "slug": "MJD-FootballScout",
-    "version": "2.0.0",
+    "version": "1.0",
     "orientation": "portrait",
     "icon": "./assets/images/mjd-icon.png",
     "scheme": "mjd-football-scout",
@@ -24,6 +24,7 @@
         "CFBundleURLTypes": [
           {
             "CFBundleURLSchemes": [
+              "mjd-football-scout",
               "com.googleusercontent.apps.987915428075-cch1jb13c5i0ee98dia4qgudeoni6t0n"
             ]
           }
