@@ -7,6 +7,7 @@ import cookieParser from "cookie-parser";
 import { checkEnv } from "./config/check-env";
 import { createContext } from "./context/context";
 import logger from "./logger/logger";
+import { getCatalogue } from "./scraper/transfermarkt";
 import { errorHandler } from "./middleware/error-handler";
 import createPlayersRouter from "./modules/players/players.router";
 import createAuthRouter from "./modules/auth/auth.router";
@@ -35,6 +36,7 @@ async function startServer() {
         methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allowedHeaders: ["Content-Type", "Accept", "Authorization"],
         credentials: true,
+        maxAge: 7200, // Browsers ask again before every request after 5 seconds otherwise.
     }));
 
     server.use(helmet());
@@ -55,6 +57,7 @@ async function startServer() {
 
     const httpServer = server.listen(PORT, () => {
         logger.info(`✅ [server]: Server is running on PORT: ${PORT}`);
+        void getCatalogue(); // Load it now so that the first visitor does not wait for it.
     });
 
     const gracefulShutdown = (signal: string) => {

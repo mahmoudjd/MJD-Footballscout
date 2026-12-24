@@ -1,3 +1,4 @@
+import {clearPlayersCache} from "./players-cache";
 import type {AppContext} from "../../context/types";
 import {ApiError} from "../../middleware/customErrors";
 import {playerWebsite} from "../../scraper/player-website";
@@ -103,9 +104,11 @@ export async function saveCataloguePlayer(context: AppContext, id: unknown) {
     if ("_id" in existing) return existing;
 
     // The unique partial index also protects concurrent saves from two different clients.
-    return context.players.findOneAndUpdate(
+    const saved = await context.players.findOneAndUpdate(
         {transfermarktId: id},
         {$setOnInsert: hit},
         {upsert: true, returnDocument: "after"},
     );
+    clearPlayersCache(context);
+    return saved;
 }
