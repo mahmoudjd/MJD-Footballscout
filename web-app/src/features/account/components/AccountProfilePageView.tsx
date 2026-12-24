@@ -31,6 +31,7 @@ import {
   disableMfa,
   type MfaSetupResponse,
 } from "@/features/account/accountApi"
+import { QrCode } from "@/features/account/components/QrCode"
 import { queryKeys } from "@/lib/react-query/query-keys"
 import { PageContainer } from "@/components/ui/page-container"
 import { Panel } from "@/components/ui/panel"
@@ -554,7 +555,13 @@ export function AccountProfilePageView() {
                 <div className="space-y-4">
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
                     <Text as="p" weight="bold">
-                      Add the setup key to your authenticator app
+                      Scan this QR code with your authenticator app
+                    </Text>
+                    <div className="mt-3">
+                      <QrCode value={mfaSetup.otpAuthUrl} label="QR code for MFA setup" />
+                    </div>
+                    <Text as="p" className="mt-3">
+                      Can&apos;t scan it? Enter this setup key instead:
                     </Text>
                     <code className="mt-3 block rounded-xl bg-white p-3 text-sm font-bold tracking-wider break-all">
                       {mfaSetup.secret}
