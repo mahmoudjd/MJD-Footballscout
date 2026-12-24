@@ -80,7 +80,7 @@ export async function getAdvancedPlayers(context: AppContext, query: Record<stri
         parsedQuery.maxAge !== undefined &&
         parsedQuery.minAge > parsedQuery.maxAge
     ) {
-        throw new Error("minAge cannot be greater than maxAge");
+        throw new ApiError(400, "minAge cannot be greater than maxAge");
     }
 
     if (
@@ -88,7 +88,7 @@ export async function getAdvancedPlayers(context: AppContext, query: Record<stri
         parsedQuery.maxElo !== undefined &&
         parsedQuery.minElo > parsedQuery.maxElo
     ) {
-        throw new Error("minElo cannot be greater than maxElo");
+        throw new ApiError(400, "minElo cannot be greater than maxElo");
     }
 
     if (
@@ -96,7 +96,7 @@ export async function getAdvancedPlayers(context: AppContext, query: Record<stri
         parsedQuery.maxValue !== undefined &&
         parsedQuery.minValue > parsedQuery.maxValue
     ) {
-        throw new Error("minValue cannot be greater than maxValue");
+        throw new ApiError(400, "minValue cannot be greater than maxValue");
     }
 
     const players = await context.players.find({}, {projection: PLAYER_LIST_PROJECTION}).toArray();
@@ -205,7 +205,7 @@ function parseCompareIds(query: Record<string, unknown>) {
     } else {
         const rawIds = toOptionalString(rawIdsValue);
         if (!rawIds) {
-            throw new Error("Query parameter ids is required");
+            throw new ApiError(400, "Query parameter ids is required");
         }
         parsedIds = rawIds
             .split(",")
@@ -216,11 +216,11 @@ function parseCompareIds(query: Record<string, unknown>) {
     const uniqueIds = Array.from(new Set(parsedIds));
 
     if (uniqueIds.length < 2) {
-        throw new Error("At least two players are required for comparison");
+        throw new ApiError(400, "At least two players are required for comparison");
     }
 
     if (uniqueIds.some((id) => !ObjectId.isValid(id))) {
-        throw new Error("One or more player ids are invalid");
+        throw new ApiError(400, "One or more player ids are invalid");
     }
 
     return uniqueIds;
@@ -246,7 +246,7 @@ function pickLeaders<T>(players: any[], selector: (player: any) => T, prefer: "m
         .map((entry) => entry.playerId);
 }
 
-export async function comparePlayers(context: AppContext, query: Record<string, unknown>) {
+export async function comparePlayers(context: AppContext, query: Record<string, unknown> = {}) {
     const compareAll = toOptionalBoolean(query.all) === true;
     let orderedPlayers: any[] = [];
 
@@ -260,7 +260,7 @@ export async function comparePlayers(context: AppContext, query: Record<string, 
             .toArray();
 
         if (players.length < 2) {
-            throw new Error("Not enough players found for comparison");
+            throw new ApiError(404, "Not enough players found for comparison");
         }
 
         const playersById = new Map(players.map((player) => [String(player._id), player]));
@@ -268,7 +268,7 @@ export async function comparePlayers(context: AppContext, query: Record<string, 
     }
 
     if (orderedPlayers.length < 2) {
-        throw new Error("At least two players are required for comparison");
+        throw new ApiError(400, "At least two players are required for comparison");
     }
 
     const byElo = pickLeaders(orderedPlayers, (player) => player.elo, "max");

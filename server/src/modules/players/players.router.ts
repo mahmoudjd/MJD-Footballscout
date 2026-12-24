@@ -129,9 +129,8 @@ const createPlayersRouter = (context: AppContext) => {
     "/players",
     activeAuthMiddleware,
     async (req: Request, res: Response): Promise<any> => {
-      const { data } = req.body;
       try {
-        const player = await createPlayer(context, data);
+        const player = await createPlayer(context, req.body?.data);
         return res.status(200).json(player);
       } catch (error) {
         return handleControllerError("players", "create", error, req, res);
