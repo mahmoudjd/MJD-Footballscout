@@ -14,7 +14,7 @@ import {
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { getAllPlayers, saveSearchedPlayer, suggestPlayers } from "@/src/apiServices";
+import { getAllPlayers, saveSearchedPlayer, suggestPlayers } from "@/src/api/players";
 import AppButton from "@/src/components/ui/AppButton";
 import { LoadingSection } from "@/src/components/ui/LoadingState";
 import Colors from "@/src/constants/Colors";

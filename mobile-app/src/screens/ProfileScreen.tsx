@@ -31,7 +31,7 @@ import {
   startMfaSetup,
   updateAccountProfile,
   updateNotificationPreferences,
-} from "@/src/apiServices";
+} from "@/src/api/account";
 import { AccountProfile, MfaSetupResponse } from "@/src/data/Types";
 import { canUseBiometrics, isBiometricEnabled, setBiometricEnabled } from "@/src/utils/authSessionStorage";
 import { BRAND, accentSoft, accentSoftText, onTint, radius, shadow, spacing } from "@/src/constants/Theme";

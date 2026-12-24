@@ -16,7 +16,7 @@ import { AdvancedSortBy, AdvancedSortOrder, PlayerType } from "../data/Types";
 import Colors from "../constants/Colors";
 import { AppContext } from "../context/AppContext";
 import Pagination from "../components/Pagination";
-import { getAdvancedPlayers, getAllPlayers, updateAllPlayers } from "../apiServices";
+import { getAdvancedPlayers, getAllPlayers, updateAllPlayers } from "@/src/api/players";
 import { useAuth } from "../context/AuthContext";
 import { runAuthorizedRequest } from "@/src/utils/runAuthorizedRequest";
 import PlayerItem from "@/src/components/PlayerItem";

@@ -21,7 +21,7 @@ import {
   getWatchlists,
   reorderWatchlistPlayers,
   removePlayerFromWatchlist,
-} from "@/src/apiServices";
+} from "@/src/api/watchlists";
 import { WatchlistDetails, WatchlistSummary } from "@/src/data/Types";
 import ScreenContainer from "@/src/components/ui/ScreenContainer";
 import AuthRequiredState from "@/src/components/ui/AuthRequiredState";

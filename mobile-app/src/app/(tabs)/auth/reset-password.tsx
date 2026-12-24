@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Colors from "@/src/constants/Colors";
 import { AppContext } from "@/src/context/AppContext";
-import { resetPassword } from "@/src/apiServices";
+import { resetPassword } from "@/src/api/auth";
 import AuthScreenCard from "@/src/components/auth/AuthScreenCard";
 
 function resolveToken(rawValue: unknown) {
