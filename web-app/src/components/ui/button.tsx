@@ -5,7 +5,7 @@ type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger"
 type ButtonSize = "xs" | "sm" | "md" | "lg" | "icon" | "icon-sm"
 
 const baseClassName =
-  "inline-flex touch-manipulation items-center justify-center gap-2 rounded-[9px] border border-transparent font-semibold leading-tight [-webkit-tap-highlight-color:transparent] transition-colors duration-150 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3888fa] disabled:pointer-events-none disabled:opacity-50"
+  "inline-flex touch-manipulation items-center justify-center gap-2 rounded-[9px] border border-transparent font-semibold leading-tight [-webkit-tap-highlight-color:transparent] transition-colors duration-150 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-50"
 
 /* docs/web-design-v2 only has: .btn.dark (filled green), .btn (outlined white),
    .btn.red (red text), .btn.danger (filled red). secondary == primary there. */
@@ -16,7 +16,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   secondary: filledGreen,
   outline: "border-stone-300 bg-white text-emerald-950 hover:bg-emerald-50",
   ghost: "text-stone-500 hover:bg-emerald-50 hover:text-emerald-950",
-  danger: "bg-[#bd2032] text-white hover:bg-[#941526]",
+  danger: "bg-danger text-white hover:bg-danger-strong",
 }
 
 const sizeClasses: Record<ButtonSize, string> = {

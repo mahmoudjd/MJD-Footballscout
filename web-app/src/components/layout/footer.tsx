@@ -18,7 +18,7 @@ export function Footer() {
           <Link
             key={item.href}
             href={item.href}
-            className="underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+            className="focus-visible:outline-focus underline-offset-4 hover:underline focus-visible:outline-3"
           >
             {navLinkShortLabel(item)}
           </Link>

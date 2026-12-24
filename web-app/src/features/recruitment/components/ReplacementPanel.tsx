@@ -120,7 +120,7 @@ export function ReplacementPanel({
                   <Link
                     key={targetId}
                     href={`/players/${targetId}`}
-                    className="flex justify-between rounded-xl bg-emerald-50 p-2 text-sm font-semibold hover:bg-[#ebf6f0]"
+                    className="flex justify-between rounded-xl bg-emerald-50 p-2 text-sm font-semibold hover:bg-emerald-50"
                   >
                     <span>{player.name}</span>
                     <span className="tabular-nums">ELO {player.elo}</span>

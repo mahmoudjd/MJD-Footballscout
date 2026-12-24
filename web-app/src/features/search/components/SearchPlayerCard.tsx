@@ -48,7 +48,7 @@ export function SearchPlayerCard({ player }: SearchPlayerCardProps) {
   }
 
   return (
-    <div className="px-4 py-3 transition-colors hover:bg-[#f7fbf9] sm:px-[18px]">
+    <div className="px-4 py-3 transition-colors hover:bg-stone-50 sm:px-[18px]">
       <div className="flex items-center gap-3">
         <span className="flex size-12 shrink-0 justify-center">
           <PlayerPortrait

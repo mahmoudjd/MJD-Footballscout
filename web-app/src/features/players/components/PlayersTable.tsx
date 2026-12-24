@@ -19,7 +19,7 @@ interface PlayersTableProps {
 }
 
 export const tableHeadCellClassName =
-  "bg-[#f4f7f6] px-2 py-3 text-left text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap text-[#59635f] uppercase first:rounded-l-[7px] first:pl-3 last:rounded-r-[7px]"
+  "bg-stone-50 px-2 py-3 text-left text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap text-stone-500 uppercase first:rounded-l-[7px] first:pl-3 last:rounded-r-[7px]"
 
 /** docs/web-design-v2 players table: one row layout for every width; secondary columns drop out. */
 const PlayersTable = memo(

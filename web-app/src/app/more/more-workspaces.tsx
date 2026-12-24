@@ -30,7 +30,7 @@ export function MoreWorkspaces() {
               key={link.href}
               href={resolveNavHref(link, status === "authenticated")}
               prefetch={false}
-              className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl bg-emerald-50 text-xs font-semibold text-emerald-900 transition-colors hover:bg-emerald-100 focus-visible:outline-3 focus-visible:outline-[#3888fa] sm:text-sm"
+              className="focus-visible:outline-focus flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl bg-emerald-50 text-xs font-semibold text-emerald-900 transition-colors hover:bg-emerald-100 focus-visible:outline-3 sm:text-sm"
             >
               <Icon className="size-6 text-emerald-700" aria-hidden="true" />
               {link.label}
@@ -43,7 +43,7 @@ export function MoreWorkspaces() {
           <Link
             href="/profile"
             prefetch={false}
-            className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-lg text-sm font-semibold hover:text-emerald-700 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+            className="focus-visible:outline-focus flex min-h-11 min-w-0 items-center gap-2.5 rounded-lg text-sm font-semibold hover:text-emerald-700 focus-visible:outline-3"
           >
             <OutlineIcons.Cog6ToothIcon
               className="size-5 shrink-0 text-stone-500"
@@ -59,7 +59,7 @@ export function MoreWorkspaces() {
           </Link>
           <Button
             variant="outline"
-            className="min-h-11 text-[#b42230] hover:bg-[#ffe8eb] hover:text-[#b42230]"
+            className="text-danger hover:bg-danger-soft hover:text-danger min-h-11"
             onClick={() => signOut({ callbackUrl: "/" })}
           >
             Logout

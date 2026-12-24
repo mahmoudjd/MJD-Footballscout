@@ -53,7 +53,7 @@ export function HelpPageView() {
           <Link
             key={item.href}
             href={item.href}
-            className="inline-flex min-h-11 shrink-0 items-center border-b-[3px] border-transparent pt-3 pb-3 text-sm font-semibold whitespace-nowrap text-stone-500 hover:border-emerald-600 hover:text-emerald-700 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+            className="focus-visible:outline-focus inline-flex min-h-11 shrink-0 items-center border-b-[3px] border-transparent pt-3 pb-3 text-sm font-semibold whitespace-nowrap text-stone-500 hover:border-emerald-600 hover:text-emerald-700 focus-visible:outline-3"
           >
             {item.title}
           </Link>
@@ -95,7 +95,7 @@ export function HelpPageView() {
                 </Text>
                 <Link
                   href={step.href}
-                  className="mt-5 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-emerald-700 hover:text-emerald-800 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+                  className="focus-visible:outline-focus mt-5 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-emerald-700 hover:text-emerald-800 focus-visible:outline-3"
                 >
                   {step.action}
                   <OutlineIcons.ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
@@ -146,7 +146,7 @@ export function HelpPageView() {
                     id={item.id}
                     className="group scroll-mt-28 border-b border-stone-200 last:border-0"
                   >
-                    <summary className="flex min-h-12 cursor-pointer touch-manipulation list-none items-center justify-between gap-3 py-3 font-semibold text-emerald-950 hover:text-emerald-700 focus-visible:outline-3 focus-visible:outline-[#3888fa] [&::-webkit-details-marker]:hidden">
+                    <summary className="focus-visible:outline-focus flex min-h-12 cursor-pointer touch-manipulation list-none items-center justify-between gap-3 py-3 font-semibold text-emerald-950 hover:text-emerald-700 focus-visible:outline-3 [&::-webkit-details-marker]:hidden">
                       <span className="min-w-0 text-pretty">{item.question}</span>
                       <OutlineIcons.ChevronDownIcon
                         className="h-4 w-4 shrink-0 text-emerald-700 transition-transform group-open:rotate-180 motion-reduce:transition-none"

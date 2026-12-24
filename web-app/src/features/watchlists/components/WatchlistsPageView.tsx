@@ -275,14 +275,14 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
                   onClick={() => setSelectedWatchlistId(watchlist._id)}
                   aria-current={isActive ? "true" : undefined}
                   className={cn(
-                    "flex min-h-11 w-full items-center justify-between gap-3 py-3 text-left text-sm first:pt-0 focus-visible:outline-3 focus-visible:outline-[#3888fa]",
+                    "focus-visible:outline-focus flex min-h-11 w-full items-center justify-between gap-3 py-3 text-left text-sm first:pt-0 focus-visible:outline-3",
                     isActive
-                      ? "font-bold text-[#05684e]"
+                      ? "font-bold text-emerald-700"
                       : "font-medium text-emerald-950 hover:text-emerald-700",
                   )}
                 >
                   <span className="min-w-0 truncate">{watchlist.name}</span>
-                  <span className="inline-flex shrink-0 rounded-md bg-[#eef4f1] px-2 py-0.5 text-xs font-semibold text-[#485550] tabular-nums">
+                  <span className="inline-flex shrink-0 rounded-md bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-600 tabular-nums">
                     {watchlist.playerCount || 0}
                   </span>
                 </button>
@@ -359,7 +359,7 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
                   <Button
                     onClick={() => setIsDeleteDialogOpen(true)}
                     variant="outline"
-                    className="text-[#b42230] hover:bg-[#fff5f6]"
+                    className="text-danger hover:bg-danger-subtle"
                     disabled={deleteWatchlistMutation.isPending}
                   >
                     <OutlineIcons.TrashIcon className="h-4 w-4" aria-hidden="true" />
@@ -460,7 +460,7 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
                               onClick={() => handleRemovePlayer(player._id)}
                               variant="ghost"
                               size="icon-sm"
-                              className="text-[#b42230] hover:bg-[#fff5f6] hover:text-[#b42230]"
+                              className="text-danger hover:bg-danger-subtle hover:text-danger"
                               aria-label={`Remove ${name} from ${selectedWatchlist.name}`}
                             >
                               <OutlineIcons.XMarkIcon className="h-4 w-4" aria-hidden="true" />

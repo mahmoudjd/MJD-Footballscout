@@ -51,7 +51,7 @@ export function Select({
   const toneClasses = {
     default: {
       trigger:
-        "border-[#d6dbe4] bg-white text-emerald-950 data-[placeholder]:text-stone-500 hover:border-stone-400",
+        "border-stone-300 bg-white text-emerald-950 data-[placeholder]:text-stone-500 hover:border-stone-400",
       icon: "text-stone-500",
       content: "border-stone-200 bg-white",
       scroll: "bg-white text-stone-600",

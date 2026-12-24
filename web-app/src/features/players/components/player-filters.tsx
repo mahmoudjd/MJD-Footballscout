@@ -249,7 +249,7 @@ const PlayerFilters = memo(function PlayerFilters({
             <button
               type="button"
               onClick={onReset}
-              className="min-h-[30px] px-1 text-[13px] font-semibold text-emerald-700 underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+              className="focus-visible:outline-focus min-h-[30px] px-1 text-[13px] font-semibold text-emerald-700 underline-offset-4 hover:underline focus-visible:outline-3"
             >
               Reset
             </button>

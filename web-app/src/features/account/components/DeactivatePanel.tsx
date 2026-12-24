@@ -106,7 +106,7 @@ export function DeactivatePanel({ provider }: { provider: AccountProfile["authPr
           </div>
 
           <aside
-            className="border-t border-red-200 bg-[#fff5f6] p-4 sm:p-6 lg:border-t-0 lg:border-l lg:p-7"
+            className="bg-danger-subtle border-t border-red-200 p-4 sm:p-6 lg:border-t-0 lg:border-l lg:p-7"
             aria-label="Deactivation information"
           >
             <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-red-100 text-red-700">

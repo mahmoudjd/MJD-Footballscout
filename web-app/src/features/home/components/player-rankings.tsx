@@ -28,7 +28,7 @@ export function PlayerRankings({ highlights }: { highlights: PlayerHighlightsTyp
         </Text>
         <Link
           href="/players"
-          className="inline-flex min-h-[30px] items-center gap-1.5 text-[13px] font-semibold text-emerald-700 underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+          className="focus-visible:outline-focus inline-flex min-h-[30px] items-center gap-1.5 text-[13px] font-semibold text-emerald-700 underline-offset-4 hover:underline focus-visible:outline-3"
         >
           View all
           <OutlineIcons.ArrowRightIcon className="h-4 w-4" aria-hidden="true" />

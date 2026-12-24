@@ -89,7 +89,7 @@ function CandidateCard({
         onDragStart()
       }}
       onDragEnd={onDragEnd}
-      className="cursor-grab rounded-xl border border-stone-200 bg-white p-3 hover:border-emerald-800/30 focus-visible:outline-3 focus-visible:outline-[#3888fa] active:cursor-grabbing"
+      className="focus-visible:outline-focus cursor-grab rounded-xl border border-stone-200 bg-white p-3 hover:border-emerald-800/30 focus-visible:outline-3 active:cursor-grabbing"
     >
       <div className="flex min-w-0 items-center gap-2.5">
         <PlayerPortrait
@@ -105,7 +105,7 @@ function CandidateCard({
             {player?.currentClub || player?.country || "No club"}
           </p>
         </div>
-        <span className="shrink-0 rounded-[5px] bg-[#e3f6eb] px-1.5 py-0.5 text-xs font-bold text-[#00673e] tabular-nums">
+        <span className="shrink-0 rounded-[5px] bg-lime-100 px-1.5 py-0.5 text-xs font-bold text-emerald-700 tabular-nums">
           {player?.elo || "—"}
         </span>
       </div>
@@ -226,7 +226,7 @@ function CandidateDetails({
           <DialogFooter className="mt-1 sm:col-span-2">
             <Button
               variant="ghost"
-              className="mr-auto text-[#b42230] hover:bg-[#fff5f6] hover:text-[#b42230]"
+              className="text-danger hover:bg-danger-subtle hover:text-danger mr-auto"
               disabled={saving}
               onClick={onRemove}
             >
@@ -305,7 +305,7 @@ export function PipelineBoard({
                 endDrag()
               }}
               className={cn(
-                "min-w-0 rounded-xl border border-stone-200 bg-[#f5f7f6] p-3",
+                "min-w-0 rounded-xl border border-stone-200 bg-stone-50 p-3",
                 overStage === stage.value &&
                   dragged?.stage !== stage.value &&
                   "border-emerald-700 bg-emerald-50",

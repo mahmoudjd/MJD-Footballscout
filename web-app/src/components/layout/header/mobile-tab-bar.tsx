@@ -16,7 +16,7 @@ import { cn } from "@/lib/cn"
 
 /* docs/web-design-v2 `.mobile`: flat bar, active tab gets a green top rule. */
 const tabClassName =
-  "inline-flex h-(--mobile-tab-height) min-w-0 flex-1 touch-manipulation flex-col items-center justify-center gap-[3px] text-[11px] font-semibold transition-colors focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-[#3888fa]"
+  "inline-flex h-(--mobile-tab-height) min-w-0 flex-1 touch-manipulation flex-col items-center justify-center gap-[3px] text-[11px] font-semibold transition-colors focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
 
 const tabActiveClassName = "text-emerald-600 shadow-[inset_0_3px_0_var(--color-emerald-600)]"
 

@@ -346,7 +346,7 @@ export default function PlayersPageView() {
                   key={chip.key}
                   type="button"
                   onClick={chip.onRemove}
-                  className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-[#e3f6eb] px-2 py-1 text-xs font-semibold text-[#00673e] transition-colors hover:bg-emerald-100 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+                  className="focus-visible:outline-focus inline-flex max-w-full items-center gap-1.5 rounded-md bg-lime-100 px-2 py-1 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 focus-visible:outline-3"
                   aria-label={`Remove filter ${chip.label}`}
                 >
                   <span className="truncate">{chip.label}</span>

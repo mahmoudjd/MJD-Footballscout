@@ -38,6 +38,14 @@
   --color-stone-800: #232a28;
   --color-stone-900: #171d1c;
   --color-stone-950: #0b0f0e;
+
+  --color-focus: #3888fa;
+
+  --color-danger: #b42230;
+  --color-danger-strong: #9e2433;
+  --color-danger-border: #f3c6cc;
+  --color-danger-soft: #ffe8eb;
+  --color-danger-subtle: #fff5f6;
 }
 
 @supports (scrollbar-gutter: stable) {
@@ -140,7 +148,7 @@ h6 {
 }
 
 :focus-visible {
-  outline-color: #3888fa;
+  outline-color: var(--color-focus);
 }
 
 ::-webkit-scrollbar {

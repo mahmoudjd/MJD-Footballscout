@@ -27,7 +27,7 @@ export default function MorePage() {
                 key={link.href}
                 href={link.href}
                 prefetch={false}
-                className="flex min-h-12 items-center gap-2 rounded-lg text-[13px] font-medium text-stone-700 hover:text-emerald-700 focus-visible:outline-3 focus-visible:outline-[#3888fa] sm:text-sm"
+                className="focus-visible:outline-focus flex min-h-12 items-center gap-2 rounded-lg text-[13px] font-medium text-stone-700 hover:text-emerald-700 focus-visible:outline-3 sm:text-sm"
               >
                 <Icon className="size-[18px] shrink-0" aria-hidden="true" />
                 {link.label}

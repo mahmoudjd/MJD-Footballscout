@@ -26,7 +26,7 @@ const contentSizeClasses: Record<NonNullable<DialogContentProps["size"]>, string
 export function DialogContent({ className, children, size = "md", ...props }: DialogContentProps) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-[#10182a]/40 transition-opacity data-[state=closed]:opacity-0 data-[state=open]:opacity-100" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-emerald-950/40 transition-opacity data-[state=closed]:opacity-0 data-[state=open]:opacity-100" />
       <DialogPrimitive.Content
         className={cn(
           "fixed top-1/2 left-1/2 z-[90] max-h-[85vh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-xl border border-stone-200 bg-white p-[23px] shadow-[0_24px_60px_-30px_rgba(20,26,25,0.45)] focus-visible:outline-none",

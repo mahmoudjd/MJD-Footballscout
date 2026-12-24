@@ -61,7 +61,7 @@ export default function SimilarPlayers({ playerId }: { playerId: string }) {
               if (!match) return "-"
               return (
                 <span>
-                  <span className="inline-flex rounded-[5px] bg-[#eef4f1] px-2 py-1 text-[13px] font-bold text-[#485550] tabular-nums">
+                  <span className="inline-flex rounded-[5px] bg-stone-100 px-2 py-1 text-[13px] font-bold text-stone-600 tabular-nums">
                     {match.similarityScore}%
                   </span>
                   {match.reasons.length ? (
