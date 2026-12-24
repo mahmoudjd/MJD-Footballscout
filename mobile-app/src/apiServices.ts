@@ -162,12 +162,22 @@ export async function searchPlayers(name: string) {
   });
 }
 
+/** Type-ahead: only asks the local catalogue, so it does not use up the web search quota. */
+export async function suggestPlayers(accessToken: string, name: string) {
+  return requestJson<SearchPlayerType[]>(`/search/transfermarkt?name=${encodeURIComponent(name)}`, {
+    accessToken,
+  });
+}
+
 export async function saveSearchedPlayer(accessToken: string, player: SearchPlayerType) {
   invalidatePlayersCache();
   return requestJson<PlayerType>("/players", {
     method: "POST",
     accessToken,
-    body: JSON.stringify({ data: player }),
+    // The server looks up catalogue players itself.
+    body: JSON.stringify({
+      data: player.transfermarktId ? { transfermarktId: player.transfermarktId } : player,
+    }),
   });
 }
 

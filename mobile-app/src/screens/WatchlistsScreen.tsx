@@ -1,4 +1,3 @@
-import Skeleton from "@/src/components/ui/Skeleton";
 import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import {
@@ -18,18 +17,18 @@ import {
   addPlayerToWatchlist,
   createWatchlist,
   deleteWatchlist,
-  getAllPlayers,
   getWatchlistById,
   getWatchlists,
   reorderWatchlistPlayers,
   removePlayerFromWatchlist,
 } from "@/src/apiServices";
-import { PlayerType, WatchlistDetails, WatchlistSummary } from "@/src/data/Types";
+import { WatchlistDetails, WatchlistSummary } from "@/src/data/Types";
 import ScreenContainer from "@/src/components/ui/ScreenContainer";
 import AuthRequiredState from "@/src/components/ui/AuthRequiredState";
 import { runAuthorizedRequest } from "@/src/utils/runAuthorizedRequest";
+import { useAuthorizedRequest } from "@/src/utils/useAuthorizedRequest";
 import LoadingState, { LoadingSection } from "@/src/components/ui/LoadingState";
-import AppSelect from "@/src/components/ui/AppSelect";
+import PlayerPicker from "@/src/components/PlayerPicker";
 import { getPlayerDisplayName } from "@/src/utils/playerDisplay";
 import FeatureGuide, { GuideSection } from "@/src/components/ui/FeatureGuide";
 import PageHeaderCard from "@/src/components/ui/PageHeaderCard";
@@ -71,7 +70,7 @@ const watchlistGuideSections: GuideSection[] = [
     title: "Manage players",
     description: "Add, remove, and reorder players inside active board.",
     steps: [
-      "Choose a player from dropdown then tap Add to watchlist.",
+      "Tap Add players, then search and tick everyone you need.",
       "Use arrow buttons to change tracking order.",
       "Remove players when priorities change.",
     ],
@@ -91,20 +90,18 @@ const watchlistGuideSections: GuideSection[] = [
 export default function WatchlistsScreen() {
   const { isDark } = useContext(AppContext);
   const { session, isAuthenticated, isAuthReady, refreshSession } = useAuth();
+  const authorized = useAuthorizedRequest();
   const colorKey = isDark ? "dark" : "light";
 
   const [watchlists, setWatchlists] = useState<WatchlistSummary[]>([]);
   const [selectedWatchlistId, setSelectedWatchlistId] = useState("");
   const [selectedWatchlist, setSelectedWatchlist] = useState<WatchlistDetails | null>(null);
-  const [allPlayers, setAllPlayers] = useState<PlayerType[]>([]);
-  const [selectedPlayerId, setSelectedPlayerId] = useState("");
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newDescription, setNewDescription] = useState("");
 
   const [isLoadingWatchlists, setIsLoadingWatchlists] = useState(true);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
-  const [isLoadingPlayers, setIsLoadingPlayers] = useState(false);
-  const [playersLoadError, setPlayersLoadError] = useState<string | null>(null);
   const [isMutating, setIsMutating] = useState(false);
 
   const loadWatchlists = useCallback(async () => {
@@ -127,30 +124,6 @@ export default function WatchlistsScreen() {
       Alert.alert("Error", "Failed to load watchlists.");
     } finally {
       setIsLoadingWatchlists(false);
-    }
-  }, [session, refreshSession]);
-
-  const loadPlayers = useCallback(async () => {
-    if (!session) {
-      setAllPlayers([]);
-      return;
-    }
-
-    try {
-      setIsLoadingPlayers(true);
-      setPlayersLoadError(null);
-      const data = await runAuthorizedRequest({
-        session,
-        refreshSession,
-        request: (token) => getAllPlayers(token),
-      });
-      setAllPlayers(data);
-    } catch (error) {
-      console.error(error);
-      setAllPlayers([]);
-      setPlayersLoadError(error instanceof Error ? error.message : "Failed to load players.");
-    } finally {
-      setIsLoadingPlayers(false);
     }
   }, [session, refreshSession]);
 
@@ -177,34 +150,13 @@ export default function WatchlistsScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      loadPlayers();
       loadWatchlists();
-    }, [loadPlayers, loadWatchlists]),
+    }, [loadWatchlists]),
   );
 
   useEffect(() => {
     loadWatchlistDetails();
   }, [loadWatchlistDetails]);
-
-  const availablePlayers = useMemo(() => {
-    const selectedIds = new Set(selectedWatchlist?.playerIds || []);
-    return allPlayers.filter((player) => !selectedIds.has(player._id));
-  }, [allPlayers, selectedWatchlist?.playerIds]);
-
-  const availablePlayerOptions = useMemo(
-    () =>
-      availablePlayers.map((player) => ({
-        label: `${getPlayerDisplayName(player)} (${player.currentClub || player.country || "Unknown"})`,
-        value: player._id,
-      })),
-    [availablePlayers],
-  );
-
-  useEffect(() => {
-    if (!selectedPlayerId) return;
-    if (availablePlayers.some((player) => player._id === selectedPlayerId)) return;
-    setSelectedPlayerId("");
-  }, [availablePlayers, selectedPlayerId]);
 
   const refreshData = useCallback(async () => {
     await loadWatchlists();
@@ -273,33 +225,7 @@ export default function WatchlistsScreen() {
     ]);
   }, [session, refreshSession, selectedWatchlistId, refreshData]);
 
-  const handleAddPlayer = useCallback(async () => {
-    if (!session || !selectedWatchlistId || !selectedPlayerId) return;
-    try {
-      setIsMutating(true);
-      await runAuthorizedRequest({
-        session,
-        refreshSession,
-        request: (token) => addPlayerToWatchlist(token, selectedWatchlistId, selectedPlayerId),
-      });
-      setSelectedPlayerId("");
-      await loadWatchlistDetails();
-      await loadWatchlists();
-    } catch (error) {
-      console.error(error);
-      const message = error instanceof Error ? error.message : "Failed to add player";
-      Alert.alert("Error", message);
-    } finally {
-      setIsMutating(false);
-    }
-  }, [
-    session,
-    refreshSession,
-    selectedWatchlistId,
-    selectedPlayerId,
-    loadWatchlistDetails,
-    loadWatchlists,
-  ]);
+  const takenIds = useMemo(() => new Set(selectedWatchlist?.playerIds), [selectedWatchlist?.playerIds]);
 
   const handleRemovePlayer = useCallback(
     async (playerId: string) => {
@@ -613,46 +539,12 @@ export default function WatchlistsScreen() {
                 </PressableScale>
               </View>
 
-              <View style={styles.sectionTitleRow}>
-                <Ionicons name="person-add-outline" size={16} color={Colors[colorKey].tint} />
-                <Text style={[styles.sectionTitle, { color: Colors[colorKey].text }]}>
-                  Add player
-                </Text>
-              </View>
-              <View style={styles.selectOverlayLayer}>
-                <AppSelect
-                  icon="person-outline"
-                  placeholder="Choose a player"
-                  style={styles.playerSelect}
-                  options={availablePlayerOptions}
-                  onChange={(value) => setSelectedPlayerId(value || "")}
-                  value={selectedPlayerId}
-                  disabled={isMutating || isLoadingPlayers}
-                />
-              </View>
-              {isLoadingPlayers ? (
-                <View accessible accessibilityRole="progressbar" accessibilityLabel="Loading players"><Skeleton height={8} width="44%" /></View>
-              ) : null}
-              {!isLoadingPlayers && playersLoadError ? (
-                <Text style={[styles.helperText, { color: "#ef4444" }]}>
-                  Failed to load players. Check API URL/session and try again.
-                </Text>
-              ) : null}
-              {!isLoadingPlayers && !playersLoadError && availablePlayers.length === 0 ? (
-                <Text style={[styles.helperText, { color: Colors[colorKey].notification }]}>
-                  No available players to add.
-                </Text>
-              ) : null}
               <AppButton
-                label="Add to watchlist"
+                label="Add players"
                 icon="person-add"
                 size="md"
-                style={styles.addPlayerButton}
-                loading={isMutating}
-                disabled={
-                  !selectedPlayerId || isMutating || isLoadingPlayers || availablePlayers.length === 0
-                }
-                onPress={handleAddPlayer}
+                disabled={isMutating}
+                onPress={() => setIsPickerOpen(true)}
               />
 
               <View style={[styles.detailsDivider, { backgroundColor: Colors[colorKey].border }]} />
@@ -759,6 +651,16 @@ export default function WatchlistsScreen() {
           )}
         </View>
       </ScrollView>
+      <PlayerPicker
+        visible={isPickerOpen}
+        title={`Add to ${selectedWatchlist?.name ?? "watchlist"}`}
+        takenIds={takenIds}
+        onAdd={(playerId) =>
+          authorized((token) => addPlayerToWatchlist(token, selectedWatchlistId, playerId))
+        }
+        onAdded={() => Promise.all([loadWatchlistDetails(), loadWatchlists()])}
+        onClose={() => setIsPickerOpen(false)}
+      />
     </ScreenContainer>
   );
 }
@@ -930,21 +832,6 @@ const styles = StyleSheet.create({
   activeBadgeText: {
     fontSize: 11,
     fontWeight: "600",
-  },
-  selectOverlayLayer: {
-    zIndex: 1,
-    elevation: 0,
-  },
-  playerSelect: {
-    flex: 0,
-    width: "100%",
-  },
-  helperText: {
-    marginTop: 6,
-    fontSize: 12,
-  },
-  addPlayerButton: {
-    marginTop: 8,
   },
   deleteButton: {
     borderWidth: 1,
