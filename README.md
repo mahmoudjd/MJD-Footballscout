@@ -162,8 +162,11 @@ Configure `server/.env.development.local` for local development and production e
 | `RESEND_API_KEY`                     | Email delivery  | Sends verification, password recovery, and security emails.    |
 | `EMAIL_FROM`                         | Email delivery  | Verified sender identity.                                      |
 | `MFA_ENCRYPTION_KEY`                 | MFA             | Encrypts stored TOTP secrets. Generate a 32-byte key.          |
+| `PROXY_SHARED_SECRET`                | Production      | Same value as in the web app. Lets the API see each user's IP. |
 | `PLAYERS_AUTO_UPDATE_ENABLED`        | No              | Enables scheduled player refreshes.                            |
 | `PLAYERS_AUTO_UPDATE_INTERVAL_HOURS` | No              | Scheduler interval; defaults to 12 hours.                      |
+
+The API does not start without the two required variables. It logs a `[config]` warning at startup for other missing or invalid values.
 
 ### Web app
 
@@ -176,6 +179,7 @@ Configure `web-app/.env.development.local` locally and the equivalent variables 
 | `NEXTAUTH_SECRET`                   | Yes        | Encrypts and signs NextAuth session data.                                                  |
 | `GOOGLE_CLIENT_ID`                  | Yes        | Google OAuth web client ID; use the local placeholder to disable Google login locally.     |
 | `GOOGLE_CLIENT_SECRET`              | Yes        | Google OAuth web client secret; use the local placeholder to disable Google login locally. |
+| `PROXY_SHARED_SECRET`               | Production | Same value as in the API, at least 32 characters.                                          |
 
 Never commit real credentials. Keep production secrets in Render, Vercel, or the relevant secret manager.
 

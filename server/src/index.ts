@@ -4,6 +4,7 @@ import helmet from "helmet";
 import cors from "cors";
 import compression from "compression";
 import cookieParser from "cookie-parser";
+import { checkEnv } from "./config/check-env";
 import { createContext } from "./context/context";
 import logger from "./logger/logger";
 import { errorHandler } from "./middleware/error-handler";
@@ -19,17 +20,10 @@ async function startServer() {
     if (process.env.NODE_ENV !== "production") {
         dotenv.config({path: process.env.DOTENV_CONFIG_PATH || ".env"});
     }
+    for (const warning of checkEnv()) logger.warn(`[config] ${warning}`);
     const PORT = process.env.PORT ?? 8080;
-    const MONGOURI = process.env.MONGOURI;
-    const JWT_SECRET = process.env.JWT_SECRET;
-    if (!MONGOURI) {
-        throw new Error("MONGOURI is missing in server/.env");
-    }
-    if (!JWT_SECRET) {
-        throw new Error("JWT_SECRET is missing in server/.env");
-    }
 
-    const context = await createContext({ mongoURI: MONGOURI });
+    const context = await createContext({ mongoURI: process.env.MONGOURI! });
 
     const server = express();
     // Render terminates TLS in front of us: trust exactly that one hop so req.ip

@@ -79,7 +79,7 @@ Der [kostenlose Tarif](https://playerelo.football/api-access) ist für Tests und
 Der externe Wert steht mit Abrufdatum und Anbieter-ID in `playerElo` und bleibt getrennt von MJD Elo. Beim Anlegen eines Spielers übernimmt der Server ihn aus seinem Zwischenspeicher. Nach einem Neustart, auf einem anderen Serverprozess oder nach Ablauf des Caches kann eine erneute Suche erforderlich sein.
 
 ## Umgebungsvariablen
-Bei `npm run dev:local` liest die API `server/.env.development.local`, bei `npm run dev` standardmäßig `server/.env`. In Produktion werden die Variablen direkt beim Hoster gesetzt. Beim Start sind `MONGOURI` und `JWT_SECRET` erforderlich. Für Browserzugriffe in Produktion muss `CLIENT_URL` der tatsächlichen Webadresse entsprechen. Für einen abweichenden Katalogpfad muss `TRANSFERMARKT_FILE` auch bei den Importbefehlen in der Shell gesetzt sein.
+Bei `npm run dev:local` liest die API `server/.env.development.local`, bei `npm run dev` standardmäßig `server/.env`. In Produktion werden die Variablen direkt beim Hoster gesetzt. Ohne `MONGOURI` und `JWT_SECRET` startet der Server nicht. Andere fehlende oder ungültige Werte meldet er beim Start als Warnung mit `[config]` im Log. Für Browserzugriffe in Produktion muss `CLIENT_URL` der tatsächlichen Webadresse entsprechen. Für einen abweichenden Katalogpfad muss `TRANSFERMARKT_FILE` auch bei den Importbefehlen in der Shell gesetzt sein.
 
 ```env
 NODE_ENV=local
