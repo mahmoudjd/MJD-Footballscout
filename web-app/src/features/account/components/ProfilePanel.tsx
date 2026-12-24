@@ -130,7 +130,11 @@ export function ProfilePanel({
               <FormField
                 label="Email Address"
                 htmlFor="account-email"
-                hint={managedBy ? `${managedBy} manages this email address.` : "This email address can't be changed here."}
+                hint={
+                  managedBy
+                    ? `${managedBy} manages this email address.`
+                    : "This email address can't be changed here."
+                }
               >
                 <Input
                   id="account-email"

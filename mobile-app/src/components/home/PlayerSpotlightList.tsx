@@ -8,7 +8,7 @@ import { AppContext } from "@/src/context/AppContext";
 import PressableScale from "@/src/components/ui/PressableScale";
 import { usePlayerHrefBuilder } from "@/src/utils/usePlayerHref";
 import { PlayerHighlightItem } from "@/src/data/Types";
-import { radius, shadow, spacing, typography } from "@/src/constants/Theme";
+import { radius, spacing, typography } from "@/src/constants/Theme";
 
 type Props = {
   title: string;
@@ -30,7 +30,6 @@ export default function PlayerSpotlightList({ title, players, emptyText }: Props
     <View
       style={[
         styles.container,
-        shadow(isDark).sm,
         {
           backgroundColor: colors.card,
           borderColor: colors.border,
@@ -98,7 +97,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    ...typography.subheading,
+    ...typography.h2,
     marginBottom: spacing.md,
   },
   emptyText: {
