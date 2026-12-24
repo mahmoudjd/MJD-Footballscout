@@ -9,7 +9,7 @@ import type {AppContext} from "../../context/types";
 import {getCatalogue} from "../../scraper/transfermarkt";
 import type {PlayerType} from "./player.model";
 import {playerChanges} from "./player-refresh";
-import {updateAllPlayers, updatePlayerFromWebSites} from "./players.controller";
+import {updateAllPlayers, updatePlayerFromWebSites} from "./player-update.controller";
 
 test("refresh preserves duplicate historical transfers and applies corrections without dropping other entries", () => {
     const move = {season: "2024-06-01", team: "Example FC", amount: ""};

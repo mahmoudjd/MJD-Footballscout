@@ -8,7 +8,9 @@ import {ObjectId} from "mongodb";
 import axios from "axios";
 import {resetApiFootballClient} from "./extractApiFootball";
 import type {AppContext} from "../context/types";
-import {createPlayer, searchPlayers, updatePlayerFromWebSites} from "../modules/players/players.controller";
+import {searchPlayers} from "../modules/players/player-search.controller";
+import {updatePlayerFromWebSites} from "../modules/players/player-update.controller";
+import {createPlayer} from "../modules/players/players.controller";
 import {profileDetails} from "../modules/players/catalogue-search";
 import {getCatalogue, readCatalogue} from "./transfermarkt";
 

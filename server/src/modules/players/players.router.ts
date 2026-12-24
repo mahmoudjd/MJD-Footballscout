@@ -3,13 +3,11 @@ import {
   createPlayer,
   deletePlayerById,
   getPlayerById,
-  getPlayersHighlights,
   getPlayers,
-  getPlayersStats,
-  searchPlayers,
-  updateAllPlayers,
-  updatePlayerFromWebSites,
 } from "./players.controller";
+import { searchPlayers } from "./player-search.controller";
+import { getPlayersHighlights, getPlayersStats } from "./player-stats.controller";
+import { updateAllPlayers, updatePlayerFromWebSites } from "./player-update.controller";
 import { AppContext } from "../../context/types";
 import { createActiveAuthMiddleware } from "../../middleware/auth-middleware";
 import { createFeatureRequestLogger } from "../../middleware/feature-request-logger";

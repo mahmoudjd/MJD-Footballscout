@@ -2,7 +2,7 @@ import {ObjectId} from "mongodb";
 import {PLAYER_LIST_PROJECTION} from "./player.model";
 import {z} from "zod";
 import {AppContext} from "../../context/types";
-import {parseCompactCurrency} from "./players.controller";
+import {parseCompactCurrency} from "./compact-currency";
 import logger from "../../logger/logger";
 import {normalizePosition} from "../../scraper/position";
 import {ApiError} from "../../middleware/customErrors";
