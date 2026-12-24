@@ -3,7 +3,7 @@
     "apps": [],
     "details": [
       {
-        "appIDs": ["REPLACE_WITH_APPLE_TEAM_ID.mjd.football.de"],
+        "appIDs": ["29PX7LC2V6.mjd.football.de"],
         "components": [
           { "/": "/*" }
         ]

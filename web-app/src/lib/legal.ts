@@ -4,7 +4,7 @@
 export const LEGAL = {
   appName: "MJD Football Scout",
   // Production web origin — also the Universal Link / App Link domain.
-  webUrl: "https://mjd-football-scout.vercel.app",
+  webUrl: "https://football-scout.mjd-apps.de",
   // Data-protection / support contact shown in the policies (store requirement).
   contactEmail: "support@mjd-apps.de",
   // Last substantive update to the policies (YYYY-MM-DD).

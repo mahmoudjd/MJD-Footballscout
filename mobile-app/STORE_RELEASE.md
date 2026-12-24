@@ -10,7 +10,7 @@ What is wired up in the repo, and the few values only you can provide.
   and references the Impressum as data controller. Linked in web footer + mobile More → Legal.
 - **Deep linking**
   - Custom scheme: `mjd-football-scout://`
-  - iOS Universal Links: `app.json → ios.associatedDomains = applinks:mjd-football-scout.vercel.app`
+  - iOS Universal Links: `app.json → ios.associatedDomains = applinks:football-scout.mjd-apps.de`
   - Android App Links: `app.json → android.intentFilters` (https, `autoVerify: true`)
   - Verification files served by the web app: `web-app/public/.well-known/apple-app-site-association` + `assetlinks.json`
 - **Secure auth storage** (Keychain/Keystore).
@@ -19,13 +19,13 @@ What is wired up in the repo, and the few values only you can provide.
 ## 🔧 You must fill these placeholders
 
 1. **Apple Team ID** → `web-app/public/.well-known/apple-app-site-association`
-   replace `REPLACE_WITH_APPLE_TEAM_ID`. Find it in the Apple Developer portal (Membership) or via `eas credentials`.
+   ✅ Filled in (`29PX7LC2V6`).
 
 2. **Android app-signing SHA-256** → `web-app/public/.well-known/assetlinks.json`
    replace `REPLACE_WITH_YOUR_APP_SIGNING_SHA256_FINGERPRINT`.
    Get it from Play Console → *App integrity → App signing*, or `eas credentials` (Android → keystore).
 
-3. Deploy the **web app to `mjd-football-scout.vercel.app`** so the two `.well-known` files are live over HTTPS.
+3. Deploy the **web app to `football-scout.mjd-apps.de`** so the two `.well-known` files are live over HTTPS.
    (If the domain changes, update `legal.ts`, `constants/legal.ts`, `app.json` associatedDomains + intentFilter host.)
 
 4. **Impressum details (mandatory in Germany, § 5 DDG)** → `web-app/src/lib/legal.ts` `IMPRESSUM`:
@@ -36,8 +36,8 @@ What is wired up in the repo, and the few values only you can provide.
 
 ## 📋 Store console (account-side, not code)
 
-- **Privacy policy URL:** `https://mjd-football-scout.vercel.app/privacy` (both stores)
-- **Account deletion URL (Google Play requires this):** `https://mjd-football-scout.vercel.app/delete-account`
+- **Privacy policy URL:** `https://football-scout.mjd-apps.de/privacy` (both stores)
+- **Account deletion URL (Google Play requires this):** `https://football-scout.mjd-apps.de/delete-account`
 - **Apple App Privacy** "nutrition label" + **Google Play Data safety** form — declare: name, email, user IDs,
   app activity (content you create). No ads and no tracking SDK.
 - Screenshots (iPhone 6.7"/6.5" + Android phone), app description, category *Sports*, age rating, support URL.

@@ -1,4 +1,4 @@
-const DEFAULT_REMOTE_API_URL = "https://mjd-football-server.onrender.com";
+const DEFAULT_REMOTE_API_URL = "https://mjd-football-scout-server.onrender.com";
 
 function normalizeApiUrl(value?: string) {
   if (!value) return null;
