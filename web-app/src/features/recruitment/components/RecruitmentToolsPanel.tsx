@@ -14,6 +14,7 @@ import {
   useRecruitmentWorkspace,
   useRecruitmentWorkspaceMutation,
 } from "@/features/recruitment/hooks/useRecruitmentPipeline"
+import { PlayerPicker } from "@/features/players/components/PlayerPicker"
 import { parseCompactCurrency } from "@/features/players/lib/player-filtering"
 import { cn } from "@/lib/cn"
 import { useToast } from "@/lib/hooks/useToast"
@@ -375,6 +376,7 @@ function ReplacementPanel({
   onSave: (items: RecruitmentWorkspaceInputType["replacementPlans"]) => void
 }) {
   const [incumbent, setIncumbent] = useState("")
+  const [isPickerOpen, setIsPickerOpen] = useState(false)
   const [reason, setReason] =
     useState<RecruitmentWorkspaceInputType["replacementPlans"][number]["reason"]>("contract_end")
   const create = (e: FormEvent) => {
@@ -393,16 +395,6 @@ function ReplacementPanel({
     setIncumbent("")
   }
   const byId = useMemo(() => new Map(players.map((player) => [player._id, player])), [players])
-  const playerOptions = useMemo(
-    () => [
-      { value: "", label: "Choose player…" },
-      ...players.map((player) => ({
-        value: player._id,
-        label: `${player.name} · ${player.position}`,
-      })),
-    ],
-    [players],
-  )
   return (
     <section>
       <Text as="h2" variant="h2" weight="extrabold">
@@ -416,16 +408,17 @@ function ReplacementPanel({
         className="mt-5 grid items-end gap-3 rounded-xl border border-stone-200 bg-emerald-50/35 p-3 sm:grid-cols-[1fr_14rem_auto] sm:p-4"
       >
         <div className="space-y-1.5">
-          <label htmlFor="replacement-player" className="block text-sm font-semibold">
-            Current Player
-          </label>
-          <Select
-            id="replacement-player"
-            value={incumbent}
-            onValueChange={setIncumbent}
-            options={playerOptions}
-            placeholder="Choose player…"
-            ariaLabel="Current player"
+          <span className="block text-sm font-semibold">Current Player</span>
+          <Button variant="outline" fullWidth onClick={() => setIsPickerOpen(true)}>
+            <span className="truncate">{byId.get(incumbent)?.name || "Choose player…"}</span>
+          </Button>
+          <PlayerPicker
+            open={isPickerOpen}
+            onOpenChange={setIsPickerOpen}
+            title="Choose current player"
+            description="Pick the player you may need to replace."
+            single
+            onAdd={setIncumbent}
           />
         </div>
         <div className="space-y-1.5">

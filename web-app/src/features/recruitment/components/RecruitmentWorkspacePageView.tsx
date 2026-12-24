@@ -1,7 +1,7 @@
 "use client"
 
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
-import { useMemo, useState, type FormEvent } from "react"
+import { useMemo, useState } from "react"
 import { PlayerPortrait } from "@/components/ui/player-portrait"
 import Link from "next/link"
 import { useSession } from "next-auth/react"
@@ -19,11 +19,14 @@ import { StatusState } from "@/components/ui/status-state"
 import { StatsCard } from "@/components/ui/stats-card"
 import { Text } from "@/components/ui/text"
 import { Textarea } from "@/components/ui/textarea"
+import { PlayerPicker } from "@/features/players/components/PlayerPicker"
 import { usePlayersQuery } from "@/features/players/hooks/usePlayersQuery"
+import { createRecruitmentCandidate } from "@/features/recruitment/api/recruitment-api"
 import {
   useRecruitmentCandidates,
   useRecruitmentPipelineMutations,
 } from "@/features/recruitment/hooks/useRecruitmentPipeline"
+import { useWatchlistsQuery } from "@/features/watchlists/hooks/useWatchlistsQuery"
 import { useToast } from "@/lib/hooks/useToast"
 import { getPipelineMetrics } from "../pipeline-metrics"
 import { RecruitmentToolsPanel } from "@/features/recruitment/components/RecruitmentToolsPanel"
@@ -291,31 +294,18 @@ export function RecruitmentWorkspacePageView() {
   const toast = useToast()
   const candidatesQuery = useRecruitmentCandidates(loggedIn)
   const playersQuery = usePlayersQuery(loggedIn)
+  const watchlistsQuery = useWatchlistsQuery(loggedIn)
   const mutations = useRecruitmentPipelineMutations()
-  const [playerId, setPlayerId] = useState("")
-  const [priority, setPriority] = useState<RecruitmentPriorityType>("medium")
+  const [isPickerOpen, setIsPickerOpen] = useState(false)
   const [candidateToDelete, setCandidateToDelete] = useState<RecruitmentCandidateType | null>(null)
   const candidates = useMemo(() => candidatesQuery.data ?? [], [candidatesQuery.data])
   const candidatePlayerIds = useMemo(
     () => new Set(candidates.map((candidate) => candidate.playerId)),
     [candidates],
   )
-  const availablePlayers = useMemo(
-    () =>
-      (playersQuery.data ?? [])
-        .filter((player) => !candidatePlayerIds.has(player._id))
-        .toSorted((a, b) => a.name.localeCompare(b.name)),
-    [candidatePlayerIds, playersQuery.data],
-  )
-  const availablePlayerOptions = useMemo(
-    () => [
-      { value: "", label: "Choose a player…" },
-      ...availablePlayers.map((player) => ({
-        value: player._id,
-        label: `${player.name} · ${player.position} · ${player.currentClub || player.country}`,
-      })),
-    ],
-    [availablePlayers],
+  const watchlistPlayerIds = useMemo(
+    () => new Set(watchlistsQuery.data?.flatMap((watchlist) => watchlist.playerIds)),
+    [watchlistsQuery.data],
   )
   const candidatesByStage = useMemo(
     () =>
@@ -328,21 +318,6 @@ export function RecruitmentWorkspacePageView() {
     [candidates],
   )
   const pipelineMetrics = useMemo(() => getPipelineMetrics(candidates), [candidates])
-
-  const handleCreate = (event: FormEvent) => {
-    event.preventDefault()
-    if (!playerId) return
-    mutations.create.mutate(
-      { playerId, stage: "discovered", priority, assignee: "", deadline: null, notes: "" },
-      {
-        onSuccess: () => {
-          setPlayerId("")
-          toast.success("Candidate added to pipeline")
-        },
-        onError: () => toast.error("Candidate could not be added"),
-      },
-    )
-  }
 
   if (status === "loading")
     return (
@@ -378,10 +353,14 @@ export function RecruitmentWorkspacePageView() {
             </Link>
             <Link
               href="/shadow-team"
-              className={buttonVariants({ variant: "primary", size: "sm" })}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               Open squad builder
             </Link>
+            <Button size="sm" onClick={() => setIsPickerOpen(true)}>
+              <OutlineIcons.PlusIcon className="h-4 w-4" aria-hidden="true" />
+              Add players
+            </Button>
           </>
         }
       />
@@ -397,59 +376,6 @@ export function RecruitmentWorkspacePageView() {
       />
 
       <RecruitmentToolsPanel players={playersQuery.data ?? []} candidates={candidates}>
-        <Panel>
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[18rem_minmax(0,1fr)] xl:items-end">
-            <div>
-              <Text as="h2" variant="h2">
-                Add candidate
-              </Text>
-              <Text as="p" variant="body" tone="muted" className="mt-2">
-                Start in discovery, set urgency and assign ownership from the candidate card.
-              </Text>
-            </div>
-            <form
-              onSubmit={handleCreate}
-              className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_12rem_auto] lg:items-end"
-            >
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="recruitment-player"
-                  className="block text-sm font-semibold text-emerald-950"
-                >
-                  Add Player
-                </label>
-                <Select
-                  id="recruitment-player"
-                  value={playerId}
-                  onValueChange={setPlayerId}
-                  options={availablePlayerOptions}
-                  placeholder="Choose a player…"
-                  ariaLabel="Add player"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="recruitment-priority"
-                  className="block text-sm font-semibold text-emerald-950"
-                >
-                  Priority
-                </label>
-                <Select
-                  id="recruitment-priority"
-                  value={priority}
-                  onValueChange={(value) => setPriority(value as RecruitmentPriorityType)}
-                  options={priorityOptions}
-                  ariaLabel="Priority"
-                />
-              </div>
-              <Button type="submit" disabled={!playerId || mutations.create.isPending}>
-                <OutlineIcons.PlusIcon className="h-4 w-4" aria-hidden="true" />
-                {mutations.create.isPending ? "Adding candidate…" : "Add candidate"}
-              </Button>
-            </form>
-          </div>
-        </Panel>
-
         {candidatesQuery.isLoading ? (
           <Panel>
             <LoadingSkeleton layout="list" label="Loading recruitment pipeline…" />
@@ -468,7 +394,7 @@ export function RecruitmentWorkspacePageView() {
           <Panel>
             <StatusState
               title="Your recruitment pipeline is empty"
-              description="Add a player above to start the process."
+              description="Add players to start the process."
             />
           </Panel>
         ) : null}
@@ -559,6 +485,27 @@ export function RecruitmentWorkspacePageView() {
           </section>
         ) : null}
       </RecruitmentToolsPanel>
+
+      <PlayerPicker
+        open={isPickerOpen}
+        onOpenChange={setIsPickerOpen}
+        title="Add to recruitment"
+        description="New candidates start in Discovered."
+        withPriority
+        takenIds={candidatePlayerIds}
+        watchlistIds={watchlistPlayerIds}
+        onAdd={(playerId, priority) =>
+          createRecruitmentCandidate({
+            playerId,
+            stage: "discovered",
+            priority,
+            assignee: "",
+            deadline: null,
+            notes: "",
+          })
+        }
+        onAdded={() => candidatesQuery.refetch()}
+      />
 
       <ConfirmDialog
         open={Boolean(candidateToDelete)}
