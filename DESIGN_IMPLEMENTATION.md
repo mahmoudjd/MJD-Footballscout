@@ -1,6 +1,6 @@
 # Design implementation · Web design v2
 
-The [follow-up review](docs/WEB_DESIGN_REVIEW.md) covers the changes on `codex/web-design-v2-completion`, browser checks and remaining verification limits. See the [feature plan](docs/WEB_FEATURE_PLAN.md) for proposed work.
+The [follow-up review](docs/WEB_DESIGN_REVIEW.md) covers the completion changes, browser checks and remaining verification limits. See the [feature plan](docs/WEB_FEATURE_PLAN.md) for proposed work.
 
 Branch: `feat/web-design-v2` · Reference: [`docs/web-design-v2`](docs/web-design-v2/README.md) (templates unchanged) · Scope: `web-app/` only (no backend, API, auth logic or native app changes).
 

@@ -1,6 +1,6 @@
 # MJD Scout · Prüfung der Webapp gegen Entwurf 2
 
-Auf dem Branch `codex/web-design-v2-completion` wurden Lücken in der V2-Umsetzung der Webapp geschlossen. Der [Vorlagenkatalog](web-design-v2/vorlagen.html) enthält 54 Ansichten für 20 Seitenrouten. Dazu gehören auch Reiter, Dialoge, Rollen und Fehlerzustände. Die [Zuordnung der Vorlagen](../DESIGN_IMPLEMENTATION.md#route--template-mapping) und der [Feature-Plan](WEB_FEATURE_PLAN.md) ergänzen diesen Bericht.
+Es wurden Lücken in der V2-Umsetzung der Webapp geschlossen. Der [Vorlagenkatalog](web-design-v2/vorlagen.html) enthält 54 Ansichten für 20 Seitenrouten. Dazu gehören auch Reiter, Dialoge, Rollen und Fehlerzustände. Die [Zuordnung der Vorlagen](../DESIGN_IMPLEMENTATION.md#route--template-mapping) und der [Feature-Plan](WEB_FEATURE_PLAN.md) ergänzen diesen Bericht.
 
 ## Befunde und Änderungen
 
