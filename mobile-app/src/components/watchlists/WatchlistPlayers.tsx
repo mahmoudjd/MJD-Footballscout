@@ -116,7 +116,7 @@ export default function WatchlistPlayers({ watchlistId }: { watchlistId: string 
         visible={isPickerOpen}
         title={`Add to ${watchlist?.name ?? "watchlist"}`}
         takenIds={takenIds}
-        onAdd={(playerId) => mutations.addPlayer(watchlistId, playerId)}
+        onAddAll={(playerIds) => mutations.addPlayers(watchlistId, playerIds)}
         onAdded={mutations.refresh}
         onClose={() => setIsPickerOpen(false)}
       />

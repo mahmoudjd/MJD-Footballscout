@@ -13,7 +13,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { addPlayerToWatchlist } from "@/features/watchlists/api/watchlists-api"
+import { addPlayersToWatchlist } from "@/features/watchlists/api/watchlists-api"
 import { useWatchlistsQuery } from "@/features/watchlists/hooks/useWatchlists"
 import { useToast } from "@/lib/hooks/useToast"
 import { queryKeys } from "@/lib/react-query/query-keys"
@@ -30,7 +30,7 @@ export function AddToWatchlistMenu({
   const [open, setOpen] = useState(false)
   const { data: watchlists = [], isLoading, isError } = useWatchlistsQuery(open)
   const addPlayer = useMutation({
-    mutationFn: addPlayerToWatchlist,
+    mutationFn: addPlayersToWatchlist,
     onSuccess: async (watchlist) => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.watchlists.all })
       toast.success(`Added to ${watchlist.name}`)
@@ -72,7 +72,9 @@ export function AddToWatchlistMenu({
               <DropdownMenuItem
                 key={watchlist._id}
                 disabled={isSaved}
-                onSelect={() => addPlayer.mutate({ watchlistId: watchlist._id, playerId })}
+                onSelect={() =>
+                  addPlayer.mutate({ watchlistId: watchlist._id, playerIds: [playerId] })
+                }
                 className="justify-between gap-4"
               >
                 <span className="truncate">{watchlist.name}</span>

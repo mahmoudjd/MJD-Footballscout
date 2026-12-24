@@ -38,9 +38,9 @@ interface WatchlistPlayerInput {
   playerId: string
 }
 
-export async function addPlayerToWatchlist(input: WatchlistPlayerInput) {
+export async function addPlayersToWatchlist(input: { watchlistId: string; playerIds: string[] }) {
   const response = await apiClient.post<WatchlistType>(`/watchlists/${input.watchlistId}/players`, {
-    playerId: input.playerId,
+    playerIds: input.playerIds,
   })
   return response.data
 }

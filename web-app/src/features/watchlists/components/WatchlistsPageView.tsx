@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react"
 import { useSession } from "next-auth/react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import {
-  addPlayerToWatchlist,
+  addPlayersToWatchlist,
   createWatchlist,
   deleteWatchlist,
   removePlayerFromWatchlist,
@@ -493,7 +493,9 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
         title={`Add to ${selectedWatchlistName}`}
         description="New players go to the end of the board."
         takenIds={takenIds}
-        onAdd={(playerId) => addPlayerToWatchlist({ watchlistId: selectedWatchlistId, playerId })}
+        onAddAll={(playerIds) =>
+          addPlayersToWatchlist({ watchlistId: selectedWatchlistId, playerIds })
+        }
         onAdded={() => invalidateWatchlistQueries()}
       />
 

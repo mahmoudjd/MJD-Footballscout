@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  addPlayerToWatchlist,
+  addPlayersToWatchlist,
   createWatchlist,
   deleteWatchlist,
   getWatchlistById,
@@ -40,9 +40,9 @@ export function useWatchlistMutations() {
   const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.watchlists });
   return {
     refresh,
-    /** Several players are added in a row; call `refresh` once at the end. */
-    addPlayer: (watchlistId: string, playerId: string) =>
-      authorized((token) => addPlayerToWatchlist(token, watchlistId, playerId)),
+    /** Call `refresh` afterwards. */
+    addPlayers: (watchlistId: string, playerIds: string[]) =>
+      authorized((token) => addPlayersToWatchlist(token, watchlistId, playerIds)),
     create: useMutation({
       mutationFn: (input: { name: string; description: string }) =>
         authorized((token) => createWatchlist(token, input)),
