@@ -2,7 +2,7 @@
 
 **A full-stack football scouting and recruitment workspace for discovering players, comparing profiles, building shortlists, planning future squads, and managing recruitment decisions.**
 
-[Live web app](https://mjd-football-scout.vercel.app) · [Production API](https://mjd-football-server.onrender.com) · [Changelog](CHANGELOG.md) · [Shadow Team guide](docs/SHADOW_TEAM.md) · [Recruitment Workspace guide](docs/RECRUITMENT_WORKSPACE.md)
+[Live web app](https://football-scout.mjd-apps.de) · [Production API](https://mjd-football-scout-server.onrender.com) · [Changelog](CHANGELOG.md) · [Shadow Team guide](docs/SHADOW_TEAM.md) · [Recruitment Workspace guide](docs/RECRUITMENT_WORKSPACE.md)
 
 ## Overview
 

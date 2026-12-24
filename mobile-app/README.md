@@ -39,7 +39,7 @@ npx expo run:android
 File: `mobile-app/.env`
 
 ```env
-EXPO_PUBLIC_API_URL=https://mjd-football-server.onrender.com
+EXPO_PUBLIC_API_URL=https://mjd-football-scout-server.onrender.com
 EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=xxx.apps.googleusercontent.com
 EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID=yyy.apps.googleusercontent.com
 # optional override, usually leave empty
