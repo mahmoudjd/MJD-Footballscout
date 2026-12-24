@@ -14,18 +14,17 @@
       "supportsTablet": true,
       "bundleIdentifier": "mjd.football.de",
       "usesAppleSignIn": true,
-      "buildNumber": "1",
+      "buildNumber": "2",
       "associatedDomains": [
         "applinks:mjd-football-scout.vercel.app"
       ],
       "infoPlist": {
-        "NSFaceIDUsageDescription": "Use Face ID to unlock your MJD FootballScout account.",
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleURLTypes": [
           {
             "CFBundleURLSchemes": [
               "mjd-football-scout",
-              "com.googleusercontent.apps.987915428075-cch1jb13c5i0ee98dia4qgudeoni6t0n"
+              "com.googleusercontent.apps.987915428075-0e933f7ij49i7739v7plsu45ksng25j7"
             ]
           }
         ]
@@ -94,7 +93,7 @@
       ],
       "expo-apple-authentication",
       "expo-image",
-      "expo-secure-store",
+      ["expo-secure-store", { "faceIDPermission": false }],
       "expo-status-bar"
     ],
     "experiments": {
