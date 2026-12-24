@@ -42,14 +42,27 @@ export function TabsList({ className, tone = "default", ...props }: TabsListProp
   )
 }
 
-export function TabsTrigger({ className, tone = "default", ...props }: TabsTriggerProps) {
+export function TabsTrigger({
+  className,
+  tone = "default",
+  onMouseDown,
+  ...props
+}: TabsTriggerProps) {
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex min-h-11 shrink-0 touch-manipulation items-center justify-center gap-2 border-b-[3px] px-0 pt-3 pb-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-3 focus-visible:outline-[#3888fa]",
+        "inline-flex min-h-11 shrink-0 touch-manipulation items-center justify-center gap-2 border-b-[3px] px-0 pt-3 pb-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-[#3888fa]",
         triggerToneClasses[tone],
         className,
       )}
+      onMouseDown={(event) => {
+        onMouseDown?.(event)
+        // Radix focuses the tab by script on press, which Safari treats as
+        // keyboard focus. Focusing first without the ring makes that a no-op.
+        if (event.button === 0 && !event.ctrlKey) {
+          event.currentTarget.focus({ focusVisible: false })
+        }
+      }}
       {...props}
     />
   )
