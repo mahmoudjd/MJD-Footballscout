@@ -32,7 +32,7 @@ returns `429` with a `Retry-After` header.
 Every `jwt.verify` call pins `algorithms: ["HS256"]`
 ([`auth-middleware.ts`](../server/src/middleware/auth-middleware.ts),
 `/auth/refresh` and the MFA challenge in
-[`auth.router.ts`](../server/src/modules/auth/auth.router.ts)). Defense-in-depth
+[`session.routes.ts`](../server/src/modules/auth/session.routes.ts)). Defense-in-depth
 against algorithm-confusion attacks.
 
 ## Refresh-token rotation & revocation

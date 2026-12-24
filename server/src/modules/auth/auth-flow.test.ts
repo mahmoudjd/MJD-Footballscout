@@ -389,3 +389,27 @@ test("Google sign-in accepts only verified tokens issued for this app", async (t
   answer = { ...valid, sub: "google-2" };
   assert.equal((await signIn()).status, 409, "the email belongs to another Google account");
 });
+
+test("related routes share one rate limit, so guessing cannot move on to the next route", async () => {
+  const app = setup();
+  await app.addUser();
+  const { accessToken } = (await app.login()).body;
+  const statuses = async (url: string, times: number, body?: unknown) => {
+    const results = [];
+    for (let i = 0; i < times; i++) results.push((await app.post(url, body, accessToken)).status);
+    return results;
+  };
+
+  await statuses("/login", 9, {});
+  for (const url of ["/login", "/google-login", "/verify-email", "/reset-password"])
+    assert.deepEqual(await statuses(url, 1, {}), [429], url);
+
+  await statuses("/forgot-password", 5, {});
+  assert.deepEqual(await statuses("/resend-verification", 1, {}), [429]);
+
+  await statuses("/change-password", 10, {});
+  for (const url of ["/mfa/setup", "/mfa/enable", "/mfa/disable"])
+    assert.deepEqual(await statuses(url, 1, {}), [429], url);
+
+  assert.deepEqual(await statuses("/register", 1, {}), [400], "registering has its own limit");
+});
