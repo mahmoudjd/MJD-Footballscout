@@ -27,6 +27,8 @@ type Props = {
   disabled?: boolean;
   loading?: boolean;
   fullWidth?: boolean;
+  /** Fills the free space of a button row. `flexGrow` in `style` would stretch the height instead. */
+  grow?: boolean;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
   accessibilityHint?: string;
@@ -53,6 +55,7 @@ export default function AppButton({
   disabled = false,
   loading = false,
   fullWidth = true,
+  grow = false,
   style,
   accessibilityLabel,
   accessibilityHint,
@@ -90,7 +93,7 @@ export default function AppButton({
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       onPress={onPress}
       disabled={isDisabled}
-      containerStyle={fullWidth ? styles.fullWidth : styles.auto}
+      containerStyle={[fullWidth ? styles.fullWidth : styles.auto, grow && styles.grow]}
       style={[
         styles.base,
         {
@@ -130,6 +133,7 @@ const styles = StyleSheet.create({
   },
   fullWidth: { width: "100%" },
   auto: { alignSelf: "flex-start" },
+  grow: { flexGrow: 1 },
   content: {
     flexDirection: "row",
     alignItems: "center",
