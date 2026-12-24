@@ -332,6 +332,7 @@ export default function SearchScreen() {
                       source={player.image || undefined}
                       style={styles.unsavedImage}
                       contentFit="cover"
+                      contentPosition={player.legend ? "top" : "center"}
                       cachePolicy="memory-disk"
                       transition={160}
                     />
@@ -341,7 +342,7 @@ export default function SearchScreen() {
                           {getPlayerDisplayName(player)}
                         </Text>
                         <View style={[styles.newBadge, { backgroundColor: colors.surfaceSoft }]}>
-                          <Text style={[styles.newBadgeText, { color: colors.tint }]}>NEW</Text>
+                          <Text style={[styles.newBadgeText, { color: colors.tint }]}>{player.legend ? "LEGEND" : "NEW"}</Text>
                         </View>
                       </View>
                       <Text style={{ color: colors.notification, fontSize: 12 }} numberOfLines={1}>

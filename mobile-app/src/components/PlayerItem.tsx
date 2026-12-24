@@ -62,7 +62,9 @@ const PlayerItem = ({ player }: Props) => {
   const eloProgress = getEloProgress(player.elo);
   const eloBarColor = getEloBarColor(eloProgress);
   const eloTextColor = isDark ? "#34d399" : "#047857";
-  const secondary = player.currentClub || player.country || "Unknown";
+  const secondary =
+    (player.legend ? ["Legend", player.country].filter(Boolean).join(" • ") : player.currentClub || player.country) ||
+    "Unknown";
   const buildHref = usePlayerHrefBuilder();
 
   return (
@@ -87,6 +89,7 @@ const PlayerItem = ({ player }: Props) => {
                 source={player.image || undefined}
                 style={[styles.avatar, { backgroundColor: tone.bg, borderColor: tone.dot }]}
                 contentFit="cover"
+                contentPosition={player.legend ? "top" : "center"}
                 cachePolicy="memory-disk"
                 transition={180}
                 accessibilityLabel={`Photo of ${displayName}`}

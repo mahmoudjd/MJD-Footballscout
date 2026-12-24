@@ -1,5 +1,5 @@
 import * as React from "react";
-import { StyleSheet, View, Text } from "react-native";
+import { Linking, StyleSheet, View, Text } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -62,6 +62,7 @@ const HeaderProfile = ({ player }: Props) => {
               source={player.image}
               style={styles.image}
               contentFit="cover"
+              contentPosition={player.legend ? "top" : "center"}
               cachePolicy="memory-disk"
               transition={180}
             />
@@ -82,16 +83,27 @@ const HeaderProfile = ({ player }: Props) => {
           ) : null}
 
           <View style={styles.pillRow}>
+            {player.legend ? <Pill icon="star" label="Legend" /> : null}
             {player.position ? (
               <Pill icon="shield-checkmark-outline" label={player.position} />
             ) : null}
             {player.currentClub ? <Pill icon="trophy-outline" label={player.currentClub} /> : null}
-            {typeof player.age === "number" ? (
+            {player.age ? (
               <Text style={styles.ageText}>{player.age} years old</Text>
             ) : null}
           </View>
         </View>
       </View>
+
+      {player.imageCredit && player.image?.includes(".wikimedia.org/") ? (
+        <Text
+          accessibilityRole="link"
+          style={styles.credit}
+          onPress={() => void Linking.openURL(player.imageCredit!.url)}
+        >
+          Photo: {player.imageCredit.text} (cropped)
+        </Text>
+      ) : null}
 
       {/* Lime accent hairline, mirroring the web header's bottom edge. */}
       <View style={styles.hairline} />
@@ -221,6 +233,13 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "600",
     fontVariant: ["tabular-nums"],
+  },
+  credit: {
+    marginTop: 12,
+    color: "rgba(255,255,255,0.72)",
+    fontSize: 11,
+    lineHeight: 16,
+    textDecorationLine: "underline",
   },
   hairline: {
     position: "absolute",

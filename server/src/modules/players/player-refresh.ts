@@ -63,6 +63,8 @@ export function playerChanges(saved: PlayerType, source: Source): Partial<Source
         ] as const) {
             set(key, source[key]);
         }
+        if (source.legend) set("legend", true);
+        if (source.image) set("imageCredit", source.imageCredit);
         set("position", normalizePosition(source.position));
         if (source.value?.trim() && source.value.trim() !== "0") {
             set("value", source.value);

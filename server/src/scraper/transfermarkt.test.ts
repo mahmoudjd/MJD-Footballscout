@@ -25,14 +25,19 @@ const csv = [
 ].join("\n");
 let dir: string;
 const previous = process.env.TRANSFERMARKT_FILE;
+const previousLegends = process.env.LEGENDS_FILE;
 before(async () => {
     dir = await mkdtemp(join(tmpdir(), "mjd-catalogue-"));
     process.env.TRANSFERMARKT_FILE = join(dir, "players.csv.gz");
+    process.env.LEGENDS_FILE = join(dir, "legends.json.gz");
     await writeFile(process.env.TRANSFERMARKT_FILE, gzipSync(csv));
+    await writeFile(process.env.LEGENDS_FILE, gzipSync("[]"));
 });
 after(async () => {
     if (previous === undefined) delete process.env.TRANSFERMARKT_FILE;
     else process.env.TRANSFERMARKT_FILE = previous;
+    if (previousLegends === undefined) delete process.env.LEGENDS_FILE;
+    else process.env.LEGENDS_FILE = previousLegends;
     await rm(dir, {recursive: true, force: true});
 });
 
@@ -201,4 +206,42 @@ test("save uses the canonical catalogue entry and returns the same saved profile
     await assert.rejects(createPlayer(context, {transfermarktId:"999"}), /no longer in catalogue/);
     await assert.rejects(createPlayer(context, {transfermarktId: {}}), /Invalid Transfermarkt ID/);
     assert.equal(writes, 1);
+});
+
+test("former players join the catalogue without replacing its records", async () => {
+    const legend = {
+        transfermarktId: "3373",
+        popularity: 120,
+        name: "Ronaldinho Martin",
+        fullName: "Ronaldo de Assis Moreira",
+        born: "1980-03-21",
+        deceased: false,
+        country: "Brazil",
+        height: 182,
+        position: "Midfielder",
+        preferredFoot: "right",
+        caps: "97",
+        transfers: [{season: "2003–2008", team: "FC Barcelona", amount: "145 apps · 70 goals"}],
+        awards: [{name: "Ballon d'Or", number: "1"}],
+        image: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Ronaldinho.jpg",
+        imageCredit: {text: "Someone · CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Ronaldinho.jpg"},
+    };
+    const lesserKnown = {...legend, transfermarktId: "900", popularity: 30, name: "Old Martin", fullName: "Old Martin", deceased: true};
+    await writeFile(process.env.LEGENDS_FILE!, gzipSync(JSON.stringify([legend, lesserKnown, {...legend, transfermarktId: "12"}])));
+    const catalogue = (await getCatalogue())!;
+    assert.equal(catalogue.size, 8);
+    assert.equal(catalogue.get("12")!.name, "Alex Mártin");
+
+    const [player] = catalogue.search("ronaldinho");
+    assert.equal(player.transfermarktId, "3373");
+    assert.equal(player.legend, true);
+    assert.equal(player.value, "");
+    assert.equal(player.elo, 0);
+    assert.deepEqual(player.transfers, legend.transfers);
+    assert.deepEqual(player.imageCredit, legend.imageCredit);
+    assert.equal(catalogue.search("de Assis Moreira")[0].transfermarktId, "3373");
+    // Famous names come first, others after the current players.
+    assert.deepEqual(catalogue.search("martin").map((p) => p.transfermarktId), ["3373", "13", "12", "15", "900", "14"]);
+    assert.equal(catalogue.get("900")!.age, 0);
+    assert.equal(catalogue.get("900")!.status, "Deceased");
 });

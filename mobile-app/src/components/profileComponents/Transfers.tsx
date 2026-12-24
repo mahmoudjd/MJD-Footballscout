@@ -9,6 +9,7 @@ import AnimatedEntrance from "@/src/components/ui/AnimatedEntrance";
 
 type Props = {
   transfers: Transfer[];
+  title?: string;
 };
 
 function safeText(value: unknown) {
@@ -29,6 +30,10 @@ function parseAmount(amount: unknown): {
   const cleaned = amount.trim();
   if (/^\d{4}$/.test(cleaned)) {
     return { display: `Until ${cleaned}`, icon: "time-outline", iconColor: "#f59e0b" };
+  }
+
+  if (/^(\d+ apps?\b|Appearances)/.test(cleaned)) {
+    return { display: cleaned, icon: "football-outline", iconColor: "#6366f1" };
   }
 
   if (cleaned.toLowerCase() === "free transfer") {
@@ -53,7 +58,7 @@ function parseAmount(amount: unknown): {
   return { display: `€${normalized}`, icon: "cash-outline", iconColor: "#16a34a" };
 }
 
-const Transfers = ({ transfers }: Props) => {
+const Transfers = ({ transfers, title = "Transfers" }: Props) => {
   const { isDark } = React.useContext(AppContext);
   const palette = Colors[isDark ? "dark" : "light"];
 
@@ -68,7 +73,7 @@ const Transfers = ({ transfers }: Props) => {
         >
           <Ionicons name="swap-horizontal-outline" size={16} color={palette.tint} />
         </View>
-        <Text style={[styles.sectionTitle, { color: palette.text }]}>Transfers</Text>
+        <Text style={[styles.sectionTitle, { color: palette.text }]}>{title}</Text>
       </View>
 
       <View style={styles.timelineWrap}>

@@ -47,6 +47,13 @@ test("statistics skip missing ages and ratings instead of counting them as zero"
   assert.equal((await getPlayersStats(contextWith([]))).latestUpdate, null);
 });
 
+test("former players count as players but not towards the average age", async () => {
+  const legend = { _id: 4, name: "Legend", age: 75, elo: 0, legend: true };
+  const stats = await getPlayersStats(contextWith([...players, legend]));
+  assert.equal(stats.totalPlayers, 4);
+  assert.equal(stats.averageAge, 24.5);
+});
+
 test("highlights rank by rating, age and parsed market value", async () => {
   const names = (list: { name: string }[]) => list.map(({ name }) => name);
   const highlights = await getPlayersHighlights(contextWith(players));

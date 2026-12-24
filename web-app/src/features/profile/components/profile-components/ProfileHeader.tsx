@@ -2,10 +2,11 @@ import { PlayerPortrait } from "@/components/ui/player-portrait"
 import type { ReactNode } from "react"
 import { Text } from "@/components/ui/text"
 import { StatsCard } from "@/components/ui/stats-card"
+import { Chip } from "@/components/ui/chip"
 import { formatMarketValue } from "@/features/players/components/player-utils"
 import type { PlayerType } from "@/lib/types/player"
 import { getPlayerDisplayName } from "@/features/profile/components/profile-components/player-display"
-import { isTransfermarktPortrait } from "@/lib/player-image"
+import { isTransfermarktPortrait, isWikimediaPhoto } from "@/lib/player-image"
 import { cn } from "@/lib/cn"
 
 interface ProfileHeaderProps {
@@ -45,6 +46,11 @@ export default function ProfileHeader({ player, actions }: ProfileHeaderProps) {
           <div className="min-w-0">
             <Text as="p" variant="overline" tone="muted">
               Player profile
+              {player.legend ? (
+                <Chip tone="amber" size="xs" className="ml-2">
+                  Legend
+                </Chip>
+              ) : null}
             </Text>
             <Text as="h1" variant="h1" className="my-1 break-words">
               {displayName}
@@ -53,6 +59,16 @@ export default function ProfileHeader({ player, actions }: ProfileHeaderProps) {
               <Text as="p" variant="body-lg" tone="muted">
                 {meta}
               </Text>
+            ) : null}
+            {player.imageCredit && isWikimediaPhoto(player.image) ? (
+              <a
+                href={player.imageCredit.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="focus-visible:outline-focus mt-1 inline-block rounded text-xs break-words text-stone-500 underline hover:text-emerald-800 focus-visible:outline-3"
+              >
+                Photo: {player.imageCredit.text} (cropped)
+              </a>
             ) : null}
           </div>
         </div>
