@@ -36,6 +36,7 @@ import { FormField } from "@/components/ui/form-field"
 import { Textarea } from "@/components/ui/textarea"
 import { LoginRequiredState } from "@/components/ui/login-required-state"
 import { watchlistGuideSections } from "@/features/watchlists/components/watchlists-guide"
+import { moveItem } from "@/lib/move-item"
 import { queryKeys } from "@/lib/react-query/query-keys"
 
 export function WatchlistsPageView({ initialList = "" }: { initialList?: string }) {
@@ -127,9 +128,6 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
   })
 
   const reorderMutation = useReorderWatchlistPlayersMutation({
-    onSuccess: async () => {
-      await invalidateWatchlistQueries(selectedWatchlistId)
-    },
     onError: () => toast.error("Failed to reorder players"),
   })
 
@@ -189,13 +187,12 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
     deleteWatchlistMutation.mutate({ watchlistId: selectedWatchlist._id })
   }
 
-  const movePlayer = (index: number, direction: -1 | 1) => {
+  const reorderPlayers = (playerId: string, targetId: string) => {
     if (!selectedWatchlist) return
-    const nextIndex = index + direction
-    if (nextIndex < 0 || nextIndex >= selectedWatchlist.playerIds.length) return
-    const reordered = [...selectedWatchlist.playerIds]
-    ;[reordered[index], reordered[nextIndex]] = [reordered[nextIndex], reordered[index]]
-    reorderMutation.mutate({ watchlistId: selectedWatchlist._id, playerIds: reordered })
+    reorderMutation.mutate({
+      watchlistId: selectedWatchlist._id,
+      playerIds: moveItem(selectedWatchlist.playerIds, playerId, targetId),
+    })
   }
 
   const handleRemovePlayer = (playerId: string) => {
@@ -342,6 +339,12 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
                   <Text as="p" variant="body" tone="muted">
                     {selectedWatchlist.players.length} player
                     {selectedWatchlist.players.length !== 1 ? "s" : ""}
+                    {selectedWatchlist.players.length > 1 ? (
+                      <span className="hidden pointer-fine:inline">
+                        {" "}
+                        · Drag to change the order
+                      </span>
+                    ) : null}
                   </Text>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -407,6 +410,8 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
                   <PlayersTable
                     players={selectedWatchlist.players}
                     isLoggedIn
+                    ranked
+                    onReorder={reorderPlayers}
                     label={`Players on ${selectedWatchlist.name}`}
                     extraColumn={{
                       wide: true,
@@ -420,7 +425,9 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
                           <div className="flex flex-wrap items-center gap-0.5">
                             <Button
                               type="button"
-                              onClick={() => movePlayer(index, -1)}
+                              onClick={() =>
+                                reorderPlayers(player._id, selectedWatchlist.players[index - 1]._id)
+                              }
                               disabled={index === 0}
                               variant="ghost"
                               size="icon-sm"
@@ -430,7 +437,9 @@ export function WatchlistsPageView({ initialList = "" }: { initialList?: string 
                             </Button>
                             <Button
                               type="button"
-                              onClick={() => movePlayer(index, 1)}
+                              onClick={() =>
+                                reorderPlayers(player._id, selectedWatchlist.players[index + 1]._id)
+                              }
                               disabled={index === selectedWatchlist.players.length - 1}
                               variant="ghost"
                               size="icon-sm"

@@ -2,23 +2,17 @@
 
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton"
 import { useMemo, useState } from "react"
-import { PlayerPortrait } from "@/components/ui/player-portrait"
 import Link from "next/link"
 import { useSession } from "next-auth/react"
 import { OutlineIcons } from "@/components/icons/outline-icons"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { Chip } from "@/components/ui/chip"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
-import { Input } from "@/components/ui/input"
 import { LoginRequiredState } from "@/components/ui/login-required-state"
 import { PageContainer } from "@/components/ui/page-container"
 import { Panel } from "@/components/ui/panel"
 import { SectionHeader } from "@/components/ui/section-header"
-import { Select } from "@/components/ui/select"
 import { StatusState } from "@/components/ui/status-state"
 import { StatsCard } from "@/components/ui/stats-card"
-import { Text } from "@/components/ui/text"
-import { Textarea } from "@/components/ui/textarea"
 import { PlayerPicker } from "@/features/players/components/PlayerPicker"
 import { usePlayersQuery } from "@/features/players/hooks/usePlayersQuery"
 import { createRecruitmentCandidate } from "@/features/recruitment/api/recruitment-api"
@@ -29,264 +23,13 @@ import {
 import { useWatchlistsQuery } from "@/features/watchlists/hooks/useWatchlistsQuery"
 import { useToast } from "@/lib/hooks/useToast"
 import { getPipelineMetrics } from "../pipeline-metrics"
+import { PipelineBoard, stages } from "@/features/recruitment/components/PipelineBoard"
 import { RecruitmentToolsPanel } from "@/features/recruitment/components/RecruitmentToolsPanel"
-import { cn } from "@/lib/cn"
 import type {
   RecruitmentCandidateInputType,
   RecruitmentCandidateType,
-  RecruitmentPriorityType,
   RecruitmentStageType,
 } from "@/lib/types/type"
-
-const stages: Array<{ value: RecruitmentStageType; label: string; description: string }> = [
-  { value: "discovered", label: "Discovered", description: "Newly identified targets" },
-  { value: "video_review", label: "Video Review", description: "Desk & video assessment" },
-  { value: "live_scouting", label: "Live Scouting", description: "In-person observation" },
-  { value: "shortlist", label: "Shortlist", description: "Validated candidates" },
-  { value: "approval", label: "Approval", description: "Decision-maker review" },
-  { value: "negotiation", label: "Negotiation", description: "Active deal process" },
-  { value: "rejected", label: "Rejected", description: "Closed candidates" },
-]
-const priorities: RecruitmentPriorityType[] = ["low", "medium", "high", "critical"]
-const stageOptions = stages.map(({ value, label }) => ({ value, label }))
-const priorityOptions = priorities.map((value) => ({
-  value,
-  label: `${value.charAt(0).toUpperCase()}${value.slice(1)}`,
-}))
-const priorityTone: Record<RecruitmentPriorityType, "neutral" | "amber" | "rose" | "danger"> = {
-  low: "neutral",
-  medium: "amber",
-  high: "rose",
-  critical: "danger",
-}
-const dateFormatter = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" })
-
-function toDateInput(date: Date | null) {
-  if (!date) return ""
-  const safeDate = date instanceof Date ? date : new Date(date)
-  return Number.isNaN(safeDate.getTime()) ? "" : safeDate.toISOString().slice(0, 10)
-}
-
-function formatDeadline(date: Date | null) {
-  if (!date) return null
-  const safeDate = date instanceof Date ? date : new Date(date)
-  return Number.isNaN(safeDate.getTime()) ? null : dateFormatter.format(safeDate)
-}
-
-function isDeadlineOverdue(date: Date | null) {
-  if (!date) return false
-  const safeDate = date instanceof Date ? date : new Date(date)
-  return !Number.isNaN(safeDate.getTime()) && safeDate.getTime() < Date.now()
-}
-
-function candidatePayload(
-  candidate: RecruitmentCandidateType,
-  changes: Partial<RecruitmentCandidateInputType>,
-): RecruitmentCandidateInputType {
-  return {
-    playerId: candidate.playerId,
-    stage: candidate.stage,
-    priority: candidate.priority,
-    assignee: candidate.assignee,
-    deadline: candidate.deadline,
-    notes: candidate.notes,
-    ...changes,
-  }
-}
-
-function PipelineCard({
-  candidate,
-  onUpdate,
-  onDelete,
-  pending,
-}: {
-  candidate: RecruitmentCandidateType
-  onUpdate: (payload: RecruitmentCandidateInputType) => void
-  onDelete: () => void
-  pending: boolean
-}) {
-  const [assignee, setAssignee] = useState(candidate.assignee)
-  const [notes, setNotes] = useState(candidate.notes)
-  const [isEditing, setIsEditing] = useState(false)
-  const player = candidate.player
-  const deadline = formatDeadline(candidate.deadline)
-  const detailsChanged = assignee !== candidate.assignee || notes !== candidate.notes
-  return (
-    <article className="group overflow-hidden rounded-xl border border-stone-200 bg-white transition-[border-color,box-shadow,transform] hover:border-emerald-800/20 motion-reduce:transform-none">
-      <div className="p-3.5">
-        <div className="flex min-w-0 items-start gap-3">
-          {player ? (
-            <PlayerPortrait
-              image={player.image}
-              name={player.name}
-              sizes="44px"
-              className="h-11 rounded-lg border border-stone-200"
-            />
-          ) : (
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-stone-500">
-              <OutlineIcons.UserIcon className="h-5 w-5" aria-hidden="true" />
-            </div>
-          )}
-          <div className="min-w-0 flex-1">
-            {player ? (
-              <Link
-                href={`/players/${player._id}`}
-                className="block truncate font-bold text-emerald-950 hover:text-emerald-700 hover:underline focus-visible:outline-3 focus-visible:outline-[#3888fa]"
-              >
-                {player.name}
-              </Link>
-            ) : (
-              <Text as="p" variant="body" weight="bold">
-                Unavailable player
-              </Text>
-            )}
-            <Text as="p" variant="caption" tone="muted" className="truncate">
-              {player?.position || "Unknown position"} ·{" "}
-              {player?.currentClub || player?.country || "No club"}
-            </Text>
-          </div>
-          <span className="shrink-0 rounded-[5px] bg-[#e3f6eb] px-2 py-1 text-[12px] font-bold text-[#00673e] tabular-nums">
-            {player?.elo || "—"}
-            <span className="ml-1 text-[9px] font-semibold text-emerald-100">ELO</span>
-          </span>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <Chip tone={priorityTone[candidate.priority]} size="xs" className="capitalize">
-            {candidate.priority} priority
-          </Chip>
-          {candidate.assignee ? (
-            <Chip tone="neutral" size="xs">
-              {candidate.assignee}
-            </Chip>
-          ) : null}
-          {deadline ? (
-            <Chip tone={isDeadlineOverdue(candidate.deadline) ? "danger" : "neutral"} size="xs">
-              {isDeadlineOverdue(candidate.deadline) ? "Overdue" : "Due"} {deadline}
-            </Chip>
-          ) : null}
-        </div>
-
-        <div className="mt-3 grid grid-cols-[minmax(0,1fr)_7.5rem] gap-2">
-          <div className="space-y-1">
-            <label
-              htmlFor={`candidate-stage-${candidate._id}`}
-              className="block text-xs font-semibold text-emerald-950"
-            >
-              Stage
-            </label>
-            <Select
-              id={`candidate-stage-${candidate._id}`}
-              value={candidate.stage}
-              onValueChange={(value) =>
-                onUpdate(candidatePayload(candidate, { stage: value as RecruitmentStageType }))
-              }
-              disabled={pending}
-              options={stageOptions}
-              ariaLabel="Candidate stage"
-              triggerClassName="h-9 min-h-9 rounded-lg px-2 text-xs"
-            />
-          </div>
-          <div className="space-y-1">
-            <label
-              htmlFor={`candidate-priority-${candidate._id}`}
-              className="block text-xs font-semibold text-emerald-950"
-            >
-              Priority
-            </label>
-            <Select
-              id={`candidate-priority-${candidate._id}`}
-              value={candidate.priority}
-              onValueChange={(value) =>
-                onUpdate(
-                  candidatePayload(candidate, {
-                    priority: value as RecruitmentPriorityType,
-                  }),
-                )
-              }
-              disabled={pending}
-              options={priorityOptions}
-              ariaLabel="Candidate priority"
-              triggerClassName="h-9 min-h-9 rounded-lg px-2 text-xs"
-            />
-          </div>
-        </div>
-
-        {candidate.notes ? (
-          <Text as="p" variant="caption" tone="muted" className="mt-3 line-clamp-2 text-pretty">
-            {candidate.notes}
-          </Text>
-        ) : null}
-
-        <div className="mt-3 flex items-center justify-between gap-2 border-t border-stone-200 pt-3">
-          <Button
-            size="xs"
-            variant="ghost"
-            aria-expanded={isEditing}
-            onClick={() => setIsEditing((current) => !current)}
-          >
-            <OutlineIcons.AdjustmentsVerticalIcon className="h-4 w-4" aria-hidden="true" />
-            {isEditing ? "Close Details" : "Edit Details"}
-          </Button>
-          <Button size="xs" variant="ghost" onClick={onDelete}>
-            Remove
-          </Button>
-        </div>
-      </div>
-
-      {isEditing ? (
-        <div className="grid gap-3 border-t border-stone-200 bg-emerald-50/40 p-3.5">
-          <label className="space-y-1 text-xs font-semibold text-emerald-950">
-            Assignee
-            <Input
-              value={assignee}
-              onChange={(event) => setAssignee(event.target.value)}
-              placeholder="Scout name…"
-              name={`assignee-${candidate._id}`}
-              autoComplete="off"
-            />
-          </label>
-          <label className="space-y-1 text-xs font-semibold text-emerald-950">
-            Deadline
-            <Input
-              type="date"
-              value={toDateInput(candidate.deadline)}
-              onChange={(event) =>
-                onUpdate(
-                  candidatePayload(candidate, {
-                    deadline: event.target.value
-                      ? new Date(`${event.target.value}T12:00:00`)
-                      : null,
-                  }),
-                )
-              }
-              name={`deadline-${candidate._id}`}
-            />
-          </label>
-          <label className="space-y-1 text-xs font-semibold text-emerald-950">
-            Notes
-            <Textarea
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
-              placeholder="Add decision context…"
-              name={`notes-${candidate._id}`}
-              autoComplete="off"
-              rows={3}
-            />
-          </label>
-          <Button
-            size="xs"
-            fullWidth
-            disabled={pending || !detailsChanged}
-            onClick={() => onUpdate(candidatePayload(candidate, { assignee, notes }))}
-          >
-            Save Candidate Details
-          </Button>
-        </div>
-      ) : null}
-    </article>
-  )
-}
 
 export function RecruitmentWorkspacePageView() {
   const { status, data: session } = useSession()
@@ -297,6 +40,7 @@ export function RecruitmentWorkspacePageView() {
   const watchlistsQuery = useWatchlistsQuery(loggedIn)
   const mutations = useRecruitmentPipelineMutations()
   const [isPickerOpen, setIsPickerOpen] = useState(false)
+  const [pickerStage, setPickerStage] = useState(stages[0].value)
   const [candidateToDelete, setCandidateToDelete] = useState<RecruitmentCandidateType | null>(null)
   const candidates = useMemo(() => candidatesQuery.data ?? [], [candidatesQuery.data])
   const candidatePlayerIds = useMemo(
@@ -307,17 +51,29 @@ export function RecruitmentWorkspacePageView() {
     () => new Set(watchlistsQuery.data?.flatMap((watchlist) => watchlist.playerIds)),
     [watchlistsQuery.data],
   )
-  const candidatesByStage = useMemo(
-    () =>
-      new Map(
-        stages.map((stage) => [
-          stage.value,
-          candidates.filter((candidate) => candidate.stage === stage.value),
-        ]),
-      ),
-    [candidates],
-  )
   const pipelineMetrics = useMemo(() => getPipelineMetrics(candidates), [candidates])
+
+  const openPicker = (stage: RecruitmentStageType) => {
+    setPickerStage(stage)
+    setIsPickerOpen(true)
+  }
+
+  const saveCandidate = async (
+    candidate: RecruitmentCandidateType,
+    changes: Partial<RecruitmentCandidateInputType>,
+  ) => {
+    const { playerId, stage, priority, assignee, deadline, notes } = candidate
+    try {
+      await mutations.update.mutateAsync({
+        id: candidate._id,
+        payload: { playerId, stage, priority, assignee, deadline, notes, ...changes },
+      })
+      return true
+    } catch {
+      toast.error("Candidate could not be updated")
+      return false
+    }
+  }
 
   if (status === "loading")
     return (
@@ -357,7 +113,7 @@ export function RecruitmentWorkspacePageView() {
             >
               Open squad builder
             </Link>
-            <Button size="sm" onClick={() => setIsPickerOpen(true)}>
+            <Button size="sm" onClick={() => openPicker("discovered")}>
               <OutlineIcons.PlusIcon className="h-4 w-4" aria-hidden="true" />
               Add players
             </Button>
@@ -400,104 +156,27 @@ export function RecruitmentWorkspacePageView() {
         ) : null}
 
         {candidates.length ? (
-          <section aria-labelledby="pipeline-title" className="space-y-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <Text id="pipeline-title" as="h2" variant="h2" weight="extrabold">
-                  Pipeline
-                </Text>
-                <Text as="p" variant="body" tone="muted" className="mt-1">
-                  Update the stage directly on each card.
-                </Text>
-              </div>
-              <div
-                className="flex flex-wrap items-center gap-2"
-                aria-label="Pipeline status summary"
-              >
-                {stages.map((stage) => (
-                  <Chip key={stage.value} tone="neutral" size="xs">
-                    {stage.label} {candidatesByStage.get(stage.value)?.length ?? 0}
-                  </Chip>
-                ))}
-              </div>
-            </div>
-
-            <div className="pb-4">
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-4">
-                {stages.map((stage) => {
-                  const stageCandidates = candidatesByStage.get(stage.value) ?? []
-                  return (
-                    <section
-                      key={stage.value}
-                      aria-labelledby={`stage-${stage.value}`}
-                      className={cn(
-                        "min-w-0 rounded-xl border border-stone-200 bg-white p-[18px]",
-                        stage.value === "rejected" && "bg-[#f5f7f6]",
-                      )}
-                    >
-                      <div className="mb-4">
-                        <div className="flex items-center justify-between gap-2">
-                          <h3
-                            id={`stage-${stage.value}`}
-                            className="font-display text-[22px] leading-none font-bold uppercase"
-                          >
-                            {stage.label}
-                          </h3>
-                          <span className="inline-flex rounded-md bg-[#eef4f1] px-2 py-1 text-xs font-semibold text-[#485550] tabular-nums">
-                            {stageCandidates.length}
-                          </span>
-                        </div>
-                        <Text as="p" variant="caption" tone="muted">
-                          {stage.description}
-                        </Text>
-                      </div>
-                      <div className="space-y-3">
-                        {stageCandidates.map((candidate) => (
-                          <PipelineCard
-                            key={candidate._id}
-                            candidate={candidate}
-                            pending={mutations.update.isPending}
-                            onUpdate={(payload) =>
-                              mutations.update.mutate(
-                                { id: candidate._id, payload },
-                                { onError: () => toast.error("Candidate could not be updated") },
-                              )
-                            }
-                            onDelete={() => setCandidateToDelete(candidate)}
-                          />
-                        ))}
-                        {!stageCandidates.length ? (
-                          <Text
-                            as="p"
-                            variant="caption"
-                            tone="muted"
-                            className="rounded-[9px] border border-dashed border-stone-200 p-4 text-center"
-                          >
-                            No candidates
-                          </Text>
-                        ) : null}
-                      </div>
-                    </section>
-                  )
-                })}
-              </div>
-            </div>
-          </section>
+          <PipelineBoard
+            candidates={candidates}
+            onAdd={openPicker}
+            onSave={saveCandidate}
+            onRemove={setCandidateToDelete}
+          />
         ) : null}
       </RecruitmentToolsPanel>
 
       <PlayerPicker
         open={isPickerOpen}
         onOpenChange={setIsPickerOpen}
-        title="Add to recruitment"
-        description="New candidates start in Discovered."
+        title={`Add to ${stages.find((stage) => stage.value === pickerStage)?.label}`}
+        description="You can move candidates to another stage at any time."
         withPriority
         takenIds={candidatePlayerIds}
         watchlistIds={watchlistPlayerIds}
         onAdd={(playerId, priority) =>
           createRecruitmentCandidate({
             playerId,
-            stage: "discovered",
+            stage: pickerStage,
             priority,
             assignee: "",
             deadline: null,

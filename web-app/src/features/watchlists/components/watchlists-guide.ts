@@ -26,7 +26,7 @@ export const watchlistGuideSections: GuideSection[] = [
     label: "3. Prioritize",
     description: "Reorder players to keep your priority list current.",
     points: [
-      "Move players up/down to update scouting priority.",
+      "Drag players or use the arrows to update scouting priority.",
       "Use Recruit to start the recruitment process for a player.",
       "Delete board only when it is no longer needed.",
     ],
