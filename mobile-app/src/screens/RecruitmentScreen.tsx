@@ -5,10 +5,11 @@ import { useFocusEffect } from "expo-router";
 import {
   createRecruitmentCandidate,
   deleteRecruitmentCandidate,
-  getAllPlayers,
   getRecruitmentCandidates,
+  getWatchlists,
   updateRecruitmentCandidate,
 } from "@/src/apiServices";
+import PlayerPicker from "@/src/components/PlayerPicker";
 import AppSelect from "@/src/components/ui/AppSelect";
 import AppButton from "@/src/components/ui/AppButton";
 import AnimatedEntrance from "@/src/components/ui/AnimatedEntrance";
@@ -22,13 +23,12 @@ import { accentSoft, accentSoftText, numeric } from "@/src/constants/Theme";
 import { AppContext } from "@/src/context/AppContext";
 import { useAuth } from "@/src/context/AuthContext";
 import {
-  PlayerType,
   RecruitmentCandidate,
   RecruitmentCandidateInput,
   RecruitmentPriority,
   RecruitmentStage,
 } from "@/src/data/Types";
-import { runAuthorizedRequest } from "@/src/utils/runAuthorizedRequest";
+import { useAuthorizedRequest } from "@/src/utils/useAuthorizedRequest";
 import { getPlayerDisplayName } from "@/src/utils/playerDisplay";
 
 const stages: Array<{ value: RecruitmentStage; label: string }> = [
@@ -63,33 +63,26 @@ function payload(candidate: RecruitmentCandidate, changes: Partial<RecruitmentCa
 
 export default function RecruitmentScreen() {
   const { isDark } = React.useContext(AppContext);
-  const { session, isAuthenticated, isAuthReady, refreshSession } = useAuth();
+  const { session, isAuthenticated, isAuthReady } = useAuth();
   const colors = Colors[isDark ? "dark" : "light"];
   const [candidates, setCandidates] = useState<RecruitmentCandidate[]>([]);
-  const [players, setPlayers] = useState<PlayerType[]>([]);
-  const [playerId, setPlayerId] = useState("");
-  const [priority, setPriority] = useState<RecruitmentPriority>("medium");
+  const [watchlistIds, setWatchlistIds] = useState<ReadonlySet<string>>(new Set());
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
 
-  const authorized = useCallback(
-    async <T,>(request: (token: string) => Promise<T>) => {
-      if (!session) throw new Error("Login required");
-      return runAuthorizedRequest({ session, refreshSession, request });
-    },
-    [session, refreshSession],
-  );
+  const authorized = useAuthorizedRequest();
 
   const load = useCallback(async () => {
     if (!session) return;
     setLoading(true);
     try {
-      const [nextCandidates, nextPlayers] = await Promise.all([
+      const [nextCandidates, watchlists] = await Promise.all([
         authorized(getRecruitmentCandidates),
-        getAllPlayers(),
+        // Watchlists only pre-filter the picker; the pipeline works without them.
+        authorized(getWatchlists).catch(() => []),
       ]);
       setCandidates(nextCandidates);
-      setPlayers(nextPlayers);
+      setWatchlistIds(new Set(watchlists.flatMap((item) => item.playerIds ?? [])));
     } catch (error) {
       const message = error instanceof Error ? error.message : "Recruitment data could not be loaded";
       Alert.alert("Could not load", message);
@@ -101,13 +94,6 @@ export default function RecruitmentScreen() {
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
   const candidateIds = useMemo(() => new Set(candidates.map((item) => item.playerId)), [candidates]);
-  const playerOptions = useMemo(
-    () => players.filter((item) => !candidateIds.has(item._id)).map((item) => ({
-      value: item._id,
-      label: `${getPlayerDisplayName(item)} · ${item.position || "Unknown"}`,
-    })),
-    [players, candidateIds],
-  );
   const metrics = useMemo(() => ({
     active: candidates.filter((item) => item.stage !== "rejected").length,
     ready: candidates.filter((item) => ["shortlist", "approval", "negotiation"].includes(item.stage)).length,
@@ -120,18 +106,11 @@ export default function RecruitmentScreen() {
     return grouped;
   }, [candidates]);
 
-  const create = async () => {
-    if (!playerId || saving) return;
-    setSaving(true);
-    try {
-      const created = await authorized((token) => createRecruitmentCandidate(token, {
-        playerId, priority, stage: "discovered", assignee: "", deadline: null, notes: "",
-      }));
-      setCandidates((current) => [created, ...current]);
-      setPlayerId("");
-    } catch (error) {
-      Alert.alert("Could not add candidate", error instanceof Error ? error.message : "Please try again");
-    } finally { setSaving(false); }
+  const add = async (playerId: string, priority: RecruitmentPriority) => {
+    const created = await authorized((token) => createRecruitmentCandidate(token, {
+      playerId, priority, stage: "discovered", assignee: "", deadline: null, notes: "",
+    }));
+    setCandidates((current) => [created, ...current]);
   };
 
   const update = async (candidate: RecruitmentCandidate, changes: Partial<RecruitmentCandidateInput>) => {
@@ -174,11 +153,7 @@ export default function RecruitmentScreen() {
             </CardSurface>
           ))}
         </View>
-        <CardSurface>
-          <Text style={[styles.title, { color: colors.text }]}>Add target</Text>
-          <View style={styles.formRow}><AppSelect placeholder="Choose player" options={playerOptions} value={playerId} onChange={setPlayerId} /><AppSelect compact placeholder="Priority" options={priorities.map((item) => ({ value: item, label: item }))} value={priority} onChange={(value) => setPriority(value as RecruitmentPriority)} style={styles.prioritySelect} /></View>
-          <AppButton label="Add to pipeline" icon="add" size="md" loading={saving} disabled={!playerId || saving} onPress={create} style={styles.addBtn} />
-        </CardSurface>
+        <AppButton label="Add players" icon="add" size="md" onPress={() => setIsPickerOpen(true)} />
         {stages.map((stage) => {
           const items = candidatesByStage.get(stage.value) || [];
           if (!items.length) return null;
@@ -214,9 +189,18 @@ export default function RecruitmentScreen() {
             </View>
           );
         })}
-        {!candidates.length ? <CardSurface><Text style={[styles.title, { color: colors.text }]}>Pipeline is empty</Text><Text style={[styles.muted, { color: colors.notification }]}>Add your first player above to start a recruitment process.</Text></CardSurface> : null}
+        {!candidates.length ? <CardSurface><Text style={[styles.title, { color: colors.text }]}>Pipeline is empty</Text><Text style={[styles.muted, { color: colors.notification }]}>Add players to start a recruitment process.</Text></CardSurface> : null}
       </>
     </ScrollView>
+    <PlayerPicker
+      visible={isPickerOpen}
+      title="Add to recruitment"
+      withPriority
+      takenIds={candidateIds}
+      watchlistIds={watchlistIds}
+      onAdd={add}
+      onClose={() => setIsPickerOpen(false)}
+    />
   </ScreenContainer>;
 }
 
@@ -225,7 +209,7 @@ const styles = StyleSheet.create({
   metrics: { flexDirection: "row", gap: 8 }, metric: { flex: 1 },
   metricIcon: { width: 26, height: 26, borderRadius: 8, alignItems: "center", justifyContent: "center", marginBottom: 8 },
   metricValue: { fontSize: 23, fontWeight: "900", letterSpacing: -0.5 }, metricLabel: { fontSize: 10, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.6, marginTop: 2 },
-  title: { fontSize: 17, fontWeight: "800" }, muted: { fontSize: 12, lineHeight: 18, marginTop: 2 }, formRow: { flexDirection: "row", gap: 8, marginTop: 12 }, prioritySelect: { maxWidth: 120 }, addBtn: { marginTop: 10 },
+  title: { fontSize: 17, fontWeight: "800" }, muted: { fontSize: 12, lineHeight: 18, marginTop: 2 }, formRow: { flexDirection: "row", gap: 8, marginTop: 12 },
   stageSection: { gap: 8 }, stageHeading: { flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 3 },
   countChip: { minWidth: 24, alignItems: "center", borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }, count: { fontWeight: "900", fontSize: 12 },
   cardTop: { flexDirection: "row", alignItems: "flex-start", gap: 10 }, grow: { flex: 1 }, playerName: { fontSize: 15, fontWeight: "800" },
