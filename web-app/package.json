@@ -32,6 +32,7 @@
     "axios": "1.23.0",
     "next": "16.5.3",
     "next-auth": "^4.24.15",
+    "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hot-toast": "^2.6.1",
