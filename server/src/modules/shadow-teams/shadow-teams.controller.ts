@@ -1,7 +1,7 @@
 import {ObjectId} from "mongodb";
 import {AppContext} from "../../context/types";
 import {normalizePosition} from "../../scraper/position";
-import {parseCompactCurrency} from "../players/players.controller";
+import {parseCompactCurrency} from "../players/compact-currency";
 import {PLAYER_LIST_PROJECTION} from "../players/player.model";
 import {calculatePlayerSimilarity, PlayerSimilarityInput} from "../players/player-similarity";
 import {ApiError} from "../../middleware/customErrors";
