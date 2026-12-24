@@ -295,6 +295,20 @@ test("refreshing rotates the token and rejects stale, foreign and revoked ones",
   assert.equal((await refresh(second.body.refreshToken)).status, 401, "signed out");
 });
 
+test("a database outage while refreshing does not look like a revoked session", async (t) => {
+  const app = setup();
+  await app.addUser();
+  const { refreshToken } = (await app.login()).body;
+  const outage = t.mock.method(app.users, "findOne", async () => {
+    throw new Error("db down");
+  });
+
+  // Clients sign out on 401, so only a token that is really dead may answer that.
+  assert.equal((await app.post("/refresh", { refreshToken })).status, 500);
+  outage.mock.restore();
+  assert.equal((await app.post("/refresh", { refreshToken })).status, 200);
+});
+
 test("a deactivated account loses access at once", async () => {
   const app = setup();
   const user = await app.addUser();

@@ -4,7 +4,7 @@ import GoogleProvider from "next-auth/providers/google"
 import { env } from "@/env"
 import { AuthApiError, googleLogin, loginUser, revokeSession } from "@/features/auth/authApi"
 import { describeErrorForLog } from "@/lib/http/axios-errors"
-import { refreshAccessToken } from "@/features/auth/refreshAccessToken"
+import { RefreshTokenError, refreshAccessToken } from "@/features/auth/refreshAccessToken"
 import { AUTH_SESSION_ERRORS, type AuthSessionError } from "@/features/auth/auth-errors"
 
 export type { Session } from "next-auth"
@@ -194,6 +194,8 @@ const authOptions: NextAuthOptions = {
           token.error = undefined
         } catch (error) {
           console.error("Failed to refresh accessToken:", describeErrorForLog(error))
+          // Offline or during an outage the session stays, and the next request tries again.
+          if (!(error instanceof RefreshTokenError)) return token
           return {
             ...token,
             error: AUTH_SESSION_ERRORS.REFRESH_ACCESS_TOKEN_ERROR,

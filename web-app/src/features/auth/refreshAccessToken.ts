@@ -8,6 +8,9 @@ interface RefreshTokenResponse {
   expiresIn?: number
 }
 
+/** The API rejected the refresh token: the session is over. Any other error may be temporary. */
+export class RefreshTokenError extends Error {}
+
 export async function refreshAccessToken(refreshToken: string) {
   try {
     const response = await axios.post<RefreshTokenResponse>(
@@ -20,7 +23,7 @@ export async function refreshAccessToken(refreshToken: string) {
     const refreshedTokens = response.data
 
     if (response.status === 401 || !refreshedTokens?.accessToken) {
-      throw new Error("RefreshTokenError")
+      throw new RefreshTokenError("No access token returned")
     }
 
     return {
@@ -31,7 +34,7 @@ export async function refreshAccessToken(refreshToken: string) {
     }
   } catch (error: unknown) {
     if (axios.isAxiosError(error) && error.response?.status === 401) {
-      throw new Error("RefreshTokenError", { cause: error })
+      throw new RefreshTokenError("Refresh token rejected", { cause: error })
     }
 
     throw error
