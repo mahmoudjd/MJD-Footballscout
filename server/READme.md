@@ -45,6 +45,14 @@ Im Verzeichnis `server/` lädt `npm run transfermarkt:sync` die komprimierte Spi
 - Ein eindeutiger partieller Index schützt die `transfermarktId` beim gleichzeitigen Speichern. Bei älteren Datensätzen ohne Anbieter-ID prüft der Server Name und Geburtstag sowie die Nationalität, soweit vorhanden. Gespeicherte Daten bleiben bei erneuter Suche erhalten.
 - Das Docker-Image lädt standardmäßig die Spielertabelle beim Build (`INCLUDE_TRANSFERMARKT=players`). Mit `--build-arg INCLUDE_TRANSFERMARKT=true` kommen Leistungsdaten und Websites hinzu. `false` überspringt den Import beim Build. Fehlt die Datei am Standardpfad, lädt die API die Spielertabelle beim ersten Zugriff für 24 Stunden in den Arbeitsspeicher. Bei einem abweichenden Pfad muss die Datei dort vorliegen. Nutzungsrechte für öffentliche Daten- und Bildanzeige vor Veröffentlichung prüfen.
 
+### Ehemalige Spieler (Legenden)
+
+Die Transfermarkt-Tabelle beginnt mit der Saison 2012/13. Bekannte Spieler, die vorher aufgehört haben, stehen in `src/scraper/legends.json.gz`. Die Datei gehört zum Repository, der Server fragt Wikidata im Betrieb nicht ab. `npm run legends:sync` erneuert sie aus [Wikidata](https://www.wikidata.org/) (CC0) und dauert einige Minuten.
+
+- Aufgenommen werden Fußballer mit Transfermarkt-ID, die vor 1985 geboren sind und in mindestens 25 Wikipedia-Sprachen einen Artikel haben. Bei gleicher Transfermarkt-ID gilt der Eintrag aus der Transfermarkt-Tabelle.
+- Marktwert und Elo bleiben leer. Beim Durchschnittsalter zählen Legenden nicht mit.
+- Fotos stammen von Wikimedia Commons. Urheber und Lizenz stehen in `imageCredit` und müssen im Profil sichtbar bleiben.
+
 ### Offizielle Spielerwebsites
 
 Im Verzeichnis `server/` lädt `npm run websites:sync` die [offiziellen Websites aus Wikidata](https://www.wikidata.org/wiki/Property:P856) anhand der [Transfermarkt-Spieler-ID](https://www.wikidata.org/wiki/Property:P2446). Es ist kein Schlüssel erforderlich. Der Import speichert `websites.json` neben `players.csv.gz`. Eine bereits heruntergeladene Wikidata-Antwort lässt sich mit `npm run websites:sync -- /pfad/zu/websites.json` importieren. Beim Docker-Build mit `INCLUDE_TRANSFERMARKT=true` wird der Import mit ausgeführt.

@@ -22,6 +22,8 @@ export interface Attribute {
 export interface PlayerType {
   _id: string;
   transfermarktId?: string;
+  legend?: boolean;
+  imageCredit?: { text: string; url: string };
   name: string;
   title: string;
   number: number | null;

@@ -33,14 +33,14 @@ const ProfileInfo = ({ player }: Props) => {
   }, [player.website]);
 
   const currentValue = `${player.value || "-"} ${player.currency || ""}`.trim();
-  const ageValue = typeof player.age === "number" ? `${player.age} years` : "-";
+  const ageValue = player.age ? `${player.age} years` : "-";
   const weightValue = typeof player.weight === "number" ? `${player.weight} kg` : "-";
   const heightValue = typeof player.height === "number" ? `${player.height} cm` : "-";
   const bornValue = [player.born, player.birthCountry].filter(Boolean).join(" / ") || "-";
   const capsValue =
     !player.caps || player.caps === "played  /  Goals"
       ? "-"
-      : player.position.includes("Goal")
+      : !player.transfermarktId && player.position.includes("Goal")
         ? `${player.caps} conceded`
         : player.caps;
 

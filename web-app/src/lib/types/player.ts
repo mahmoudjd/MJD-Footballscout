@@ -46,6 +46,8 @@ export const ExternalRatingSchema = z.object({
 })
 
 export const PlayerSchema = z.object({
+  legend: z.boolean().optional(),
+  imageCredit: z.object({ text: z.string(), url: z.string() }).optional(),
   performance: PerformanceSchema.optional(),
   playerElo: ExternalRatingSchema.optional(),
   sportsDbId: z.string().optional(),

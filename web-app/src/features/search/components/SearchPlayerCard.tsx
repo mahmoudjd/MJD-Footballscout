@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
 import { useToast } from "@/lib/hooks/useToast"
 import { Button } from "@/components/ui/button"
+import { Chip } from "@/components/ui/chip"
 import { queryKeys } from "@/lib/react-query/query-keys"
 
 interface SearchPlayerCardProps {
@@ -65,6 +66,11 @@ export function SearchPlayerCard({ player }: SearchPlayerCardProps) {
             {player.number ? (
               <span className="ml-2 text-[13px] font-medium text-stone-500">#{player.number}</span>
             ) : null}
+            {player.legend ? (
+              <Chip tone="amber" size="xs" className="ml-2">
+                Legend
+              </Chip>
+            ) : null}
           </p>
           <p className="truncate text-[13px] text-stone-500">
             {[player.currentClub, player.country, player.age ? `${player.age} years` : null]
@@ -74,7 +80,7 @@ export function SearchPlayerCard({ player }: SearchPlayerCardProps) {
           {player.transfermarktId ? (
             <p className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-stone-500">
               <span>
-                Transfermarkt
+                {player.legend ? "Wikidata" : "Transfermarkt"}
                 {player.transfermarktLastSeason ? " · " + player.transfermarktLastSeason : ""}
               </span>
               {player.position ? <span>{player.position}</span> : null}

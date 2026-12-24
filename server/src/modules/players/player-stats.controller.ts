@@ -35,6 +35,7 @@ export async function getPlayersStats(context: AppContext) {
             position: 1,
             country: 1,
             timestamp: 1,
+            legend: 1,
         },
     }).toArray();
 
@@ -59,7 +60,7 @@ export async function getPlayersStats(context: AppContext) {
     const countryCount = new Map<string, number>();
 
     for (const player of players) {
-        if (Number.isFinite(player.age) && player.age > 0) {
+        if (!player.legend && Number.isFinite(player.age) && player.age > 0) {
             ageSum += player.age;
             ageCount += 1;
         }

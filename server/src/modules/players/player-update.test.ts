@@ -36,9 +36,13 @@ test("refresh reloads replaced files, only writes changed fields and records one
     const oldFile = process.env.TRANSFERMARKT_FILE;
     const file = join(dir, "players.csv.gz");
     process.env.TRANSFERMARKT_FILE = file;
+    const oldLegends = process.env.LEGENDS_FILE;
+    process.env.LEGENDS_FILE = join(dir, "legends.json.gz");
     t.after(async () => {
         if (oldFile === undefined) delete process.env.TRANSFERMARKT_FILE;
         else process.env.TRANSFERMARKT_FILE = oldFile;
+        if (oldLegends === undefined) delete process.env.LEGENDS_FILE;
+        else process.env.LEGENDS_FILE = oldLegends;
         await rm(dir, {recursive: true, force: true});
     });
     async function replace(club: string, value: string) {

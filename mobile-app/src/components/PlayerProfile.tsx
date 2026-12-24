@@ -246,7 +246,7 @@ export default function PlayerProfile({ player }: { player: PlayerType }) {
         {activeTab === "career" ? (
           transfers.length > 0 || titles.length > 0 || awards.length > 0 ? (
             <>
-              {transfers.length > 0 ? <Transfers transfers={transfers} /> : null}
+              {transfers.length > 0 ? <Transfers transfers={transfers} title={player.legend ? "Clubs" : undefined} /> : null}
               {titles.length > 0 ? <Titles titles={titles} /> : null}
               {awards.length > 0 ? <Awards awards={awards} /> : null}
             </>

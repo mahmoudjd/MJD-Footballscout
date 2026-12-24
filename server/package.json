@@ -6,6 +6,7 @@
   "scripts": {
     "transfermarkt:sync": "node --import tsx src/scraper/sync-transfermarkt.ts",
     "websites:sync": "node --import tsx src/scraper/sync-websites.ts",
+    "legends:sync": "node --import tsx src/scraper/sync-legends.ts",
     "performance:sync": "node --import tsx src/scraper/sync-performance.ts",
     "dev": "tsx watch src/index.ts",
     "dev:local": "DOTENV_CONFIG_PATH=.env.development.local tsx watch src/index.ts",

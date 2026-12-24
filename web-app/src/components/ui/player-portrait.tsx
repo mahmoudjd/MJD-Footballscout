@@ -1,7 +1,7 @@
 "use client"
 import Image from "next/image"
 import { useState } from "react"
-import { getPlayerImageSrc, isTransfermarktPortrait } from "@/lib/player-image"
+import { getPlayerImageSrc, isTransfermarktPortrait, isWikimediaPhoto } from "@/lib/player-image"
 import { cn } from "@/lib/cn"
 
 export function PlayerPortrait({
@@ -39,7 +39,9 @@ export function PlayerPortrait({
           fill
           sizes={sizes}
           onError={() => setFailed(src)}
-          className="object-contain object-center"
+          className={
+            isWikimediaPhoto(src) ? "object-cover object-top" : "object-contain object-center"
+          }
         />
       )}
     </span>

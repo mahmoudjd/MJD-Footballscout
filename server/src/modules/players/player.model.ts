@@ -53,7 +53,15 @@ export const ExternalRatingSchema = z.object({
     fetchedAt: z.string(),
 });
 
+/** Photos from Wikimedia Commons must name their author and licence. */
+export const ImageCreditSchema = z.object({
+    text: z.string(),
+    url: z.string().startsWith("https://commons.wikimedia.org/"),
+});
+
 export const BasePlayerSchema = z.object({
+    legend: z.boolean().optional(),
+    imageCredit: ImageCreditSchema.optional(),
     performance: PerformanceSchema.optional(),
     playerElo: ExternalRatingSchema.optional(),
     sportsDbId: z.string().regex(/^\d+$/).optional(),

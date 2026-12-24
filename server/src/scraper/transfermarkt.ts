@@ -10,6 +10,7 @@ import {officialWebsite, parseWebsites} from "./player-website";
 import {normalizePosition} from "./position";
 import {PlayerTypeSchemaWithoutID} from "../modules/players/player.model";
 import logger from "../logger/logger";
+import {legendsFile, readLegends, type Legend} from "./legends";
 
 export const catalogueSource = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/players.csv.gz";
 export const catalogueFile = () => resolve(process.env.TRANSFERMARKT_FILE || "data/transfermarkt/players.csv.gz");
@@ -47,7 +48,20 @@ function readRow(row: Record<string, string>) {
     };
 }
 
-type Entry = ReturnType<typeof readRow>;
+type Entry = ReturnType<typeof readRow> & {legend?: Legend};
+
+function legendEntry(legend: Legend): Entry {
+    const {transfermarktId, name, fullName, born, country, height, preferredFoot, position, caps} = legend;
+    return {
+        ...readRow({player_id: transfermarktId, name}),
+        ...{fullName, born, country, height, preferredFoot, position, caps, legend},
+        fullKey: searchText(fullName),
+        image: legend.image ?? "",
+    };
+}
+
+// World-famous names come first. Other former players follow the current ones.
+const isFamous = (entry: Entry) => Number((entry.legend?.popularity ?? 0) >= 60);
 
 // Only suggest spelling variants in search. Profile updates always use match().
 function spellingSuggestions(query: string, ranked: Entry[]) {
@@ -108,7 +122,7 @@ async function loadDetails(file: string) {
 }
 
 function toPlayer(entry: Entry, now: Date, details?: string) {
-    const {key, fullKey, surname, ...fields} = entry;
+    const {key, fullKey, surname, legend, ...fields} = entry;
     const today = now.toISOString().slice(0, 10);
     const born = fields.born;
     const age = born
@@ -131,6 +145,17 @@ function toPlayer(entry: Entry, now: Date, details?: string) {
         playerAttributes: [],
         timestamp: now,
     };
+    if (legend) {
+        return PlayerTypeSchemaWithoutID.parse({
+            ...base,
+            legend: true,
+            age: legend.deceased ? 0 : age,
+            status: legend.deceased ? "Deceased" : "",
+            transfers: legend.transfers,
+            awards: legend.awards,
+            imageCredit: legend.imageCredit,
+        });
+    }
     if (details) {
         try {
             const [, extra] = JSON.parse(details);
@@ -142,7 +167,11 @@ function toPlayer(entry: Entry, now: Date, details?: string) {
     return PlayerTypeSchemaWithoutID.parse(base);
 }
 
-export async function readCatalogue(file: string, stream: Readable = createReadStream(file)) {
+export async function readCatalogue(
+    file: string,
+    stream: Readable = createReadStream(file),
+    legends: Legend[] = [],
+) {
     const byId = new Map<string, Entry>();
     await pipeline(
         stream,
@@ -172,6 +201,9 @@ export async function readCatalogue(file: string, stream: Readable = createReadS
         },
     );
     if (!byId.size) throw new Error("Empty Transfermarkt catalogue");
+    for (const legend of legends) {
+        if (!byId.has(legend.transfermarktId)) byId.set(legend.transfermarktId, legendEntry(legend));
+    }
     try {
         const raw = await readFile(join(dirname(file), "websites.json"), "utf8");
         const sites = parseWebsites(JSON.parse(raw));
@@ -195,8 +227,10 @@ export async function readCatalogue(file: string, stream: Readable = createReadS
     }
     const ranked = [...byId.values()].sort(
         (a, b) =>
+            isFamous(b) - isFamous(a) ||
             Number(b.transfermarktLastSeason) - Number(a.transfermarktLastSeason) ||
             Number(b.value) - Number(a.value) ||
+            (b.legend?.popularity ?? 0) - (a.legend?.popularity ?? 0) ||
             a.name.localeCompare(b.name),
     );
 
@@ -268,14 +302,14 @@ async function downloadCatalogue(file: string) {
     // in memory. A name query is never sent to the dataset host.
     const response = await fetch(catalogueSource, {signal: AbortSignal.timeout(10000)});
     if (!response.ok || !response.body) throw new Error("Catalogue HTTP " + response.status);
-    return readCatalogue(file, Readable.from(Buffer.from(await response.arrayBuffer())));
+    return readCatalogue(file, Readable.from(Buffer.from(await response.arrayBuffer())), await readLegends());
 }
 
 // Imports replace files atomically. Check their identities before reusing the
 // in-memory index, and share one parse across concurrent requests.
 export async function getCatalogue() {
     const file = catalogueFile();
-    const paths = [file, join(dirname(file), "performance.jsonl.gz"), join(dirname(file), "websites.json")];
+    const paths = [file, join(dirname(file), "performance.jsonl.gz"), join(dirname(file), "websites.json"), legendsFile()];
     const stamps = await Promise.all(
         paths.map(async (path) => {
             try {
@@ -289,7 +323,7 @@ export async function getCatalogue() {
     const version = [file, ...stamps].join("|");
     if (cached?.version !== version || cached.expires < Date.now()) {
         const remote = stamps[0] === "missing" && file === resolve("data/transfermarkt/players.csv.gz");
-        const data = (remote ? downloadCatalogue(file) : readCatalogue(file)).catch((error: Error) => {
+        const data = (remote ? downloadCatalogue(file) : readLegends().then((legends) => readCatalogue(file, undefined, legends))).catch((error: Error) => {
             if (cached?.data === data) cached.expires = Date.now() + 60_000;
             logger.warn("Transfermarkt catalogue unavailable: " + error.message);
             return undefined;

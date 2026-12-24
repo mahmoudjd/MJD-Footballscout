@@ -269,12 +269,19 @@ export function PlayerProfilePageView({ playerId }: PlayerProfilePageViewProps) 
           {activeTab === "career" ? (
             hasCareerData ? (
               <div className="grid gap-[26px] lg:grid-cols-[minmax(0,1.9fr)_minmax(312px,1fr)]">
-                {player.transfers?.length > 0 ? <Transfers transfers={player.transfers} /> : null}
+                {player.transfers?.length > 0 ? (
+                  <Transfers
+                    transfers={player.transfers}
+                    title={player.legend ? "Clubs" : undefined}
+                  />
+                ) : null}
                 <div className="space-y-[26px]">
                   {player.transfermarktId && (
                     <p className="text-sm text-stone-600">
-                      Transfermarkt match and transfer records and selected Wikidata awards. Career
-                      records may be incomplete.
+                      {player.legend
+                        ? "Clubs and awards from Wikidata."
+                        : "Transfermarkt match and transfer records and selected Wikidata awards."}{" "}
+                      Career records may be incomplete.
                     </p>
                   )}
                   {player.titles?.length > 0 ? <Titles titles={player.titles} /> : null}
