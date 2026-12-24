@@ -14,7 +14,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "mjd.football.de",
       "usesAppleSignIn": true,
-      "buildNumber": "1",
+      "buildNumber": "2",
       "associatedDomains": [
         "applinks:mjd-football-scout.vercel.app"
       ],
@@ -25,7 +25,7 @@
           {
             "CFBundleURLSchemes": [
               "mjd-football-scout",
-              "com.googleusercontent.apps.987915428075-cch1jb13c5i0ee98dia4qgudeoni6t0n"
+              "com.googleusercontent.apps.987915428075-0e933f7ij49i7739v7plsu45ksng25j7"
             ]
           }
         ]
