@@ -107,8 +107,7 @@ export default function PrivacyPolicyPage() {
           </li>
           <li>
             <strong>On mobile:</strong> tokens are stored in the device&apos;s secure
-            keychain/keystore. Face&nbsp;ID / fingerprint unlock is handled entirely by your device;
-            we never receive biometric data.
+            keychain/keystore.
           </li>
         </ul>
         <ul>

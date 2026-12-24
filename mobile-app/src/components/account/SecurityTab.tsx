@@ -3,14 +3,12 @@ import { Alert, StyleSheet, View } from "react-native";
 import { Text } from "@/src/components/ui/Text";
 import { Ionicons } from "@expo/vector-icons";
 import AccountField from "@/src/components/account/AccountField";
-import BiometricCard from "@/src/components/account/BiometricCard";
 import SectionIntro from "@/src/components/account/SectionIntro";
 import AppButton from "@/src/components/ui/AppButton";
 import CardSurface from "@/src/components/ui/CardSurface";
 import { radius } from "@/src/constants/Theme";
 import { useAuth } from "@/src/context/AuthContext";
 import { useChangePassword } from "@/src/queries/account";
-import { canUseBiometrics } from "@/src/utils/authSessionStorage";
 import { errorMessage } from "@/src/utils/showError";
 import { useColors } from "@/src/utils/useColors";
 
@@ -26,7 +24,6 @@ export default function SecurityTab({ managedBy }: { managedBy?: string }) {
   const colors = useColors();
   const { logout } = useAuth();
   const change = useChangePassword();
-  const [hasBiometrics] = useState(canUseBiometrics);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -59,8 +56,6 @@ export default function SecurityTab({ managedBy }: { managedBy?: string }) {
 
   return (
     <>
-      {hasBiometrics ? <BiometricCard /> : null}
-
       <CardSurface style={styles.sectionCard}>
         <SectionIntro
           title="Password"

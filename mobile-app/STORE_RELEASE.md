@@ -13,8 +13,8 @@ What is wired up in the repo, and the few values only you can provide.
   - iOS Universal Links: `app.json → ios.associatedDomains = applinks:mjd-football-scout.vercel.app`
   - Android App Links: `app.json → android.intentFilters` (https, `autoVerify: true`)
   - Verification files served by the web app: `web-app/public/.well-known/apple-app-site-association` + `assetlinks.json`
-- **Secure auth storage** (Keychain/Keystore) + **opt-in biometric unlock** (Face ID / fingerprint).
-- Store config: `ios.buildNumber`, `android.versionCode`, `NSFaceIDUsageDescription`, `eas.json`.
+- **Secure auth storage** (Keychain/Keystore).
+- Store config: `ios.buildNumber`, `android.versionCode`, `eas.json`.
 
 ## 🔧 You must fill these placeholders
 

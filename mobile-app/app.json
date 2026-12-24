@@ -19,7 +19,6 @@
         "applinks:mjd-football-scout.vercel.app"
       ],
       "infoPlist": {
-        "NSFaceIDUsageDescription": "Use Face ID to unlock your MJD FootballScout account.",
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleURLTypes": [
           {
@@ -94,7 +93,7 @@
       ],
       "expo-apple-authentication",
       "expo-image",
-      "expo-secure-store",
+      ["expo-secure-store", { "faceIDPermission": false }],
       "expo-status-bar"
     ],
     "experiments": {

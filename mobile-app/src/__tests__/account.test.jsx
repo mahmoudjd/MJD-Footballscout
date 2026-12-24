@@ -13,8 +13,6 @@ jest.mock("expo-linear-gradient", () => ({ LinearGradient: ({ children }) => chi
 jest.mock("@/src/components/ui/QrCode", () => () => null);
 jest.mock("@/src/utils/useReducedMotion", () => ({ useReducedMotion: () => true }));
 jest.mock("@/src/utils/authSessionStorage", () => ({
-  canUseBiometrics: () => false,
-  isBiometricEnabled: async () => false,
   loadAuthSession: jest.fn(async () => ({
     id: "user-1",
     name: "Max",
