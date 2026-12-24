@@ -49,6 +49,11 @@ const click = async (node) => {
   await act(async () => node.click());
   await wait();
 };
+/** Waits for an element instead of a fixed time, which slow CI machines exceed. */
+const until = async (find) => {
+  for (let tries = 0; !find() && tries < 150; tries += 1) await wait();
+  return find();
+};
 /** The innermost element with exactly this text; its click reaches the button around it. */
 const byText = (label) => [...host.querySelectorAll("*")].filter((node) => node.textContent === label).pop();
 const press = (label) => click(byText(label));
@@ -172,9 +177,9 @@ test("a player can be saved to a watchlist from the profile", async () => {
     return lists[0];
   };
   await open(PlayerDetailScreen);
-  await press("Watchlist");
-  await wait(400);
-  await click([...document.querySelectorAll("*")].filter((node) => node.textContent === "Summer").pop());
+  await click(await until(() => host.querySelector('[aria-label="Watchlist"]:not([aria-disabled="true"])')));
+  await click(await until(() => [...document.querySelectorAll("*")].filter((node) => node.textContent === "Summer").pop()));
+  await until(() => sent.length);
   expect(sent).toEqual([["POST /watchlists/w1/players", { playerId: "a" }]]);
 });
 
