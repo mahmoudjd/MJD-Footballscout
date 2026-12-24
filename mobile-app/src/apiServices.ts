@@ -350,18 +350,6 @@ export async function removePlayerFromWatchlist(
   });
 }
 
-export async function updateWatchlist(
-  accessToken: string,
-  watchlistId: string,
-  input: { name: string; description?: string },
-) {
-  return requestJson<WatchlistDetails>(`/watchlists/${watchlistId}`, {
-    method: "PUT",
-    accessToken,
-    body: JSON.stringify(input),
-  });
-}
-
 export async function deleteWatchlist(accessToken: string, watchlistId: string) {
   return requestJson<void>(`/watchlists/${watchlistId}`, {
     method: "DELETE",

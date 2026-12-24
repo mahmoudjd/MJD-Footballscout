@@ -1,5 +1,4 @@
 import { connectDB } from "../config/connect";
-import axios from "axios";
 import { PlayerType } from "../modules/players/player.model";
 import { User } from "../modules/auth/user.model";
 import { AppContext, Config } from "./types";
@@ -81,15 +80,6 @@ export async function createContext({
 
   const config: Config = { ...defaultConfig, ...configOverrides };
 
-  const httpClient = axios.create({
-    baseURL: config.clientUrl,
-    timeout: 10000,
-    headers: {
-      "User-Agent": "MyApp-Agent/1.0",
-      Accept: "application/json",
-    },
-  });
-
   return {
     // @ts-ignore
     players,
@@ -110,6 +100,5 @@ export async function createContext({
     // @ts-ignore
     authSessions,
     config,
-    httpClient,
   };
 }

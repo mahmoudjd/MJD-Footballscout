@@ -54,10 +54,6 @@ export type SearchPlayerType = Omit<PlayerType, "_id"> & {
   _id?: string;
 };
 
-export type RootStackParamList = {
-  Profile: { playerId: string };
-};
-
 export type UserRole = "admin" | "user";
 
 export interface AuthSession {

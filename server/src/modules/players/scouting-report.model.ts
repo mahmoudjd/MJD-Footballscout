@@ -24,5 +24,4 @@ export const ScoutingReportSchema = z.object({
     updatedAt: z.date(),
 });
 
-export type ScoutingReportInput = z.infer<typeof ScoutingReportInputSchema>;
 export type ScoutingReport = z.infer<typeof ScoutingReportSchema>;

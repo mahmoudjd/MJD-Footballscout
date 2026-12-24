@@ -17,4 +17,3 @@ export const WatchlistInputSchema = z.object({
 });
 
 export type Watchlist = z.infer<typeof WatchlistSchema>;
-export type WatchlistInput = z.infer<typeof WatchlistInputSchema>;

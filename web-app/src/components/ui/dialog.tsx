@@ -10,16 +10,11 @@ type DialogProps = ComponentPropsWithoutRef<typeof DialogPrimitive.Root>
 type DialogContentProps = ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
   size?: "sm" | "md" | "lg"
 }
-type DialogTriggerProps = ComponentPropsWithoutRef<typeof DialogPrimitive.Trigger>
 type DialogTitleProps = ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
 type DialogDescriptionProps = ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
 
 export function Dialog(props: DialogProps) {
   return <DialogPrimitive.Root {...props} />
-}
-
-export function DialogTrigger(props: DialogTriggerProps) {
-  return <DialogPrimitive.Trigger {...props} />
 }
 
 const contentSizeClasses: Record<NonNullable<DialogContentProps["size"]>, string> = {
