@@ -19,9 +19,6 @@ export async function createContext({
   configOverrides?: Partial<Config>;
 }): Promise<AppContext> {
   const db = await connectDB(mongoURI);
-  if (!db) {
-    throw new Error("Database connection failed");
-  }
   const players = db.collection<PlayerType>("players");
   const users = db.collection<User>("users");
   const scoutingReports = db.collection<ScoutingReport>("scoutingReports");
@@ -81,23 +78,14 @@ export async function createContext({
   const config: Config = { ...defaultConfig, ...configOverrides };
 
   return {
-    // @ts-ignore
     players,
-    // @ts-ignore
     users,
-    // @ts-ignore
     scoutingReports,
-    // @ts-ignore
     playerHistories,
-    // @ts-ignore
     watchlists,
-    // @ts-ignore
     shadowTeams,
-    // @ts-ignore
     recruitmentCandidates,
-    // @ts-ignore
     recruitmentWorkspaces,
-    // @ts-ignore
     authSessions,
     config,
   };
