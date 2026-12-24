@@ -72,7 +72,7 @@ export default function CompareSelection({
           icon="git-compare"
           size="md"
           fullWidth={false}
-          style={styles.actionPrimary}
+          grow
           loading={isComparing}
           disabled={selectedIds.length < 2 || isComparing || !isDirty}
           onPress={() => onCompare(selectedIds)}
@@ -224,9 +224,6 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: spacing.sm,
     marginBottom: 10,
-  },
-  actionPrimary: {
-    flexGrow: 1,
   },
   selectPill: {
     flexDirection: "row",

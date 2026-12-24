@@ -184,7 +184,7 @@ export default function ScoutingTab({ playerId, draft, setDraft }: Props) {
                 icon="save-outline"
                 size="md"
                 fullWidth={false}
-                style={styles.actionPrimary}
+                grow
                 loading={save.isPending}
                 disabled={save.isPending}
                 onPress={submit}
@@ -314,9 +314,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: spacing.sm,
-  },
-  actionPrimary: {
-    flexGrow: 1,
   },
   reportsList: {
     marginTop: 10,

@@ -105,7 +105,7 @@ export default function OverviewTab({ profile, providerLabel, nameDraft, setName
             icon="save-outline"
             size="md"
             fullWidth={false}
-            style={styles.buttonGrow}
+            grow
             loading={rename.isPending}
             disabled={!nameIsDirty || rename.isPending}
             onPress={saveName}
@@ -210,9 +210,6 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: spacing.sm,
     marginTop: 14,
-  },
-  buttonGrow: {
-    flexGrow: 1,
   },
   factList: {
     gap: 8,
