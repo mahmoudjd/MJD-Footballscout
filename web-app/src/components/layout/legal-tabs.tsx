@@ -25,7 +25,7 @@ export function LegalTabs() {
             href={link.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "-mb-px inline-flex min-h-11 shrink-0 items-center border-b-[3px] pt-3 pb-3 text-sm font-semibold whitespace-nowrap focus-visible:outline-3 focus-visible:outline-[#3888fa]",
+              "inline-flex min-h-11 shrink-0 items-center border-b-[3px] pt-3 pb-3 text-sm font-semibold whitespace-nowrap focus-visible:outline-3 focus-visible:outline-[#3888fa]",
               active
                 ? "border-emerald-600 text-emerald-700"
                 : "border-transparent text-stone-500 hover:border-emerald-600 hover:text-emerald-700",

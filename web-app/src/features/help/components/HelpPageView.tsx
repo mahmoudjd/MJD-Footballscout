@@ -53,7 +53,7 @@ export function HelpPageView() {
           <Link
             key={item.href}
             href={item.href}
-            className="-mb-px inline-flex min-h-11 shrink-0 items-center border-b-[3px] border-transparent pt-3 pb-3 text-sm font-semibold whitespace-nowrap text-stone-500 hover:border-emerald-600 hover:text-emerald-700 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
+            className="inline-flex min-h-11 shrink-0 items-center border-b-[3px] border-transparent pt-3 pb-3 text-sm font-semibold whitespace-nowrap text-stone-500 hover:border-emerald-600 hover:text-emerald-700 focus-visible:outline-3 focus-visible:outline-[#3888fa]"
           >
             {item.title}
           </Link>
