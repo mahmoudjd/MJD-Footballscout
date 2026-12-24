@@ -32,6 +32,8 @@ What is wired up in the repo, and the few values only you can provide.
    replace `[DEIN VOLLSTÄNDIGER NAME]`, `[STRASSE HAUSNUMMER]`, `[PLZ ORT]` with your real
    **ladungsfähige Anschrift** (physical address — no P.O. box). Optional: `phone`, `vatId`.
 
+5. **Sign in with Apple** → create the key and set the `APPLE_*` server variables, see [README](README.md#sign-in-with-apple).
+
 ## 📋 Store console (account-side, not code)
 
 - **Privacy policy URL:** `https://mjd-football-scout.vercel.app/privacy` (both stores)

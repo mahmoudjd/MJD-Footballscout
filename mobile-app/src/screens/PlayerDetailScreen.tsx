@@ -1,25 +1,22 @@
 import { Stack, router, useLocalSearchParams, useNavigation } from "expo-router";
-import { Text, Pressable } from "react-native";
-import { useCallback, useContext, useEffect, useMemo } from "react";
+import { Text } from "@/src/components/ui/Text";
+import { useEffect, useMemo } from "react";
 import PlayerProfile from "@/src/components/PlayerProfile";
-import Colors from "@/src/constants/Colors";
-import { AppContext } from "@/src/context/AppContext";
+import IconButton from "@/src/components/ui/IconButton";
+import { useColors } from "@/src/utils/useColors";
 import { usePlayer } from "@/src/queries/players";
 import { useAuth } from "@/src/context/AuthContext";
 import LoadingState from "@/src/components/ui/LoadingState";
 import AuthRequiredState from "@/src/components/ui/AuthRequiredState";
 import { errorMessage } from "@/src/utils/showError";
 import { SafeAreaView } from "react-native-safe-area-context";
-import AppBackground from "@/src/components/ui/AppBackground";
-import { getPlayerDisplayName } from "@/src/utils/playerDisplay";
-import { Ionicons } from "@expo/vector-icons";
 import { useTabSegment } from "@/src/utils/usePlayerHref";
 
 const ProfileScreen = () => {
   const { _id, id } = useLocalSearchParams<{ _id?: string | string[]; id?: string | string[] }>();
-  const { isDark } = useContext(AppContext);
+  const colors = useColors();
   const navigation = useNavigation();
-  // The tab this profile was opened in ("(home)" | "search" | "playerList").
+  // The tab this profile was opened in.
   // Everything that returns from this screen must stay in that tab.
   const tab = useTabSegment();
   const tabRoot = `/${tab}`;
@@ -39,19 +36,9 @@ const ProfileScreen = () => {
 
   const query = usePlayer(resolvedPlayerId);
   const player = query.data;
-  const colorKey = isDark ? "dark" : "light";
 
-  const handleBack = useCallback(() => {
-    // Normal case: pop within this tab's stack (profile -> list, or similar
-    // player -> previous player). When there is no back entry — e.g. login
-    // replaced this screen in via loginCallback — fall back to THIS tab's list,
-    // never a hardcoded other tab.
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-      return;
-    }
-    router.replace(tabRoot as never);
-  }, [navigation, tabRoot]);
+  // No way back, e.g. after signing in: go to THIS tab's list, never to another tab.
+  const leave = () => router.replace(tabRoot as never);
 
   useEffect(() => {
     if (isAuthReady && !isAuthenticated) {
@@ -78,12 +65,10 @@ const ProfileScreen = () => {
     <>
       <Stack.Screen
         options={{
-          title: player ? getPlayerDisplayName(player) : "Profile",
-          headerLeft: () => (
-            <Pressable onPress={handleBack} style={{ paddingHorizontal: 4 }}>
-              <Ionicons name="chevron-back" size={24} color={Colors[colorKey].text} />
-            </Pressable>
-          ),
+          // iOS and Android draw their own back button as soon as there is a way back.
+          headerLeft: navigation.canGoBack()
+            ? undefined
+            : () => <IconButton icon="chevron-back" accessibilityLabel="Go back" onPress={leave} />,
         }}
       />
       {player ? (
@@ -94,14 +79,13 @@ const ProfileScreen = () => {
         <SafeAreaView
           edges={["left", "right", "bottom"]}
           style={{
-            backgroundColor: Colors[colorKey].background,
+            backgroundColor: colors.background,
             flex: 1,
             justifyContent: "center",
             alignItems: "center",
           }}
         >
-          <AppBackground />
-          <Text style={{ color: "red" }}>
+          <Text style={{ color: colors.danger }}>
             {resolvedPlayerId ? errorMessage(query.error) : "Missing player id"}
           </Text>
         </SafeAreaView>

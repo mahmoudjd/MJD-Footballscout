@@ -24,9 +24,9 @@ export async function changeAccountPassword(
   });
 }
 
-export async function deactivateAccount(
+export async function deleteAccount(
   accessToken: string,
-  input: { password?: string; reason?: string },
+  input: { password?: string },
 ) {
   return requestJson<{ message: string }>("/auth/me", {
     method: "DELETE",

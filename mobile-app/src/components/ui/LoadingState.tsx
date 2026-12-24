@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import ScreenContainer from "./ScreenContainer";
 import Skeleton, { SkeletonGroup } from "./Skeleton";
 
@@ -14,7 +14,7 @@ type Props = {
 function Row({ avatar }: { avatar: boolean }) {
   return (
     <View style={styles.row}>
-      {avatar && <Skeleton height={46} width={46} radius={12} />}
+      {avatar && <Skeleton height={46} width={46} radius={8} />}
       <View style={styles.copy}>
         <Skeleton height={14} width="72%" />
         <Skeleton height={11} width="46%" />
@@ -28,7 +28,7 @@ function Placeholders({ layout = "players", rows = 4 }: Omit<Props, "label">) {
   if (layout === "squad") {
     return (
       <>
-        <Skeleton height={48} radius={14} />
+        <Skeleton height={48} radius={12} />
         <View style={styles.pitch}>
           {[3, 3, 4, 1].map((count, index) => (
             <View style={styles.line} key={index}>
@@ -45,10 +45,10 @@ function Placeholders({ layout = "players", rows = 4 }: Omit<Props, "label">) {
         {Array.from({ length: rows }, (_, i) => (
           <View style={styles.field} key={i}>
             <Skeleton width="34%" height={13} />
-            <Skeleton height={50} radius={15} />
+            <Skeleton height={50} radius={9} />
           </View>
         ))}
-        <Skeleton height={46} radius={15} />
+        <Skeleton height={46} radius={9} />
       </>
     );
   }
@@ -56,7 +56,7 @@ function Placeholders({ layout = "players", rows = 4 }: Omit<Props, "label">) {
     <>
       {layout === "profile" && (
         <View style={styles.row}>
-          <Skeleton height={102} width={88} radius={18} />
+          <Skeleton height={102} width={88} radius={12} />
           <View style={styles.copy}>
             <Skeleton height={24} width="90%" />
             <Skeleton height={14} width="60%" />
@@ -66,7 +66,7 @@ function Placeholders({ layout = "players", rows = 4 }: Omit<Props, "label">) {
       )}
       {(layout === "summary" || layout === "profile") && (
         <View style={styles.row}>
-          {[0, 1, 2].map(key => <View style={styles.copy} key={key}><Skeleton height={76} radius={14} /></View>)}
+          {[0, 1, 2].map(key => <View style={styles.copy} key={key}><Skeleton height={76} radius={12} /></View>)}
         </View>
       )}
       {Array.from({ length: rows }, (_, i) => <Row key={i} avatar={layout === "players" || layout === "summary"} />)}
@@ -85,7 +85,13 @@ export function LoadingSection({ label, layout, rows }: Props) {
 
 export default function LoadingState({ withTopInset = false, label, layout, rows }: Props & { withTopInset?: boolean }) {
   return (
-    <ScreenContainer withTopInset={withTopInset} style={styles.container}>
+    <ScreenContainer edgeToEdge withTopInset={withTopInset}>
+      {/* A scroll view, because iOS moves its content below the native header. */}
+      <ScrollView
+        scrollEnabled={false}
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={styles.container}
+      >
       <View accessible accessibilityRole="progressbar" aria-busy={true}
         accessibilityLabel={label} style={[styles.section, layout === "auth" && styles.auth]}>
         <SkeletonGroup>
@@ -94,12 +100,13 @@ export default function LoadingState({ withTopInset = false, label, layout, rows
           <Placeholders layout={layout} rows={rows} />
         </SkeletonGroup>
       </View>
+      </ScrollView>
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: 16, overflow: "hidden" },
+  container: { flexGrow: 1, paddingHorizontal: 16 },
   auth: { maxWidth: 480, alignSelf: "center", marginVertical: "auto" },
   section: { width: "100%", gap: 16, paddingTop: 10 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 5 },

@@ -1,18 +1,18 @@
-import React, { useContext, useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import React, { useState } from "react";
+import { Alert, StyleSheet, View } from "react-native";
+import { Text } from "@/src/components/ui/Text";
 import { Ionicons } from "@expo/vector-icons";
 import AccountField from "@/src/components/account/AccountField";
 import BiometricCard from "@/src/components/account/BiometricCard";
 import SectionIntro from "@/src/components/account/SectionIntro";
 import AppButton from "@/src/components/ui/AppButton";
 import CardSurface from "@/src/components/ui/CardSurface";
-import Colors from "@/src/constants/Colors";
 import { radius } from "@/src/constants/Theme";
-import { AppContext } from "@/src/context/AppContext";
 import { useAuth } from "@/src/context/AuthContext";
 import { useChangePassword } from "@/src/queries/account";
 import { canUseBiometrics } from "@/src/utils/authSessionStorage";
 import { errorMessage } from "@/src/utils/showError";
+import { useColors } from "@/src/utils/useColors";
 
 function getPasswordScore(password: string) {
   return (
@@ -22,9 +22,8 @@ function getPasswordScore(password: string) {
   );
 }
 
-export default function SecurityTab({ isGoogle }: { isGoogle: boolean }) {
-  const { isDark } = useContext(AppContext);
-  const colors = Colors[isDark ? "dark" : "light"];
+export default function SecurityTab({ managedBy }: { managedBy?: string }) {
+  const colors = useColors();
   const { logout } = useAuth();
   const change = useChangePassword();
   const [hasBiometrics] = useState(canUseBiometrics);
@@ -64,15 +63,14 @@ export default function SecurityTab({ isGoogle }: { isGoogle: boolean }) {
 
       <CardSurface style={styles.sectionCard}>
         <SectionIntro
-          icon="shield-checkmark-outline"
-          title="Password & Security"
+          title="Password"
           subtitle="A password change signs out every active session."
         />
 
-        {isGoogle ? (
+        {managedBy ? (
           <Text style={[styles.mutedBox, { color: colors.notification, backgroundColor: colors.surfaceSoft }]}>
-            Your password is managed by Google. Open your Google Account settings to update it — your MJD
-            profile stays connected automatically.
+            Your password is managed by {managedBy}. Open your {managedBy} Account settings to update it — your
+            MJD profile stays connected automatically.
           </Text>
         ) : (
           <>
@@ -108,9 +106,7 @@ export default function SecurityTab({ isGoogle }: { isGoogle: boolean }) {
                     {
                       backgroundColor:
                         score >= step
-                          ? score === 3
-                            ? "#16a34a"
-                            : "#84cc16"
+                          ? colors.tint
                           : colors.surfaceSoft,
                     },
                   ]}
@@ -118,7 +114,7 @@ export default function SecurityTab({ isGoogle }: { isGoogle: boolean }) {
               ))}
             </View>
             <Text style={[styles.fieldHint, { color: colors.notification }]}>
-              Password strength: <Text style={{ fontWeight: "800", color: colors.text }}>{strengthLabel}</Text>
+              Password strength: <Text style={{ fontWeight: "600", color: colors.text }}>{strengthLabel}</Text>
             </Text>
             <AccountField
               label="Confirm new password"
@@ -133,7 +129,7 @@ export default function SecurityTab({ isGoogle }: { isGoogle: boolean }) {
               autoComplete="new-password"
             />
             {error ? (
-              <Text style={[styles.errorText, { color: "#ef4444" }]}>{error}</Text>
+              <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text>
             ) : null}
             <AppButton
               label="Change password & sign out"
@@ -149,7 +145,7 @@ export default function SecurityTab({ isGoogle }: { isGoogle: boolean }) {
       </CardSurface>
 
       <CardSurface style={styles.sectionCard}>
-        <SectionIntro icon="checkmark-done-outline" title="Security Checklist" />
+        <SectionIntro title="Security checklist" />
         {[
           { title: "Unique password", body: "Do not reuse a password from another account." },
           { title: "Sessions reset", body: "A password change signs out every active session." },
@@ -157,9 +153,9 @@ export default function SecurityTab({ isGoogle }: { isGoogle: boolean }) {
         ].map((point) => (
           <View
             key={point.title}
-            style={[styles.checkRow, { borderColor: colors.border, backgroundColor: colors.background }]}
+            style={styles.checkRow}
           >
-            <Ionicons name="checkmark-circle" size={17} color={isDark ? "#34d399" : "#047857"} />
+            <Ionicons name="checkmark-circle" size={17} color={colors.tint} />
             <View style={styles.factText}>
               <Text style={[styles.toggleTitle, { color: colors.text }]}>{point.title}</Text>
               <Text style={[styles.toggleSubtitle, { color: colors.notification }]}>{point.body}</Text>
@@ -173,7 +169,7 @@ export default function SecurityTab({ isGoogle }: { isGoogle: boolean }) {
 
 const styles = StyleSheet.create({
   sectionCard: {
-    gap: 10,
+    gap: 14,
   },
   fieldHint: {
     marginTop: 6,
@@ -189,7 +185,7 @@ const styles = StyleSheet.create({
   },
   toggleTitle: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "600",
   },
   toggleSubtitle: {
     marginTop: 2,
@@ -217,10 +213,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 10,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
   },
   errorText: {
     marginTop: 8,

@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Animated, DimensionValue, LayoutChangeEvent, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import Colors from "@/src/constants/Colors";
 import { AppContext } from "@/src/context/AppContext";
 import { useReducedMotion } from "@/src/utils/useReducedMotion";
 
@@ -38,11 +39,11 @@ export default function Skeleton(props: Props) {
   return <Block {...props} />;
 }
 
-function Block({ height, width = "100%", radius = 10, style }: Props) {
+function Block({ height, width = "100%", radius = 9, style }: Props) {
   const { isDark } = useContext(AppContext);
   const x = useContext(Shimmer);
   const [w, setW] = useState(0);
-  const base = isDark ? "#242e26" : "#e5ebe4";
+  const base = Colors[isDark ? "dark" : "light"].track;
   const highlight = isDark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.65)";
   const onLayout = (e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width);
 

@@ -137,20 +137,19 @@ test("recovery codes stay visible after switching tabs until they are confirmed"
   expect(text()).toContain("MFA is active.");
 });
 
-test("the account is only deactivated after confirming", async () => {
+test("the account is only deleted after confirming", async () => {
   await press("Account");
-  await press("Deactivate my account");
+  await press("Delete my account");
   expect(text()).toContain("Enter your current password before");
   expect(Alert.alert).not.toHaveBeenCalled();
 
   await type("Confirm with your password", "password");
-  await type("Tell us why you are leaving", " bye ");
-  await press("Deactivate my account");
+  await press("Delete my account");
   await chooseInAlert("Cancel");
   expect(sent).toEqual([]);
 
-  await chooseInAlert("Deactivate");
-  expect(sent[0]).toEqual(["DELETE /auth/me", { password: "password", reason: "bye" }]);
+  await chooseInAlert("Delete");
+  expect(sent[0]).toEqual(["DELETE /auth/me", { password: "password" }]);
   expect(saveAuthSession).toHaveBeenLastCalledWith(null);
 });
 

@@ -1,17 +1,19 @@
-import React, { useContext } from "react";
-import { Alert, StyleSheet, Switch, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import React from "react";
+import { Alert, StyleSheet, View } from "react-native";
+import { Text } from "@/src/components/ui/Text";
 import AccountField from "@/src/components/account/AccountField";
 import MfaCard from "@/src/components/account/MfaCard";
 import SectionIntro from "@/src/components/account/SectionIntro";
 import AppButton from "@/src/components/ui/AppButton";
 import CardSurface from "@/src/components/ui/CardSurface";
-import Colors from "@/src/constants/Colors";
-import { accentSoft, accentSoftText, radius, spacing } from "@/src/constants/Theme";
-import { AppContext } from "@/src/context/AppContext";
+import ListRow from "@/src/components/ui/ListRow";
+import SwitchRow from "@/src/components/ui/SwitchRow";
+import { spacing, typography } from "@/src/constants/Theme";
 import type { AccountProfile } from "@/src/data/Types";
 import { useRename, useSetEmailPreference, type EmailPreference } from "@/src/queries/account";
 import { showError } from "@/src/utils/showError";
+import { managedByProvider } from "@/src/utils/managedBy";
+import { useColors } from "@/src/utils/useColors";
 
 function formatMemberSince(value?: string) {
   if (!value) return "—";
@@ -29,8 +31,8 @@ type Props = {
 };
 
 export default function OverviewTab({ profile, providerLabel, nameDraft, setNameDraft }: Props) {
-  const { isDark } = useContext(AppContext);
-  const colors = Colors[isDark ? "dark" : "light"];
+  const colors = useColors();
+  const managedBy = managedByProvider(profile.authProvider);
   const rename = useRename();
   const setPreference = useSetEmailPreference();
   const name = nameDraft ?? profile.name;
@@ -56,28 +58,18 @@ export default function OverviewTab({ profile, providerLabel, nameDraft, setName
       { onError: () => Alert.alert("Error", "Email preferences could not be updated.") },
     );
 
-  const facts: Array<{
-    icon: React.ComponentProps<typeof Ionicons>["name"];
-    label: string;
-    value: string;
-  }> = [
-    { icon: "id-card-outline", label: "Role", value: profile.role },
-    { icon: "lock-closed-outline", label: "Sign-in", value: providerLabel },
-    { icon: "calendar-outline", label: "Member since", value: formatMemberSince(profile.createdAt) },
-    {
-      icon: "mail-outline",
-      label: "Email status",
-      value: profile.emailVerified ? "Verified" : "Verification required",
-    },
+  const facts = [
+    { label: "Role", value: profile.role },
+    { label: "Sign-in", value: providerLabel },
+    { label: "Member since", value: formatMemberSince(profile.createdAt) },
+    { label: "Email status", value: profile.emailVerified ? "Verified" : "Verification required" },
   ];
 
   return (
     <>
-      {/* Personal information */}
       <CardSurface style={styles.sectionCard}>
         <SectionIntro
-          icon="person-circle-outline"
-          title="Personal Information"
+          title="Personal information"
           subtitle="Control the identity displayed throughout your scouting workspace."
         />
 
@@ -94,10 +86,10 @@ export default function OverviewTab({ profile, providerLabel, nameDraft, setName
           spaced
           value={profile.email}
           editable={false}
-          style={[styles.inputDisabled, { color: colors.notification, backgroundColor: colors.surfaceSoft }]}
+          style={{ color: colors.notification }}
         />
-        <Text style={[styles.fieldHint, { color: colors.notification }]}>
-          Your sign-in provider manages this email address.
+        <Text style={[typography.small, { color: colors.notification }]}>
+          {managedBy ? `${managedBy} manages this email address.` : "This email address can't be changed here."}
         </Text>
         <View style={styles.buttonRow}>
           <AppButton
@@ -122,71 +114,34 @@ export default function OverviewTab({ profile, providerLabel, nameDraft, setName
         </View>
       </CardSurface>
 
-      {/* Account snapshot */}
-      <CardSurface style={styles.sectionCard}>
-        <SectionIntro
-          icon="sparkles-outline"
-          title="Account Snapshot"
-          subtitle="Your membership and sign-in details."
-        />
-        <View style={styles.factList}>
-          {facts.map((fact) => (
-            <View
-              key={fact.label}
-              style={[styles.factRow, { borderColor: colors.border, backgroundColor: colors.background }]}
-            >
-              <View style={[styles.factIcon, { backgroundColor: accentSoft(isDark) }]}>
-                <Ionicons name={fact.icon} size={15} color={accentSoftText(isDark)} />
-              </View>
-              <View style={styles.factText}>
-                <Text style={[styles.factLabel, { color: colors.notification }]}>{fact.label}</Text>
-                <Text style={[styles.factValue, { color: colors.text }]} numberOfLines={1}>
-                  {fact.value}
-                </Text>
-              </View>
-            </View>
-          ))}
-        </View>
-      </CardSurface>
+      <View>
+        <SectionIntro title="Account" />
+        {facts.map((fact, index) => (
+          <ListRow key={fact.label} thin last={index === facts.length - 1}>
+            <Text style={[styles.grow, { color: colors.notification }]}>{fact.label}</Text>
+            <Text style={[typography.label, styles.factValue, { color: colors.text }]}>{fact.value}</Text>
+          </ListRow>
+        ))}
+      </View>
 
-      {/* Email notifications */}
-      <CardSurface style={styles.sectionCard}>
-        <SectionIntro
-          icon="notifications-outline"
-          title="Email Notifications"
-          subtitle="Control important account and security alerts."
+      <View>
+        <SectionIntro title="Emails" />
+        <SwitchRow
+          title="Account & security emails"
+          subtitle="Alerts for password changes, MFA changes and other sensitive actions."
+          value={profile.securityEmailsEnabled}
+          disabled={setPreference.isPending}
+          onValueChange={(value) => togglePreference("securityEmailsEnabled", value)}
         />
-        <View style={[styles.toggleRow, { borderColor: colors.border, backgroundColor: colors.background }]}>
-          <View style={styles.toggleText}>
-            <Text style={[styles.toggleTitle, { color: colors.text }]}>Account & security emails</Text>
-            <Text style={[styles.toggleSubtitle, { color: colors.notification }]}>
-              Alerts for password changes, MFA changes and other sensitive actions.
-            </Text>
-          </View>
-          <Switch
-            value={profile.securityEmailsEnabled}
-            disabled={setPreference.isPending}
-            onValueChange={(value) => togglePreference("securityEmailsEnabled", value)}
-            trackColor={{ false: "#94a3b8", true: colors.tint }}
-            thumbColor="#f8fafc"
-          />
-        </View>
-        <View style={[styles.toggleRow, { borderColor: colors.border, backgroundColor: colors.background }]}>
-          <View style={styles.toggleText}>
-            <Text style={[styles.toggleTitle, { color: colors.text }]}>Getting-started emails</Text>
-            <Text style={[styles.toggleSubtitle, { color: colors.notification }]}>
-              Two short guides about watchlists and recruitment planning.
-            </Text>
-          </View>
-          <Switch
-            value={profile.onboardingEmailsEnabled}
-            disabled={setPreference.isPending}
-            onValueChange={(value) => togglePreference("onboardingEmailsEnabled", value)}
-            trackColor={{ false: "#94a3b8", true: colors.tint }}
-            thumbColor="#f8fafc"
-          />
-        </View>
-      </CardSurface>
+        <SwitchRow
+          last
+          title="Getting-started emails"
+          subtitle="Two short guides about watchlists and recruitment planning."
+          value={profile.onboardingEmailsEnabled}
+          disabled={setPreference.isPending}
+          onValueChange={(value) => togglePreference("onboardingEmailsEnabled", value)}
+        />
+      </View>
 
       <MfaCard profile={profile} />
     </>
@@ -194,78 +149,8 @@ export default function OverviewTab({ profile, providerLabel, nameDraft, setName
 }
 
 const styles = StyleSheet.create({
-  sectionCard: {
-    gap: 10,
-  },
-  fieldHint: {
-    marginTop: 6,
-    fontSize: 12,
-    lineHeight: 16,
-  },
-  inputDisabled: {
-    opacity: 0.85,
-  },
-  buttonRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-    marginTop: 14,
-  },
-  factList: {
-    gap: 8,
-  },
-  factRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: 11,
-    paddingVertical: 10,
-  },
-  factIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  factText: {
-    flex: 1,
-    minWidth: 0,
-  },
-  factLabel: {
-    fontSize: 10,
-    fontWeight: "800",
-    textTransform: "uppercase",
-    letterSpacing: 0.6,
-  },
-  factValue: {
-    marginTop: 2,
-    fontSize: 14,
-    fontWeight: "800",
-    textTransform: "capitalize",
-  },
-  toggleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-  },
-  toggleText: {
-    flex: 1,
-    minWidth: 0,
-  },
-  toggleTitle: {
-    fontSize: 14,
-    fontWeight: "800",
-  },
-  toggleSubtitle: {
-    marginTop: 2,
-    fontSize: 12,
-    lineHeight: 16,
-  },
+  sectionCard: { gap: 14 },
+  buttonRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  grow: { flex: 1 },
+  factValue: { textTransform: "capitalize" },
 });

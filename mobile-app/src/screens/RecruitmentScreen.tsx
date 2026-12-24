@@ -1,19 +1,21 @@
 import React, { useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "@/src/components/ui/Text";
 import PlayerPicker from "@/src/components/PlayerPicker";
 import AppSelect from "@/src/components/ui/AppSelect";
 import AppButton from "@/src/components/ui/AppButton";
-import AnimatedEntrance from "@/src/components/ui/AnimatedEntrance";
 import AuthRequiredState from "@/src/components/ui/AuthRequiredState";
 import CardSurface from "@/src/components/ui/CardSurface";
 import LoadError from "@/src/components/ui/LoadError";
 import LoadingState from "@/src/components/ui/LoadingState";
-import PageHeaderCard from "@/src/components/ui/PageHeaderCard";
+import Badge, { type BadgeTone } from "@/src/components/ui/Badge";
+import IconButton from "@/src/components/ui/IconButton";
+import ScreenHeader from "@/src/components/nav/ScreenHeader";
+import Portrait from "@/src/components/ui/Portrait";
+import StatBand from "@/src/components/ui/StatBand";
+import UnderlineTabs from "@/src/components/ui/UnderlineTabs";
 import ScreenContainer from "@/src/components/ui/ScreenContainer";
-import Colors from "@/src/constants/Colors";
-import { accentSoft, accentSoftText, numeric } from "@/src/constants/Theme";
-import { AppContext } from "@/src/context/AppContext";
+import { spacing, typography } from "@/src/constants/Theme";
 import { useAuth } from "@/src/context/AuthContext";
 import {
   RecruitmentCandidate,
@@ -26,7 +28,8 @@ import { useCandidateMutations, useCandidates } from "@/src/queries/recruitment"
 import { useRefreshOnFocus } from "@/src/queries/useRefreshOnFocus";
 import { useWatchlists } from "@/src/queries/watchlists";
 import { showError } from "@/src/utils/showError";
-import { getPlayerDisplayName } from "@/src/utils/playerDisplay";
+import { getPlayerDisplayName, positionCode } from "@/src/utils/playerDisplay";
+import { useColors } from "@/src/utils/useColors";
 
 const stages: Array<{ value: RecruitmentStage; label: string }> = [
   { value: "discovered", label: "Discovered" },
@@ -39,12 +42,19 @@ const stages: Array<{ value: RecruitmentStage; label: string }> = [
 ];
 const priorities: RecruitmentPriority[] = ["low", "medium", "high", "critical"];
 
-const PRIORITY_TONE: Record<RecruitmentPriority, { fg: string; soft: string }> = {
-  low: { fg: "#64748b", soft: "rgba(100,116,139,0.14)" },
-  medium: { fg: "#0ea5e9", soft: "rgba(14,165,233,0.14)" },
-  high: { fg: "#f59e0b", soft: "rgba(245,158,11,0.16)" },
-  critical: { fg: "#f43f5e", soft: "rgba(244,63,94,0.14)" },
+const PRIORITY_TONE: Record<RecruitmentPriority, BadgeTone> = {
+  low: "muted",
+  medium: "muted",
+  high: "amber",
+  critical: "danger",
 };
+const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+
+/** The next step in the pipeline; "rejected" is not one. */
+function nextStage(stage: RecruitmentStage) {
+  const next = stages[stages.findIndex((item) => item.value === stage) + 1];
+  return next?.value === "rejected" ? undefined : next;
+}
 
 function payload(candidate: RecruitmentCandidate, changes: Partial<RecruitmentCandidateInput>) {
   return {
@@ -59,13 +69,13 @@ function payload(candidate: RecruitmentCandidate, changes: Partial<RecruitmentCa
 }
 
 export default function RecruitmentScreen() {
-  const { isDark } = React.useContext(AppContext);
   const { isAuthenticated, isAuthReady } = useAuth();
-  const colors = Colors[isDark ? "dark" : "light"];
+  const colors = useColors();
   const candidatesQuery = useCandidates();
   // Watchlists only pre-filter the picker; the pipeline works without them.
   const { data: watchlists } = useWatchlists();
   const mutations = useCandidateMutations();
+  const [chosenStage, setChosenStage] = useState<RecruitmentStage | null>(null);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   useRefreshOnFocus(queryKeys.candidates);
 
@@ -87,16 +97,24 @@ export default function RecruitmentScreen() {
     return grouped;
   }, [candidates]);
 
+  // Opens the first stage with candidates until one is chosen.
+  const stage =
+    chosenStage ?? stages.find(({ value }) => candidatesByStage.get(value)?.length)?.value ?? "discovered";
+  const shown = candidatesByStage.get(stage) ?? [];
+
   const add = (playerId: string, priority: RecruitmentPriority) =>
     mutations.create.mutateAsync({
       playerId, priority, stage: "discovered", assignee: "", deadline: null, notes: "",
     });
 
-  const update = (candidate: RecruitmentCandidate, changes: Partial<RecruitmentCandidateInput>) =>
+  const update = (candidate: RecruitmentCandidate, changes: Partial<RecruitmentCandidateInput>) => {
+    // Stay here, also when the last candidate leaves this stage.
+    setChosenStage(stage);
     mutations.update.mutate(
       { id: candidate._id, input: payload(candidate, changes) },
       { onError: (error) => showError("Could not update", error) },
     );
+  };
 
   const remove = (candidate: RecruitmentCandidate) => Alert.alert(
     "Remove candidate?",
@@ -117,86 +135,110 @@ export default function RecruitmentScreen() {
   if (!isAuthReady || candidatesQuery.isLoading) return <LoadingState withTopInset layout="summary" label="Loading recruitment" />;
   if (!isAuthenticated) return <AuthRequiredState withTopInset callbackUrl="/account/recruitment" message="Sign in to manage your recruitment pipeline." />;
 
-  return <ScreenContainer edgeToEdge style={styles.screen}>
-    <ScrollView contentInsetAdjustmentBehavior="automatic" style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <PageHeaderCard icon="briefcase-outline" title="Recruitment" subtitle="Move scouting targets from discovery to negotiation." />
-      <>
-        <View style={styles.metrics}>
-          {[
-            { key: "active", label: "Active", value: metrics.active, icon: "pulse" as const, fg: "#0ea5e9", soft: "rgba(14,165,233,0.14)" },
-            { key: "ready", label: "Ready", value: metrics.ready, icon: "checkmark-circle" as const, fg: "#10b981", soft: "rgba(16,185,129,0.14)" },
-            { key: "critical", label: "Critical", value: metrics.critical, icon: "flame" as const, fg: "#f43f5e", soft: "rgba(244,63,94,0.14)" },
-          ].map((m) => (
-            <CardSurface key={m.key} style={styles.metric} padding={12} radius={16}>
-              <View style={[styles.metricIcon, { backgroundColor: m.soft }]}>
-                <Ionicons name={m.icon} size={14} color={m.fg} />
-              </View>
-              <Text style={[styles.metricValue, numeric, { color: colors.text }]}>{m.value}</Text>
-              <Text style={[styles.metricLabel, { color: colors.notification }]}>{m.label}</Text>
-            </CardSurface>
-          ))}
-        </View>
-        <AppButton label="Add players" icon="add" size="md" onPress={() => setIsPickerOpen(true)} />
-        {stages.map((stage) => {
-          const items = candidatesByStage.get(stage.value) || [];
-          if (!items.length) return null;
-          return (
-            <View key={stage.value} style={styles.stageSection}>
-              <View style={styles.stageHeading}>
-                <Text style={[styles.title, { color: colors.text }]}>{stage.label}</Text>
-                <View style={[styles.countChip, { backgroundColor: accentSoft(isDark) }]}>
-                  <Text style={[styles.count, { color: accentSoftText(isDark) }]}>{items.length}</Text>
-                </View>
-              </View>
-              {items.map((candidate, index) => {
-                const pt = PRIORITY_TONE[candidate.priority];
-                return (
-                  <AnimatedEntrance key={candidate._id} delay={index * 60}>
-                    <CardSurface padding={14} radius={18}>
-                      <View style={styles.cardTop}>
-                        <View style={styles.grow}>
-                          <Text style={[styles.playerName, { color: colors.text }]}>{getPlayerDisplayName(candidate.player || undefined)}</Text>
-                          <Text style={[styles.muted, { color: colors.notification }]}>{candidate.player?.position || "Unknown position"} · {candidate.player?.currentClub || candidate.player?.country || "No club"}</Text>
-                        </View>
-                        <View style={[styles.priorityPill, { backgroundColor: pt.soft }]}>
-                          <View style={[styles.priorityDot, { backgroundColor: pt.fg }]} />
-                          <Text style={[styles.priorityText, { color: pt.fg }]}>{candidate.priority}</Text>
-                        </View>
-                        <Pressable onPress={() => remove(candidate)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Remove candidate"><Ionicons name="trash-outline" size={19} color="#dc2626" /></Pressable>
-                      </View>
-                      <View style={styles.formRow}><AppSelect compact placeholder="Stage" options={stages} value={candidate.stage} onChange={(value) => update(candidate, { stage: value as RecruitmentStage })} /><AppSelect compact placeholder="Priority" options={priorities.map((item) => ({ value: item, label: item }))} value={candidate.priority} onChange={(value) => update(candidate, { priority: value as RecruitmentPriority })} /></View>
-                    </CardSurface>
-                  </AnimatedEntrance>
-                );
+  return (
+    <ScreenContainer edgeToEdge>
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <ScreenHeader title="Recruitment">
+          <IconButton icon="add" accessibilityLabel="Add players" onPress={() => setIsPickerOpen(true)} />
+        </ScreenHeader>
+        {candidatesQuery.isLoadingError ? (
+          <LoadError message="Recruitment data could not be loaded." onRetry={candidatesQuery.refetch} />
+        ) : (
+          <>
+            <StatBand
+              stats={[
+                { label: "Active", value: metrics.active },
+                { label: "Ready", value: metrics.ready },
+                { label: "Critical", value: metrics.critical },
+              ]}
+            />
+            <UnderlineTabs
+              tabs={stages.map(({ value, label }) => {
+                const count = candidatesByStage.get(value)?.length;
+                return { key: value, label: count ? `${label} · ${count}` : label };
               })}
-            </View>
-          );
-        })}
-        {candidatesQuery.isLoadingError ? <CardSurface><LoadError message="Recruitment data could not be loaded." onRetry={candidatesQuery.refetch} /></CardSurface> : !candidates.length ? <CardSurface><Text style={[styles.title, { color: colors.text }]}>Pipeline is empty</Text><Text style={[styles.muted, { color: colors.notification }]}>Add players to start a recruitment process.</Text></CardSurface> : null}
-      </>
-    </ScrollView>
-    <PlayerPicker
-      visible={isPickerOpen}
-      title="Add to recruitment"
-      withPriority
-      takenIds={candidateIds}
-      watchlistIds={watchlistIds}
-      onAdd={add}
-      onClose={() => setIsPickerOpen(false)}
-    />
-  </ScreenContainer>;
+              value={stage}
+              onChange={setChosenStage}
+            />
+            {shown.length ? null : (
+              <Text style={{ color: colors.notification }}>No players in this stage yet.</Text>
+            )}
+            {candidates.length ? null : <AppButton label="Add players" icon="add" onPress={() => setIsPickerOpen(true)} />}
+            {shown.map((candidate) => {
+              const name = getPlayerDisplayName(candidate.player || undefined);
+              const next = nextStage(candidate.stage);
+              return (
+                <CardSurface key={candidate._id} style={styles.card}>
+                  <View style={styles.row}>
+                    <Portrait image={candidate.player?.image} name={name} />
+                    <View style={styles.grow}>
+                      <Text style={[typography.rowTitle, { color: colors.text }]}>{name}</Text>
+                      <Text style={[typography.small, { color: colors.notification }]}>
+                        {candidate.player?.currentClub || candidate.player?.country || "No club"} ·{" "}
+                        {candidate.player?.position ? positionCode(candidate.player.position) : "Unknown position"}
+                      </Text>
+                    </View>
+                    <Badge tone={PRIORITY_TONE[candidate.priority]}>{capitalize(candidate.priority)}</Badge>
+                    <IconButton
+                      icon="trash-outline"
+                      tone="danger"
+                      accessibilityLabel={`Remove candidate ${name}`}
+                      onPress={() => remove(candidate)}
+                    />
+                  </View>
+                  <View style={styles.row}>
+                    <AppSelect
+                      compact
+                      placeholder="Stage"
+                      options={stages}
+                      value={candidate.stage}
+                      onChange={(value) => update(candidate, { stage: value as RecruitmentStage })}
+                    />
+                    <AppSelect
+                      compact
+                      placeholder="Priority"
+                      options={priorities.map((value) => ({ value, label: capitalize(value) }))}
+                      value={candidate.priority}
+                      onChange={(value) => update(candidate, { priority: value as RecruitmentPriority })}
+                    />
+                  </View>
+                  {next ? (
+                    <AppButton
+                      label="Move to next stage"
+                      accessibilityHint={`Moves ${name} to ${next.label}`}
+                      icon="arrow-forward"
+                      iconPosition="right"
+                      variant="ghost"
+                      disabled={mutations.update.isPending}
+                      onPress={() => update(candidate, { stage: next.value })}
+                    />
+                  ) : null}
+                </CardSurface>
+              );
+            })}
+          </>
+        )}
+      </ScrollView>
+      <PlayerPicker
+        visible={isPickerOpen}
+        title="Add to recruitment"
+        withPriority
+        takenIds={candidateIds}
+        watchlistIds={watchlistIds}
+        onAdd={add}
+        onClose={() => setIsPickerOpen(false)}
+      />
+    </ScreenContainer>
+  );
 }
 
 const styles = StyleSheet.create({
-  screen: { alignItems: "center" }, scroll: { flex: 1, width: "92%" }, content: { gap: 12, paddingBottom: 24 },
-  metrics: { flexDirection: "row", gap: 8 }, metric: { flex: 1 },
-  metricIcon: { width: 26, height: 26, borderRadius: 8, alignItems: "center", justifyContent: "center", marginBottom: 8 },
-  metricValue: { fontSize: 23, fontWeight: "900", letterSpacing: -0.5 }, metricLabel: { fontSize: 10, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.6, marginTop: 2 },
-  title: { fontSize: 17, fontWeight: "800" }, muted: { fontSize: 12, lineHeight: 18, marginTop: 2 }, formRow: { flexDirection: "row", gap: 8, marginTop: 12 },
-  stageSection: { gap: 8 }, stageHeading: { flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 3 },
-  countChip: { minWidth: 24, alignItems: "center", borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }, count: { fontWeight: "900", fontSize: 12 },
-  cardTop: { flexDirection: "row", alignItems: "flex-start", gap: 10 }, grow: { flex: 1 }, playerName: { fontSize: 15, fontWeight: "800" },
-  priorityPill: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
-  priorityDot: { width: 6, height: 6, borderRadius: 3 },
-  priorityText: { fontSize: 11, fontWeight: "800", textTransform: "capitalize" },
+  content: { gap: 18, paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },
+  card: { gap: 14 },
+  row: { flexDirection: "row", alignItems: "center", gap: 10 },
+  grow: { flex: 1, minWidth: 0, gap: 2 },
 });

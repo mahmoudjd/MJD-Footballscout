@@ -1,24 +1,23 @@
-import React, { useContext, useLayoutEffect, useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from "expo-router";
+import React, { useLayoutEffect, useState } from "react";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "@/src/components/ui/Text";
+import { router, useNavigation } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Attributes from "@/src/components/profileComponents/Attributes";
-import Awards from "@/src/components/profileComponents/Awards";
 import HeaderProfile from "@/src/components/profileComponents/HeaderProfile";
 import HistoryTab from "@/src/components/profileComponents/HistoryTab";
 import ProfileInfo from "@/src/components/profileComponents/ProfileInfo";
-import ProfileSection from "@/src/components/profileComponents/ProfileSection";
 import ScoutingTab, { type ReportDraft } from "@/src/components/profileComponents/ScoutingTab";
 import SimilarTab from "@/src/components/profileComponents/SimilarTab";
 import Titles from "@/src/components/profileComponents/Titles";
 import Transfers from "@/src/components/profileComponents/Transfers";
-import AppBackground from "@/src/components/ui/AppBackground";
-import PressableScale from "@/src/components/ui/PressableScale";
+import AppButton from "@/src/components/ui/AppButton";
+import IconButton from "@/src/components/ui/IconButton";
 import Skeleton from "@/src/components/ui/Skeleton";
-import Colors from "@/src/constants/Colors";
-import { accentSoft, accentSoftText, numeric, radius, shadow } from "@/src/constants/Theme";
-import { AppContext } from "@/src/context/AppContext";
+import StatBand from "@/src/components/ui/StatBand";
+import UnderlineTabs from "@/src/components/ui/UnderlineTabs";
+import AddToWatchlist from "@/src/components/watchlists/AddToWatchlist";
+import { spacing, typography } from "@/src/constants/Theme";
 import { useAuth } from "@/src/context/AuthContext";
 import type { Attribute, Award, PlayerType, Title, Transfer } from "@/src/data/Types";
 import {
@@ -29,21 +28,23 @@ import {
   useUpdatePlayer,
 } from "@/src/queries/players";
 import { formatTimestamp } from "@/src/utils/formatTimestamp";
+import { formatMarketValue, getPlayerDisplayName, positionCode } from "@/src/utils/playerDisplay";
+import { useColors } from "@/src/utils/useColors";
 import { showError } from "@/src/utils/showError";
+import { useTabSegment } from "@/src/utils/usePlayerHref";
+
+/** Scroll distance after which the name in the page is covered by the bar. */
+const NAME_HIDDEN_AT = 40;
 
 type ProfileTabKey = "overview" | "attributes" | "career" | "scouting" | "history" | "similar";
 
-const PROFILE_TABS: Array<{
-  key: ProfileTabKey;
-  label: string;
-  icon: React.ComponentProps<typeof Ionicons>["name"];
-}> = [
-  { key: "overview", label: "Overview", icon: "grid-outline" },
-  { key: "attributes", label: "Attributes", icon: "speedometer-outline" },
-  { key: "career", label: "Career", icon: "trail-sign-outline" },
-  { key: "similar", label: "Similar", icon: "people-outline" },
-  { key: "scouting", label: "Scouting", icon: "clipboard-outline" },
-  { key: "history", label: "History", icon: "pulse-outline" },
+const PROFILE_TABS: Array<{ key: ProfileTabKey; label: string }> = [
+  { key: "overview", label: "Overview" },
+  { key: "attributes", label: "Attributes" },
+  { key: "career", label: "Career" },
+  { key: "similar", label: "Similar" },
+  { key: "scouting", label: "Scouting" },
+  { key: "history", label: "History" },
 ];
 
 function safeArray<T>(value: unknown): T[] {
@@ -53,8 +54,9 @@ function safeArray<T>(value: unknown): T[] {
 /** Only shown to signed-in users. */
 export default function PlayerProfile({ player }: { player: PlayerType }) {
   const navigation = useNavigation();
-  const { isDark } = useContext(AppContext);
-  const palette = Colors[isDark ? "dark" : "light"];
+  const palette = useColors();
+  const tab = useTabSegment();
+  const [isNameHidden, setIsNameHidden] = useState(false);
   const { isAdmin } = useAuth();
   const { mutate: updatePlayer, isPending: isUpdating } = useUpdatePlayer(player._id);
   const { mutate: deletePlayer } = useDeletePlayer(player._id);
@@ -71,28 +73,11 @@ export default function PlayerProfile({ player }: { player: PlayerType }) {
   const titles = safeArray<Title>(player.titles);
   const awards = safeArray<Award>(player.awards);
 
-  const quickStats = [
-    {
-      icon: "hourglass-outline" as const,
-      label: "Age",
-      value: typeof player.age === "number" ? `${player.age}` : "-",
-    },
-    {
-      icon: "stats-chart-outline" as const,
-      label: "ELO",
-      value: typeof player.elo === "number" ? `${player.elo}` : "-",
-    },
-    {
-      icon: "cash-outline" as const,
-      label: "Value",
-      value: `${player.value || "-"} ${player.currency || ""}`.trim() || "-",
-    },
-    {
-      icon: "navigate-outline" as const,
-      label: "Position",
-      value: player.position || "-",
-    },
-  ];
+  // The bar shows the name as soon as the large one has scrolled away.
+  useLayoutEffect(() => {
+    const name = getPlayerDisplayName(player);
+    navigation.setOptions({ title: name, headerTitle: isNameHidden ? name.toUpperCase() : "" });
+  }, [navigation, player, isNameHidden]);
 
   useLayoutEffect(() => {
     const confirmDelete = () =>
@@ -113,147 +98,93 @@ export default function PlayerProfile({ player }: { player: PlayerType }) {
       headerRight: () => (
         <View style={styles.headerActions}>
           {isAdmin ? (
-            <Pressable
-              onPress={confirmDelete}
-              disabled={isUpdating}
-              hitSlop={8}
-              accessibilityRole="button"
+            <IconButton
+              icon="trash-outline"
+              tone="danger"
               accessibilityLabel="Delete player"
-            >
-              <Ionicons name="trash" size={22} color={palette.text} />
-            </Pressable>
+              disabled={isUpdating}
+              onPress={confirmDelete}
+            />
           ) : null}
-          <Pressable
-            onPress={() =>
-              updatePlayer(undefined, { onError: (error) => showError("Error", error) })
-            }
-            disabled={isUpdating}
-            hitSlop={8}
-            accessibilityRole="button"
+          <IconButton
+            icon="refresh"
             accessibilityLabel="Refresh player data"
-          >
-            <Ionicons name="refresh" size={22} color={palette.text} />
-          </Pressable>
+            disabled={isUpdating}
+            onPress={() => updatePlayer(undefined, { onError: (error) => showError("Error", error) })}
+          />
         </View>
       ),
     });
-  }, [navigation, palette.text, isAdmin, isUpdating, updatePlayer, deletePlayer]);
+  }, [navigation, isAdmin, isUpdating, updatePlayer, deletePlayer]);
 
   return (
     <SafeAreaView edges={["left", "right"]} style={{ flex: 1, backgroundColor: palette.background }}>
-      <AppBackground />
-
       <ScrollView
-        style={styles.profilePage}
-        contentContainerStyle={styles.profileContent}
+        contentContainerStyle={styles.content}
         contentInsetAdjustmentBehavior="automatic"
+        onScroll={({ nativeEvent }) => setIsNameHidden(nativeEvent.contentOffset.y > NAME_HIDDEN_AT)}
+        scrollEventThrottle={32}
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
         <HeaderProfile player={player} />
 
         {isUpdating ? (
-          <View style={[styles.updatingBanner, { borderColor: palette.border, backgroundColor: palette.card }]}>
-            <Skeleton height={6} width={40} />
-            <Text style={{ color: palette.notification }}>Updating player data...</Text>
+          <View accessible accessibilityLabel="Updating player data" accessibilityRole="progressbar">
+            <Skeleton height={4} />
           </View>
         ) : null}
 
-        <View style={styles.quickStatsRow}>
-          {quickStats.map((stat) => (
-            <View
-              key={stat.label}
-              style={[styles.quickStatCard, { borderColor: palette.border, backgroundColor: palette.card }]}
-            >
-              <View style={styles.quickStatTop}>
-                <View style={[styles.quickStatIcon, { backgroundColor: accentSoft(isDark) }]}>
-                  <Ionicons name={stat.icon} size={13} color={accentSoftText(isDark)} />
-                </View>
-                <Text style={[styles.quickStatLabel, { color: palette.notification }]} numberOfLines={1}>
-                  {stat.label}
-                </Text>
-              </View>
-              <Text style={[styles.quickStatValue, numeric, { color: palette.text }]} numberOfLines={1}>
-                {stat.value}
-              </Text>
-            </View>
-          ))}
+        <StatBand
+          stats={[
+            { label: "Position", value: positionCode(player.position) },
+            { label: "Age", value: player.age || "–" },
+            { label: "ELO", value: player.elo ? Math.round(player.elo) : "–" },
+            { label: "Value", value: formatMarketValue(player.value, player.currency) },
+          ]}
+        />
+
+        <View style={styles.actions}>
+          <AddToWatchlist playerId={player._id} />
+          <View style={styles.action}>
+            <AppButton
+              label="Compare"
+              icon="swap-horizontal-outline"
+              variant="ghost"
+              onPress={() =>
+                router.push({ pathname: `/${tab}/compare`, params: { player: player._id } } as never)
+              }
+            />
+          </View>
         </View>
 
-        <View style={styles.metaRow}>
-          <Ionicons name="time-outline" size={13} color={palette.notification} />
-          <Text style={[styles.metaLabel, { color: palette.notification }]}>Last updated</Text>
-          <Text style={[styles.metaValue, { color: palette.text }]} numberOfLines={1}>
-            {formatTimestamp(player.timestamp)}
-          </Text>
-        </View>
-
-        {/* Segmented section control — sits inline in the middle of the page. */}
-        <View style={[styles.segmentBar, { backgroundColor: isDark ? "rgba(255,255,255,0.05)" : "rgba(10,15,41,0.045)", borderColor: palette.border }]}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.segmentContent}
-          >
-            {PROFILE_TABS.map((tab) => {
-              const selected = activeTab === tab.key;
-              return (
-                <PressableScale
-                  key={tab.key}
-                  scaleTo={0.94}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected }}
-                  onPress={() => setActiveTab(tab.key)}
-                  style={[
-                    styles.segment,
-                    selected ? { backgroundColor: palette.accent } : null,
-                    selected ? shadow(isDark).sm : null,
-                  ]}
-                >
-                  <Ionicons
-                    name={tab.icon}
-                    size={15}
-                    color={selected ? palette.accentText : palette.notification}
-                  />
-                  <Text
-                    style={[styles.segmentText, { color: selected ? palette.accentText : palette.notification }]}
-                  >
-                    {tab.label}
-                  </Text>
-                </PressableScale>
-              );
-            })}
-          </ScrollView>
-        </View>
+        <UnderlineTabs tabs={PROFILE_TABS} value={activeTab} onChange={setActiveTab} />
 
         {activeTab === "overview" ? (
-          <ProfileSection>
-            <Text style={[styles.heading, { color: palette.text }]}>Complete Player Details</Text>
-            <Text style={[styles.headingSubtitle, { color: palette.notification }]}>
-              All available profile information is shown here at a glance.
-            </Text>
+          <View>
             <ProfileInfo player={player} />
-          </ProfileSection>
+            <Text style={[typography.small, styles.updated, { color: palette.notification }]}>
+              Updated {formatTimestamp(player.timestamp)}
+            </Text>
+          </View>
         ) : null}
         {activeTab === "attributes" ? (
           playerAttributes.length > 0 ? (
             <Attributes attributes={playerAttributes} />
           ) : (
-            <ProfileSection>
-              <Text style={{ color: palette.notification }}>No attributes available.</Text>
-            </ProfileSection>
+            <Text style={{ color: palette.notification }}>No attributes available.</Text>
           )
         ) : null}
         {activeTab === "career" ? (
           transfers.length > 0 || titles.length > 0 || awards.length > 0 ? (
             <>
               {transfers.length > 0 ? <Transfers transfers={transfers} title={player.legend ? "Clubs" : undefined} /> : null}
-              {titles.length > 0 ? <Titles titles={titles} /> : null}
-              {awards.length > 0 ? <Awards awards={awards} /> : null}
+              {titles.length > 0 ? <Titles heading="Titles" titles={titles} /> : null}
+              {awards.length > 0 ? <Titles heading="Awards" titles={awards} /> : null}
             </>
           ) : (
-            <ProfileSection>
-              <Text style={{ color: palette.notification }}>No career data available.</Text>
-            </ProfileSection>
+            <Text style={{ color: palette.notification }}>No career data available.</Text>
           )
         ) : null}
         {activeTab === "similar" ? <SimilarTab playerId={player._id} /> : null}
@@ -267,115 +198,9 @@ export default function PlayerProfile({ player }: { player: PlayerType }) {
 }
 
 const styles = StyleSheet.create({
-  profilePage: {
-    flex: 1,
-    width: "100%",
-  },
-  profileContent: {
-    paddingTop: 16,
-    paddingBottom: 20,
-    paddingHorizontal: 15,
-  },
-  headerActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    columnGap: 8,
-  },
-  updatingBanner: {
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 11,
-    paddingVertical: 8,
-    marginBottom: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  quickStatsRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    rowGap: 8,
-    marginBottom: 12,
-  },
-  quickStatCard: {
-    width: "48.5%",
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: 13,
-    paddingVertical: 12,
-  },
-  quickStatTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    marginBottom: 8,
-  },
-  quickStatIcon: {
-    width: 24,
-    height: 24,
-    borderRadius: 7,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  quickStatValue: {
-    fontSize: 22,
-    fontWeight: "900",
-    letterSpacing: -0.5,
-  },
-  quickStatLabel: {
-    flex: 1,
-    fontSize: 10,
-    fontWeight: "800",
-    textTransform: "uppercase",
-    letterSpacing: 0.6,
-  },
-  metaRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 4,
-    marginBottom: 14,
-  },
-  metaLabel: {
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  metaValue: {
-    flex: 1,
-    textAlign: "right",
-    fontSize: 12.5,
-    fontWeight: "800",
-  },
-  segmentBar: {
-    borderWidth: 1,
-    borderRadius: radius.md,
-    padding: 4,
-    marginBottom: 12,
-  },
-  segmentContent: {
-    gap: 4,
-  },
-  segment: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    borderRadius: radius.sm,
-    paddingHorizontal: 13,
-    paddingVertical: 9,
-  },
-  segmentText: {
-    fontSize: 13,
-    fontWeight: "800",
-  },
-  heading: {
-    fontSize: 18,
-    fontWeight: "800",
-  },
-  headingSubtitle: {
-    fontSize: 12.5,
-    lineHeight: 17,
-    marginTop: 3,
-    marginBottom: 14,
-  },
+  content: { gap: 22, paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.xxl },
+  headerActions: { flexDirection: "row", alignItems: "center" },
+  actions: { flexDirection: "row", gap: 10 },
+  action: { flex: 1 },
+  updated: { marginTop: spacing.md },
 });

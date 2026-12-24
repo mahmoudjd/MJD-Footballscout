@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AuthResponse, AuthSession, LoginInput } from "@/src/data/Types";
 import {
+  appleLoginUser,
   googleLoginUser,
   loginUser,
   refreshAccessToken,
@@ -28,6 +29,7 @@ type AuthContextType = {
   /** Resolves with a challenge token, and no session, when an MFA code is still needed. */
   login: (input: LoginInput) => Promise<{ mfaChallengeToken?: string }>;
   loginWithGoogleIdToken: (idToken: string) => Promise<AuthSession>;
+  loginWithApple: (input: Parameters<typeof appleLoginUser>[0]) => Promise<AuthSession>;
   register: (input: RegisterInput) => Promise<{ verificationRequired: boolean }>;
   logout: () => void;
   refreshSession: () => Promise<AuthSession | null>;
@@ -144,11 +146,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const loginWithGoogleIdToken = async (idToken: string) => {
+  const loginWithProvider = async (request: Promise<AuthResponse>) => {
     setIsAuthLoading(true);
     try {
-      const response = await googleLoginUser({ idToken });
-      const nextSession = toSession(response);
+      const nextSession = toSession(await request);
       setSession(nextSession);
       await saveAuthSession(nextSession);
       return nextSession;
@@ -156,6 +157,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setIsAuthLoading(false);
     }
   };
+
+  const loginWithGoogleIdToken = (idToken: string) => loginWithProvider(googleLoginUser({ idToken }));
+  const loginWithApple: AuthContextType["loginWithApple"] = (input) => loginWithProvider(appleLoginUser(input));
 
   const logout = () => {
     // Best effort: signing out locally must also work offline.
@@ -216,6 +220,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isAuthLoading,
       login,
       loginWithGoogleIdToken,
+      loginWithApple,
       register,
       logout,
       refreshSession,

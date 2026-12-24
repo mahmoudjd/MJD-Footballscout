@@ -2,7 +2,6 @@ import React, { PropsWithChildren, useContext } from "react";
 import { StyleSheet, View, ViewStyle } from "react-native";
 import { Edge, SafeAreaView } from "react-native-safe-area-context";
 import { AppContext } from "@/src/context/AppContext";
-import AppBackground from "@/src/components/ui/AppBackground";
 import Colors from "@/src/constants/Colors";
 
 type Props = PropsWithChildren<{
@@ -56,7 +55,6 @@ export default function ScreenContainer({
         { backgroundColor: Colors[isDark ? "dark" : "light"].background },
       ]}
     >
-      <AppBackground />
       <View
         collapsable={false}
         style={[styles.content, { paddingTop, paddingBottom }, style]}

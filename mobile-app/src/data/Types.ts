@@ -373,7 +373,7 @@ export interface AccountProfile {
   name: string;
   email: string;
   role: "admin" | "user";
-  authProvider: "credentials" | "google";
+  authProvider: "credentials" | "google" | "apple";
   isActive: boolean;
   createdAt: string;
   updatedAt?: string;

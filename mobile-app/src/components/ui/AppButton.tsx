@@ -1,18 +1,11 @@
 import Skeleton from "@/src/components/ui/Skeleton";
-import React, { useContext } from "react";
-import {
-  StyleProp,
-  StyleSheet,
-  Text,
-  TextStyle,
-  View,
-  ViewStyle,
-} from "react-native";
+import React from "react";
+import { StyleProp, StyleSheet, TextStyle, View, ViewStyle } from "react-native";
+import { Text } from "@/src/components/ui/Text";
 import { Ionicons } from "@expo/vector-icons";
-import Colors from "@/src/constants/Colors";
-import { AppContext } from "@/src/context/AppContext";
+import { useColors } from "@/src/utils/useColors";
 import PressableScale from "@/src/components/ui/PressableScale";
-import { onTint, radius, shadow, spacing } from "@/src/constants/Theme";
+import { radius, spacing } from "@/src/constants/Theme";
 
 type Variant = "primary" | "ghost" | "danger";
 type Size = "lg" | "md" | "sm";
@@ -35,16 +28,12 @@ type Props = {
 };
 
 const sizeMap: Record<Size, { minHeight: number; paddingH: number; fontSize: number; icon: number }> = {
-  lg: { minHeight: 52, paddingH: spacing.xl, fontSize: 16, icon: 19 },
+  lg: { minHeight: 48, paddingH: spacing.xl, fontSize: 15, icon: 18 },
   md: { minHeight: 46, paddingH: spacing.lg, fontSize: 14, icon: 17 },
-  sm: { minHeight: 38, paddingH: spacing.md, fontSize: 13, icon: 15 },
+  sm: { minHeight: 44, paddingH: spacing.md, fontSize: 13, icon: 15 },
 };
 
-/**
- * Bold & Sporty button. Primary is a solid lime/ink fill with correct on-tint
- * contrast in both themes; ghost is an outlined tint button; danger is a soft
- * red. Replaces the ad-hoc primaryButton blocks that hardcoded `#fff` text.
- */
+/** Primary is filled green; ghost and danger are outlined. */
 export default function AppButton({
   label,
   onPress,
@@ -60,29 +49,26 @@ export default function AppButton({
   accessibilityLabel,
   accessibilityHint,
 }: Props) {
-  const { isDark } = useContext(AppContext);
-  const colors = Colors[isDark ? "dark" : "light"];
+  const colors = useColors();
   const dims = sizeMap[size];
   const isDisabled = disabled || loading;
 
   let backgroundColor: string;
   let borderColor: string;
   let contentColor: string;
-  let elevated = false;
 
   if (variant === "primary") {
-    backgroundColor = colors.tint;
-    borderColor = colors.tint;
-    contentColor = onTint(isDark);
-    elevated = true;
+    backgroundColor = colors.accent;
+    borderColor = colors.accent;
+    contentColor = colors.accentText;
   } else if (variant === "danger") {
-    backgroundColor = isDark ? "rgba(239,68,68,0.14)" : "rgba(239,68,68,0.10)";
-    borderColor = isDark ? "rgba(239,68,68,0.42)" : "rgba(239,68,68,0.32)";
-    contentColor = "#ef4444";
+    backgroundColor = colors.card;
+    borderColor = colors.border;
+    contentColor = colors.danger;
   } else {
-    backgroundColor = "transparent";
-    borderColor = colors.tint;
-    contentColor = colors.tint;
+    backgroundColor = colors.card;
+    borderColor = colors.border;
+    contentColor = colors.text;
   }
 
   return (
@@ -103,7 +89,6 @@ export default function AppButton({
           backgroundColor,
           borderColor,
         },
-        elevated ? shadow(isDark).sm : undefined,
         fullWidth ? styles.fullWidth : undefined,
         isDisabled ? styles.disabled : undefined,
         style,
@@ -127,7 +112,7 @@ export default function AppButton({
 
 const styles = StyleSheet.create({
   base: {
-    borderWidth: 1.5,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -140,10 +125,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   label: {
-    fontWeight: "800",
-    letterSpacing: -0.2,
+    fontWeight: "600",
   },
   progress: { position: "absolute", bottom: 4, opacity: 0.55 },
   disabled: { opacity: 0.5 },
-  pressed: { opacity: 0.82, transform: [{ scale: 0.99 }] },
 });

@@ -1,20 +1,21 @@
-import React, { useContext, useState } from "react";
-import { Alert, Linking, StyleSheet, Text, View } from "react-native";
+import React, { useState } from "react";
+import { Alert, Linking, StyleSheet, View } from "react-native";
+import { Text } from "@/src/components/ui/Text";
 import AccountField from "@/src/components/account/AccountField";
 import SectionIntro from "@/src/components/account/SectionIntro";
 import AppButton from "@/src/components/ui/AppButton";
 import CardSurface from "@/src/components/ui/CardSurface";
 import QrCode from "@/src/components/ui/QrCode";
-import Colors from "@/src/constants/Colors";
 import { radius } from "@/src/constants/Theme";
-import { AppContext } from "@/src/context/AppContext";
 import type { AccountProfile, MfaSetupResponse } from "@/src/data/Types";
 import { useMfaMutations } from "@/src/queries/account";
+import { managedByProvider } from "@/src/utils/managedBy";
 import { errorMessage } from "@/src/utils/showError";
+import { useColors } from "@/src/utils/useColors";
 
 export default function MfaCard({ profile }: { profile: AccountProfile }) {
-  const { isDark } = useContext(AppContext);
-  const colors = Colors[isDark ? "dark" : "light"];
+  const colors = useColors();
+  const managedBy = managedByProvider(profile.authProvider);
   const mutations = useMfaMutations();
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
@@ -68,14 +69,13 @@ export default function MfaCard({ profile }: { profile: AccountProfile }) {
   return (
     <CardSurface style={styles.sectionCard}>
       <SectionIntro
-        icon="phone-portrait-outline"
-        title="Multi-Factor Authentication"
+        title="Multi-factor authentication"
         subtitle="Add an authenticator app as a second sign-in step."
       />
 
-      {profile.authProvider === "google" ? (
+      {managedBy ? (
         <Text style={[styles.mutedBox, { color: colors.notification, backgroundColor: colors.surfaceSoft }]}>
-          Two-step verification is managed in your Google Account. Your MJD sign-in inherits that
+          Two-step verification is managed in your {managedBy} Account. Your MJD sign-in inherits that
           protection.
         </Text>
       ) : recoveryCodes.length > 0 ? (
@@ -220,21 +220,21 @@ export default function MfaCard({ profile }: { profile: AccountProfile }) {
           />
         </>
       )}
-      {error ? <Text style={[styles.errorText, { color: "#ef4444" }]}>{error}</Text> : null}
+      {error ? <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text> : null}
     </CardSurface>
   );
 }
 
 const styles = StyleSheet.create({
   sectionCard: {
-    gap: 10,
+    gap: 14,
   },
   sectionButton: {
     marginTop: 14,
   },
   toggleTitle: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "600",
   },
   toggleSubtitle: {
     marginTop: 2,
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   recoveryBox: {
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderRadius: radius.md,
     padding: 12,
     gap: 8,
@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "600",
     fontVariant: ["tabular-nums"],
   },
   secretCode: {
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "600",
     letterSpacing: 1,
   },
   errorText: {

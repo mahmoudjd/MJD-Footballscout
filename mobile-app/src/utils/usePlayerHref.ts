@@ -2,7 +2,7 @@ import { useSegments } from "expo-router";
 import type { Href } from "expo-router";
 
 /**
- * The tab the current screen lives in: "(home)" | "search" | "playerList".
+ * The tab the current screen lives in, e.g. "(home)" or "playerList".
  *
  * Segment[1] is the tab. The cast to string[] is deliberate: the precise tuple
  * type comes from `.expo/types/router.d.ts`, which the Metro dev server writes

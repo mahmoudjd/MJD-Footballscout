@@ -1,122 +1,61 @@
-import React, { useContext } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import React from "react";
+import { StyleSheet, View } from "react-native";
 import ProfileSection from "@/src/components/profileComponents/ProfileSection";
+import Badge from "@/src/components/ui/Badge";
+import ListRow from "@/src/components/ui/ListRow";
 import { LoadingSection } from "@/src/components/ui/LoadingState";
-import Colors from "@/src/constants/Colors";
-import { AppContext } from "@/src/context/AppContext";
+import { Text } from "@/src/components/ui/Text";
+import { typography } from "@/src/constants/Theme";
 import { usePlayerHistory } from "@/src/queries/players";
 import { formatTimestamp } from "@/src/utils/formatTimestamp";
+import { useColors } from "@/src/utils/useColors";
 
-function formatEloDelta(value: number | null | undefined) {
-  if (typeof value !== "number" || value === 0) return "0";
-  return value > 0 ? `+${value}` : `${value}`;
-}
+const alertTone: Record<string, "danger" | "amber" | "muted"> = { high: "danger", medium: "amber" };
 
 export default function HistoryTab({ playerId }: { playerId: string }) {
-  const { isDark } = useContext(AppContext);
-  const palette = Colors[isDark ? "dark" : "light"];
-  const query = usePlayerHistory(playerId);
-  const historyData = query.data;
+  const colors = useColors();
+  const { data, isLoading } = usePlayerHistory(playerId);
+  const muted = [typography.small, { color: colors.notification }];
 
+  if (isLoading) return <LoadingSection layout="list" label="Loading player history" />;
+  if (!data) return <Text style={{ color: colors.notification }}>Player history unavailable.</Text>;
   return (
-    <ProfileSection icon="pulse-outline" title="History & Alerts">
-      {query.isLoading ? (
-        <LoadingSection layout="list" label="Loading player history" />
-      ) : !historyData ? (
-        <Text style={{ color: palette.notification }}>Player history unavailable.</Text>
-      ) : (
-        <>
-          <Text style={[styles.formTitle, { color: palette.text }]}>Recent alerts</Text>
-          {historyData.alerts.length === 0 ? (
-            <Text style={{ color: palette.notification }}>No notable alerts yet.</Text>
-          ) : (
-            historyData.alerts.map((alert, index) => (
-              <View
-                key={`${alert.type}-${alert.timestamp}-${index}`}
-                style={[
-                  styles.alertItem,
-                  {
-                    backgroundColor:
-                      alert.severity === "high"
-                        ? "rgba(239,68,68,0.12)"
-                        : alert.severity === "medium"
-                          ? "rgba(245,158,11,0.12)"
-                          : "rgba(8,145,178,0.12)",
-                    borderColor:
-                      alert.severity === "high"
-                        ? "#ef4444"
-                        : alert.severity === "medium"
-                          ? "#f59e0b"
-                          : "#0891b2",
-                  },
-                ]}
-              >
-                <Text style={{ color: palette.text, fontWeight: "700" }}>{alert.message}</Text>
-                <Text style={{ color: palette.notification, fontSize: 12 }}>
-                  {formatTimestamp(alert.timestamp)}
-                </Text>
+    <View style={styles.sections}>
+      <ProfileSection title="Alerts">
+        {data.alerts.length === 0 ? <Text style={{ color: colors.notification }}>No notable alerts yet.</Text> : null}
+        {data.alerts.map((alert, index) => (
+          <ListRow key={`${alert.type}-${alert.timestamp}-${index}`} last={index === data.alerts.length - 1}>
+            <View style={styles.text}>
+              <Text style={[typography.rowTitle, { color: colors.text }]}>{alert.message}</Text>
+              <Text style={muted}>{formatTimestamp(alert.timestamp)}</Text>
+            </View>
+            <Badge tone={alertTone[alert.severity] ?? "muted"}>{alert.severity}</Badge>
+          </ListRow>
+        ))}
+      </ProfileSection>
+      <ProfileSection title="Timeline">
+        {data.history.length === 0 ? <Text style={{ color: colors.notification }}>No history available.</Text> : null}
+        {data.history.map((entry, index) => {
+          const delta = entry.eloDelta || 0;
+          const changes = [
+            entry.valueChanged && `Value ${entry.oldValue || "–"} → ${entry.newValue || "–"}`,
+            entry.clubChanged && `Club ${entry.oldClub || "–"} → ${entry.newClub || "–"}`,
+          ].filter(Boolean);
+          return (
+            <ListRow key={entry._id} last={index === data.history.length - 1}>
+              <View style={styles.text}>
+                <Text style={[typography.rowTitle, { color: colors.text }]}>{formatTimestamp(entry.timestamp)}</Text>
+                <Text style={muted}>{changes.join("\n") || "Value and club unchanged"}</Text>
               </View>
-            ))
-          )}
-
-          <Text style={[styles.formTitle, { color: palette.text, marginTop: 10 }]}>Timeline</Text>
-          {historyData.history.length === 0 ? (
-            <Text style={{ color: palette.notification }}>No history available.</Text>
-          ) : (
-            historyData.history.map((entry) => (
-              <View
-                key={entry._id}
-                style={[styles.historyRow, { borderColor: palette.border, backgroundColor: palette.background }]}
-              >
-                <Text style={{ color: palette.notification, fontSize: 12 }}>
-                  {formatTimestamp(entry.timestamp)}
-                </Text>
-                <Text
-                  style={{
-                    marginTop: 3,
-                    color:
-                      (entry.eloDelta || 0) > 0
-                        ? "#16a34a"
-                        : (entry.eloDelta || 0) < 0
-                          ? "#ef4444"
-                          : palette.text,
-                    fontWeight: "700",
-                  }}
-                >
-                  ELO: {formatEloDelta(entry.eloDelta)}
-                </Text>
-                <Text style={{ color: palette.notification, marginTop: 2 }}>
-                  Value: {entry.valueChanged ? `${entry.oldValue || "-"} -> ${entry.newValue || "-"}` : "-"}
-                </Text>
-                <Text style={{ color: palette.notification }}>
-                  Club: {entry.clubChanged ? `${entry.oldClub || "-"} -> ${entry.newClub || "-"}` : "-"}
-                </Text>
-              </View>
-            ))
-          )}
-        </>
-      )}
-    </ProfileSection>
+              <Badge tone={delta > 0 ? "green" : delta < 0 ? "danger" : "muted"}>
+                ELO {delta > 0 ? `+${delta}` : delta}
+              </Badge>
+            </ListRow>
+          );
+        })}
+      </ProfileSection>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  formTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  alertItem: {
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    marginTop: 6,
-  },
-  historyRow: {
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    marginTop: 8,
-  },
-});
+const styles = StyleSheet.create({ sections: { gap: 22 }, text: { flex: 1, minWidth: 0, gap: 1 } });

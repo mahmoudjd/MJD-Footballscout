@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   changeAccountPassword,
-  deactivateAccount,
+  deleteAccount,
   disableMfa,
   enableMfa,
   getAccountProfile,
@@ -74,12 +74,12 @@ export function useChangePassword() {
   });
 }
 
-export function useDeactivateAccount() {
+export function useDeleteAccount() {
   const { logout } = useAuth();
   const authorized = useAuthorizedRequest();
   return useMutation({
-    mutationFn: (input: { password?: string; reason?: string }) =>
-      authorized((token) => deactivateAccount(token, input)),
+    mutationFn: (input: { password?: string }) =>
+      authorized((token) => deleteAccount(token, input)),
     onSuccess: () => logout(),
     gcTime: 0,
   });

@@ -1,348 +1,236 @@
-import * as React from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import Colors from "../constants/Colors";
-import { AppContext } from "../context/AppContext";
-import AppSelect, { SelectOption } from "@/src/components/ui/AppSelect";
-import { AdvancedSortBy, AdvancedSortOrder } from "@/src/data/Types";
+import React from "react";
+import { Modal, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Portal } from "react-native-paper";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import AppButton from "@/src/components/ui/AppButton";
+import AppSelect, { type SelectOption } from "@/src/components/ui/AppSelect";
+import Chip from "@/src/components/ui/Chip";
+import Field from "@/src/components/ui/Field";
+import IconButton from "@/src/components/ui/IconButton";
+import { Text } from "@/src/components/ui/Text";
+import { spacing, typography } from "@/src/constants/Theme";
+import type { AdvancedSortBy, AdvancedSortOrder } from "@/src/data/Types";
+import { formatMarketValue } from "@/src/utils/playerDisplay";
+import { useColors } from "@/src/utils/useColors";
 
-type SortByOption = AdvancedSortBy | "";
-type SortOrderOption = AdvancedSortOrder | "";
-type AgeGroup = "" | "<20" | "20-30" | "30-40" | ">40";
-
-interface Props {
-  nationalities: SelectOption[];
-  selectedPosition: string;
-  selectedAgeGroup: AgeGroup;
-  selectedNationality: string;
-  clubQuery: string;
+export type PlayerFilters = {
+  position: string;
+  country: string;
+  club: string;
   minAge: string;
   maxAge: string;
   minValue: string;
   maxValue: string;
-  sortBy: SortByOption;
-  sortOrder: SortOrderOption;
-  onPositionChange: (value: string) => void;
-  onAgeGroupChange: (value: AgeGroup) => void;
-  onNationalityChange: (value: string) => void;
-  onClubQueryChange: (value: string) => void;
-  onMinAgeChange: (value: string) => void;
-  onMaxAgeChange: (value: string) => void;
-  onMinValueChange: (value: string) => void;
-  onMaxValueChange: (value: string) => void;
-  onSortByChange: (value: SortByOption) => void;
-  onSortOrderChange: (value: SortOrderOption) => void;
-  onReset: () => void;
-}
+  sortBy: AdvancedSortBy | "";
+  order: AdvancedSortOrder | "";
+};
 
-const positionOptions: SelectOption[] = [
-  { value: "Forward", label: "Forward" },
-  { value: "Midfielder", label: "Midfielder" },
-  { value: "Defender", label: "Defender" },
-  { value: "Goalkeeper", label: "Goalkeeper" },
-  { value: "Manager", label: "Manager" },
-];
+export const noFilters: PlayerFilters = {
+  position: "",
+  country: "",
+  club: "",
+  minAge: "",
+  maxAge: "",
+  minValue: "",
+  maxValue: "",
+  sortBy: "",
+  order: "",
+};
 
-const ageOptions: SelectOption[] = [
-  { value: "<20", label: "< 20" },
-  { value: "20-30", label: "20 - 30" },
-  { value: "30-40", label: "30 - 40" },
-  { value: ">40", label: "> 40" },
-];
+const positions = ["Forward", "Midfielder", "Defender", "Goalkeeper", "Manager"];
 
-const sortByOptions: SelectOption[] = [
+const sortOptions: SelectOption[] = [
   { value: "elo", label: "ELO" },
   { value: "age", label: "Age" },
-  { value: "value", label: "Market Value" },
+  { value: "value", label: "Market value" },
   { value: "name", label: "Name" },
-  { value: "timestamp", label: "Last Update" },
+  { value: "timestamp", label: "Last update" },
 ];
 
-const sortOrderOptions: SelectOption[] = [
+const orderOptions: SelectOption[] = [
   { value: "desc", label: "Descending" },
   { value: "asc", label: "Ascending" },
 ];
 
-function NumberInput({
-  placeholder,
-  value,
-  onChangeText,
-  color,
-  borderColor,
-  placeholderColor,
-  backgroundColor,
-}: {
-  placeholder: string;
-  value: string;
-  onChangeText: (value: string) => void;
-  color: string;
-  borderColor: string;
-  placeholderColor: string;
-  backgroundColor: string;
-}) {
+const pageSizes = [5, 10, 25];
+
+function rangeLabel(name: string, min: string, max: string) {
+  if (min && max) return `${name} ${min}–${max}`;
+  return min ? `${name} from ${min}` : `${name} up to ${max}`;
+}
+
+/** What a chip in the player list shows, and the change that removes it. */
+export function getActiveFilters(filters: PlayerFilters) {
+  const { position, country, club, minAge, maxAge, minValue, maxValue } = filters;
+  const amount = (value: string) => value && formatMarketValue(value, "€");
+  const active: Array<{ label: string; reset: Partial<PlayerFilters> }> = [];
+  if (position) active.push({ label: position, reset: { position: "" } });
+  if (minAge || maxAge) active.push({ label: rangeLabel("Age", minAge, maxAge), reset: { minAge: "", maxAge: "" } });
+  if (minValue || maxValue)
+    active.push({
+      label: rangeLabel("Value", amount(minValue), amount(maxValue)),
+      reset: { minValue: "", maxValue: "" },
+    });
+  if (country) active.push({ label: country, reset: { country: "" } });
+  if (club) active.push({ label: club, reset: { club: "" } });
+  return active;
+}
+
+export function sortLabel({ sortBy, order }: PlayerFilters) {
+  const name = sortOptions.find(({ value }) => value === sortBy)?.label;
+  return name ? `${name} ${order === "asc" ? "↑" : "↓"}` : "Sort";
+}
+
+type Props = {
+  visible: boolean;
+  filters: PlayerFilters;
+  nationalities: SelectOption[];
+  pageSize: number;
+  /** Unknown while the filters are invalid. */
+  total?: number;
+  error?: string;
+  onChange: (changes: Partial<PlayerFilters>) => void;
+  onPageSizeChange: (size: number) => void;
+  onReset: () => void;
+  onClose: () => void;
+};
+
+/** A sheet; every change applies to the list behind it at once. */
+export default function Filter({ visible, onClose, ...props }: Props) {
   return (
-    <TextInput
-      value={value}
-      onChangeText={onChangeText}
-      placeholder={placeholder}
-      keyboardType="number-pad"
-      placeholderTextColor={placeholderColor}
-      style={[
-        styles.input,
-        {
-          color,
-          borderColor,
-          backgroundColor,
-        },
-      ]}
-    />
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      {/* The menus of the selects open in here instead of behind the sheet. */}
+      <Portal.Host>
+        <FilterBody {...props} onClose={onClose} />
+      </Portal.Host>
+    </Modal>
   );
 }
 
-const Filter = ({
-  nationalities,
-  selectedPosition,
-  selectedAgeGroup,
-  selectedNationality,
-  clubQuery,
-  minAge,
-  maxAge,
-  minValue,
-  maxValue,
-  sortBy,
-  sortOrder,
-  onPositionChange,
-  onAgeGroupChange,
-  onNationalityChange,
-  onClubQueryChange,
-  onMinAgeChange,
-  onMaxAgeChange,
-  onMinValueChange,
-  onMaxValueChange,
-  onSortByChange,
-  onSortOrderChange,
-  onReset,
-}: Props) => {
-  const { isDark } = React.useContext(AppContext);
-  const colorKey = isDark ? "dark" : "light";
-  const [showAdvanced, setShowAdvanced] = React.useState(false);
+function Group({ title, children }: React.PropsWithChildren<{ title: string }>) {
+  const colors = useColors();
+  return (
+    <View style={styles.group}>
+      <Text style={[typography.label, { color: colors.text }]}>{title}</Text>
+      {children}
+    </View>
+  );
+}
 
+function FilterBody({
+  filters,
+  nationalities,
+  pageSize,
+  total,
+  error,
+  onChange,
+  onPageSizeChange,
+  onReset,
+  onClose,
+}: Omit<Props, "visible">) {
+  const colors = useColors();
+  const insets = useSafeAreaInsets();
   return (
     <View
       style={[
-        styles.filter,
-        {
-          backgroundColor: Colors[colorKey].card,
-          borderColor: Colors[colorKey].border,
-        },
+        styles.sheet,
+        // Only iOS shows a sheet below the status bar.
+        { backgroundColor: colors.background, paddingTop: Platform.OS === "ios" ? spacing.lg : insets.top + spacing.md },
       ]}
     >
-      <View style={styles.headingRow}>
-        <View style={styles.labelRow}>
-          <Ionicons name="options-outline" size={18} color={Colors[colorKey].tint} />
-          <Text style={[styles.labelText, { color: Colors[colorKey].text }]}>Filter Players</Text>
-        </View>
-        <View style={styles.actionsRow}>
-          <Pressable
-            onPress={() => setShowAdvanced((current) => !current)}
-            style={[
-              styles.toggleButton,
-              { borderColor: Colors[colorKey].border, backgroundColor: Colors[colorKey].background },
-            ]}
-          >
-            <Text style={[styles.toggleButtonText, { color: Colors[colorKey].notification }]}>
-              {showAdvanced ? "Less" : "Advanced"}
-            </Text>
-          </Pressable>
-          <Pressable
-            onPress={onReset}
-            style={[
-              styles.resetButton,
-              { borderColor: Colors[colorKey].border, backgroundColor: Colors[colorKey].background },
-            ]}
-          >
-            <Text style={[styles.resetButtonText, { color: Colors[colorKey].notification }]}>Reset</Text>
-          </Pressable>
-        </View>
+      <View style={styles.header}>
+        <Text accessibilityRole="header" style={[typography.h2, styles.grow, { color: colors.text }]}>Filters</Text>
+        <AppButton label="Reset" size="sm" variant="ghost" fullWidth={false} onPress={onReset} />
+        <IconButton icon="close" tone="notification" accessibilityLabel="Close filters" onPress={onClose} />
       </View>
 
-      <View style={styles.gridTwo}>
-        <AppSelect
-          icon="body-outline"
-          placeholder="Position"
-          options={positionOptions}
-          onChange={onPositionChange}
-          value={selectedPosition}
-          compact
-        />
-        <AppSelect
-          icon="flag-outline"
-          placeholder="Country"
-          options={nationalities}
-          onChange={onNationalityChange}
-          value={selectedNationality}
-          compact
-        />
-      </View>
-
-      {showAdvanced ? (
-        <>
-          <View style={styles.gridTwo}>
-            <AppSelect
-              icon="hourglass-outline"
-              placeholder="Age group"
-              options={ageOptions}
-              onChange={(value) => onAgeGroupChange(value as AgeGroup)}
-              value={selectedAgeGroup}
-              compact
-            />
-            <AppSelect
-              icon="funnel-outline"
-              placeholder="Sort by"
-              options={sortByOptions}
-              onChange={(value) => onSortByChange(value as SortByOption)}
-              value={sortBy}
-              compact
-            />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        style={styles.grow}
+        contentContainerStyle={styles.content}
+      >
+        <Group title="Position">
+          <View style={styles.wrap}>
+            {positions.map((position) => {
+              const active = filters.position === position;
+              return (
+                <Chip
+                  key={position}
+                  label={position}
+                  active={active}
+                  onPress={() => onChange({ position: active ? "" : position })}
+                />
+              );
+            })}
           </View>
-          <View style={styles.gridTwo}>
+        </Group>
+        <Group title="Age">
+          <View style={styles.pair}>
+            <Field style={styles.grow} placeholder="Min age" keyboardType="number-pad" value={filters.minAge} onChangeText={(minAge) => onChange({ minAge })} />
+            <Field style={styles.grow} placeholder="Max age" keyboardType="number-pad" value={filters.maxAge} onChangeText={(maxAge) => onChange({ maxAge })} />
+          </View>
+        </Group>
+        <Group title="Market value in €">
+          <View style={styles.pair}>
+            <Field style={styles.grow} placeholder="Min value" keyboardType="number-pad" value={filters.minValue} onChangeText={(minValue) => onChange({ minValue })} />
+            <Field style={styles.grow} placeholder="Max value" keyboardType="number-pad" value={filters.maxValue} onChangeText={(maxValue) => onChange({ maxValue })} />
+          </View>
+        </Group>
+        <Group title="Nationality and club">
+          <View style={styles.pair}>
             <AppSelect
-              icon="swap-vertical-outline"
+              placeholder="Nationality"
+              options={nationalities}
+              value={filters.country}
+              onChange={(country) => onChange({ country })}
+            />
+            <Field style={styles.grow} placeholder="Club" value={filters.club} onChangeText={(club) => onChange({ club })} />
+          </View>
+        </Group>
+        <Group title="Sort by">
+          <View style={styles.pair}>
+            <AppSelect
+              placeholder="Default"
+              options={sortOptions}
+              value={filters.sortBy}
+              onChange={(sortBy) => onChange({ sortBy: sortBy as PlayerFilters["sortBy"] })}
+            />
+            <AppSelect
               placeholder="Order"
-              options={sortOrderOptions}
-              onChange={(value) => onSortOrderChange(value as SortOrderOption)}
-              value={sortOrder}
-              compact
-            />
-            <TextInput
-              value={clubQuery}
-              onChangeText={onClubQueryChange}
-              placeholder="Club (e.g. Barcelona)"
-              style={[
-                styles.input,
-                {
-                  color: Colors[colorKey].text,
-                  borderColor: Colors[colorKey].border,
-                  backgroundColor: Colors[colorKey].card,
-                },
-              ]}
-              placeholderTextColor={Colors[colorKey].notification}
+              options={orderOptions}
+              value={filters.order}
+              onChange={(order) => onChange({ order: order as PlayerFilters["order"] })}
             />
           </View>
-          <View style={styles.gridTwo}>
-            <NumberInput
-              placeholder="Min age"
-              value={minAge}
-              onChangeText={onMinAgeChange}
-              color={Colors[colorKey].text}
-              borderColor={Colors[colorKey].border}
-              placeholderColor={Colors[colorKey].notification}
-              backgroundColor={Colors[colorKey].card}
-            />
-            <NumberInput
-              placeholder="Max age"
-              value={maxAge}
-              onChangeText={onMaxAgeChange}
-              color={Colors[colorKey].text}
-              borderColor={Colors[colorKey].border}
-              placeholderColor={Colors[colorKey].notification}
-              backgroundColor={Colors[colorKey].card}
-            />
+        </Group>
+        <Group title="Players per page">
+          <View style={styles.wrap}>
+            {pageSizes.map((size) => (
+              <Chip key={size} label={String(size)} active={size === pageSize} onPress={() => onPageSizeChange(size)} />
+            ))}
           </View>
-          <View style={styles.gridTwo}>
-            <NumberInput
-              placeholder="Min value"
-              value={minValue}
-              onChangeText={onMinValueChange}
-              color={Colors[colorKey].text}
-              borderColor={Colors[colorKey].border}
-              placeholderColor={Colors[colorKey].notification}
-              backgroundColor={Colors[colorKey].card}
-            />
-            <NumberInput
-              placeholder="Max value"
-              value={maxValue}
-              onChangeText={onMaxValueChange}
-              color={Colors[colorKey].text}
-              borderColor={Colors[colorKey].border}
-              placeholderColor={Colors[colorKey].notification}
-              backgroundColor={Colors[colorKey].card}
-            />
-          </View>
-        </>
-      ) : null}
+        </Group>
+      </ScrollView>
+
+      <View style={[styles.footer, { borderColor: colors.border, paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
+        {error ? <Text accessibilityRole="alert" style={{ color: colors.danger }}>{error}</Text> : null}
+        <AppButton
+          label={total === undefined ? "Show players" : `Show ${total.toLocaleString("en-GB")} player${total === 1 ? "" : "s"}`}
+          onPress={onClose}
+        />
+      </View>
     </View>
   );
-};
-
-export default Filter;
+}
 
 const styles = StyleSheet.create({
-  filter: {
-    marginTop: 8,
-    borderWidth: 1,
-    borderRadius: 14,
-    paddingHorizontal: 10,
-    paddingVertical: 9,
-    gap: 8,
-  },
-  headingRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 10,
-  },
-  labelRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  labelText: {
-    fontSize: 15,
-    fontWeight: "800",
-  },
-  actionsRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: 6,
-  },
-  toggleButton: {
-    borderWidth: 1,
-    borderRadius: 9,
-    minHeight: 30,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    justifyContent: "center",
-  },
-  toggleButtonText: {
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  resetButton: {
-    borderWidth: 1,
-    borderRadius: 9,
-    minHeight: 30,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    justifyContent: "center",
-    backgroundColor: "transparent",
-  },
-  resetButtonText: {
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  gridTwo: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  input: {
-    flex: 1,
-    minHeight: 40,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    fontSize: 14,
-  },
+  sheet: { flex: 1 },
+  grow: { flex: 1, minWidth: 0 },
+  header: { flexDirection: "row", alignItems: "center", gap: spacing.xs, paddingLeft: spacing.lg, paddingRight: spacing.sm },
+  content: { gap: 22, padding: spacing.lg },
+  group: { gap: spacing.sm },
+  wrap: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  pair: { flexDirection: "row", gap: 10 },
+  footer: { borderTopWidth: 1, gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
 });

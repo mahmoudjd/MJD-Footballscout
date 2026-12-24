@@ -1,8 +1,10 @@
 import React, { useContext, useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
+import { Pressable, ScrollView, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
+import { Text } from "@/src/components/ui/Text";
 import { Ionicons } from "@expo/vector-icons";
 import { Menu } from "react-native-paper";
 import Colors from "@/src/constants/Colors";
+import { radius } from "@/src/constants/Theme";
 import { AppContext } from "@/src/context/AppContext";
 
 export type SelectOption = {
@@ -54,14 +56,16 @@ export default function AppSelect({
         ]}
         anchor={
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${placeholder}: ${selectedLabel}`}
+            accessibilityState={{ disabled, expanded: open }}
             disabled={disabled}
             onPress={() => setOpen(true)}
             style={[
               styles.trigger,
               compact ? styles.triggerCompact : undefined,
               {
-                backgroundColor: Colors[colorKey].card,
-                borderColor: Colors[colorKey].border,
+                backgroundColor: Colors[colorKey].surfaceSoft,
               },
               disabled ? styles.disabled : undefined,
             ]}
@@ -127,10 +131,9 @@ const styles = StyleSheet.create({
   },
   trigger: {
     width: "100%",
-    minHeight: 44,
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingHorizontal: 12,
+    minHeight: 48,
+    borderRadius: radius.md,
+    paddingHorizontal: 14,
     paddingVertical: 10,
     flexDirection: "row",
     alignItems: "center",
@@ -147,21 +150,19 @@ const styles = StyleSheet.create({
   triggerText: {
     flex: 1,
     minWidth: 0,
-    fontSize: 14,
-    fontWeight: "500",
+    fontSize: 16,
   },
   triggerCompact: {
-    minHeight: 36,
-    borderRadius: 10,
+    minHeight: 44,
     paddingHorizontal: 10,
     paddingVertical: 7,
   },
   triggerTextCompact: {
-    fontSize: 13,
+    fontSize: 14,
   },
   menu: {
     borderWidth: 1,
-    borderRadius: 18,
+    borderRadius: radius.lg,
     maxWidth: 360,
   },
   optionsScroll: {

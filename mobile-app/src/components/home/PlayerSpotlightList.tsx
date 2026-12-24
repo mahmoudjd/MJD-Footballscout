@@ -1,5 +1,6 @@
 import React, { useContext } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "@/src/components/ui/Text";
 import { Image } from "expo-image";
 import { Link } from "expo-router";
 import Colors from "@/src/constants/Colors";

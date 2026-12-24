@@ -1,53 +1,20 @@
-import React, { useContext } from "react";
+import React from "react";
 import { StyleSheet, View } from "react-native";
-import Colors from "@/src/constants/Colors";
-import { AppContext } from "@/src/context/AppContext";
 import Skeleton, { SkeletonGroup } from "@/src/components/ui/Skeleton";
 
 export default function HomeInsightsSkeleton() {
-  const { isDark } = useContext(AppContext);
-  const colorKey = isDark ? "dark" : "light";
-
   return (
-    <View
-      accessible aria-busy={true} accessibilityRole="progressbar" accessibilityLabel="Loading overview"
-      style={[
-        styles.container,
-        {
-          backgroundColor: Colors[colorKey].background,
-        },
-      ]}
-    >
+    <View accessible aria-busy={true} accessibilityRole="progressbar" accessibilityLabel="Loading overview">
       <SkeletonGroup>
-        <Skeleton height={26} width={220} />
-        <View style={{ height: 8 }} />
-        <Skeleton height={14} width={280} />
-
-        <View style={styles.grid3}>
-          <View style={{ flex: 1 }}>
-            <Skeleton height={76} />
+        <View style={styles.stack}>
+          <Skeleton height={36} width={210} />
+          <View style={styles.row}>
+            <Skeleton height={196} width={150} radius={12} />
+            <Skeleton height={196} width={150} radius={12} />
           </View>
-          <View style={{ flex: 1 }}>
-            <Skeleton height={76} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Skeleton height={76} />
-          </View>
-        </View>
-
-        <View style={styles.grid2}>
-          <View style={{ flex: 1 }}>
-            <Skeleton height={150} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Skeleton height={150} />
-          </View>
-        </View>
-
-        <View style={{ gap: 12 }}>
-          <Skeleton height={170} />
-          <Skeleton height={170} />
-          <Skeleton height={170} />
+          <Skeleton height={26} width={180} />
+          {[0, 1, 2, 3].map((row) => <Skeleton key={row} height={44} />)}
+          <Skeleton height={86} radius={12} />
         </View>
       </SkeletonGroup>
     </View>
@@ -55,21 +22,6 @@ export default function HomeInsightsSkeleton() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    width: "100%",
-    paddingHorizontal: 16,
-    paddingTop: 0,
-    paddingBottom: 16,
-    gap: 12,
-  },
-  grid3: {
-    width: "100%",
-    flexDirection: "row",
-    gap: 10,
-  },
-  grid2: {
-    width: "100%",
-    flexDirection: "row",
-    gap: 10,
-  },
+  stack: { gap: 18 },
+  row: { flexDirection: "row", gap: 14, overflow: "hidden" },
 });
