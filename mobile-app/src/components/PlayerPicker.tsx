@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import {
   Keyboard,
   Modal,
@@ -14,7 +14,7 @@ import {
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { getAllPlayers, saveSearchedPlayer, suggestPlayers } from "@/src/api/players";
+import { suggestPlayers } from "@/src/api/players";
 import AppButton from "@/src/components/ui/AppButton";
 import { LoadingSection } from "@/src/components/ui/LoadingState";
 import Colors from "@/src/constants/Colors";
@@ -30,6 +30,7 @@ import {
   type PickerPosition,
   type PlayerPick,
 } from "@/src/utils/playerPicker";
+import { useAllPlayers, useSavePlayer } from "@/src/queries/players";
 import { useAuthorizedRequest } from "@/src/utils/useAuthorizedRequest";
 
 const priorities: RecruitmentPriority[] = ["low", "medium", "high", "critical"];
@@ -111,8 +112,8 @@ function PickerBody({
   const colors = Colors[isDark ? "dark" : "light"];
   const insets = useSafeAreaInsets();
   const authorized = useAuthorizedRequest();
-  const [players, setPlayers] = useState<SearchPlayerType[] | null>(null);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const { data: players, isLoadingError: loadFailed, refetch } = useAllPlayers();
+  const savePlayer = useSavePlayer();
   const [suggestions, setSuggestions] = useState<{ query: string; players: SearchPlayerType[] }>({
     query: "",
     players: [],
@@ -127,19 +128,6 @@ function PickerBody({
   const onlyIds = !showAll && watchlistIds?.size ? watchlistIds : undefined;
   const query = search.trim();
   const asksCatalogue = !onlyIds && query.length >= 3;
-
-  const loadPlayers = useCallback(async () => {
-    setLoadFailed(false);
-    try {
-      setPlayers(await getAllPlayers());
-    } catch {
-      setLoadFailed(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadPlayers();
-  }, [loadPlayers]);
 
   useEffect(() => {
     if (!asksCatalogue) return;
@@ -202,7 +190,7 @@ function PickerBody({
     setError("");
     const failed = await addPicks(
       selected,
-      (player) => authorized((token) => saveSearchedPlayer(token, player)),
+      savePlayer,
       onAdd,
     );
     await onAdded?.();
@@ -400,7 +388,7 @@ function PickerBody({
               <Text accessibilityRole="alert" style={{ color: colors.text }}>
                 Player list unavailable.
               </Text>
-              <AppButton label="Retry" size="sm" variant="ghost" fullWidth={false} onPress={loadPlayers} />
+              <AppButton label="Retry" size="sm" variant="ghost" fullWidth={false} onPress={() => void refetch()} />
             </View>
           ) : !sections.length ? (
             <View style={styles.message}>

@@ -10,22 +10,21 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
-import { router, useFocusEffect } from "expo-router";
+import { router } from "expo-router";
 import { PlayerType, SearchPlayerType } from "@/src/data/Types";
 import PlayerItem from "@/src/components/PlayerItem";
 import { AppContext } from "@/src/context/AppContext";
 import Colors from "@/src/constants/Colors";
 import SearchField from "@/src/components/SearchField";
 import { convert } from "@/src/convert";
-import {
-  getAllPlayers,
-  getSearchNotice,
-  saveSearchedPlayer,
-  searchPlayers,
-} from "@/src/api/players";
+import { searchPlayers } from "@/src/api/players";
+import { useAllPlayers, useSavePlayer, useSearchNotice } from "@/src/queries/players";
+import { queryKeys } from "@/src/queries/queryKeys";
+import { useRefreshOnFocus } from "@/src/queries/useRefreshOnFocus";
+import { showError } from "@/src/utils/showError";
+import LoadError from "@/src/components/ui/LoadError";
 import ScreenContainer from "@/src/components/ui/ScreenContainer";
 import { useAuth } from "@/src/context/AuthContext";
-import { runAuthorizedRequest } from "@/src/utils/runAuthorizedRequest";
 import { getPlayerDisplayName } from "@/src/utils/playerDisplay";
 import FeatureGuide, { GuideSection } from "@/src/components/ui/FeatureGuide";
 import PageHeaderCard from "@/src/components/ui/PageHeaderCard";
@@ -80,22 +79,24 @@ const searchGuideSections: GuideSection[] = [
 export default function SearchScreen() {
   const { isDark } = useContext(AppContext);
   const colors = Colors[isDark ? "dark" : "light"];
-  const { session, isAuthenticated, refreshSession } = useAuth();
-  const [players, setPlayers] = useState<PlayerType[]>([]);
+  const { isAuthenticated } = useAuth();
+  const { data: players, isLoading: loading, isLoadingError, refetch } = useAllPlayers();
+  const { data: searchNotice } = useSearchNotice();
+  const savePlayer = useSavePlayer();
+  useRefreshOnFocus(queryKeys.allPlayers);
+  useRefreshOnFocus(queryKeys.searchNotice);
   const [serverResults, setServerResults] = useState<SearchPlayerType[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [validationMessage, setValidationMessage] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
   const [showServerResults, setShowServerResults] = useState(false);
   const [savingByKey, setSavingByKey] = useState<Record<string, boolean>>({});
-  const [loading, setLoading] = useState<boolean>(true);
   const [isRemoteSearching, setIsRemoteSearching] = useState(false);
   const [recent, setRecent] = useState<string[]>(recentSearches);
-  const [searchNotice, setSearchNotice] = useState<string | null>(null);
 
   const localResults = useMemo<SearchPlayerType[]>(() => {
     const term = convert(searchTerm.trim()).toLowerCase();
-    if (!term) return [];
+    if (!term || !players) return [];
     // Search by name only (player name variants), not club/country/position.
     return players.filter(
       (player: PlayerType) =>
@@ -107,26 +108,6 @@ export default function SearchScreen() {
   const results = useMemo(() => {
     return showServerResults ? serverResults : localResults;
   }, [showServerResults, serverResults, localResults]);
-
-  const fetchPlayers = useCallback(async () => {
-    try {
-      setLoading(true);
-      const data = await getAllPlayers();
-      setPlayers(data);
-    } catch (error) {
-      console.error(error);
-      Alert.alert("Error", "Players could not be loaded.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      fetchPlayers();
-      getSearchNotice().then(setSearchNotice).catch(() => setSearchNotice(null));
-    }, [fetchPlayers]),
-  );
 
   const rememberSearch = useCallback((query: string) => {
     const normalized = query.trim();
@@ -175,28 +156,18 @@ export default function SearchScreen() {
       router.push({ pathname: "/login", params: { callbackUrl: "/search" } });
       return;
     }
-    if (!session) return;
 
     const key = resultKey(player, index);
 
     try {
       setSavingByKey((current) => ({ ...current, [key]: true }));
-      const saved = await runAuthorizedRequest({
-        session,
-        refreshSession,
-        request: (token) => saveSearchedPlayer(token, player),
-      });
+      const saved = await savePlayer(player);
 
       setServerResults((current) => current.map((item, i) => (i === index ? saved : item)));
-      setPlayers((current) =>
-        current.some((entry) => entry._id === saved._id) ? current : [saved, ...current],
-      );
 
       Alert.alert("Success", `${getPlayerDisplayName(saved)} was added to your list.`);
     } catch (error) {
-      console.error(error);
-      const message = error instanceof Error ? error.message : "Could not save player.";
-      Alert.alert("Error", message);
+      showError("Error", error);
     } finally {
       setSavingByKey((current) => ({ ...current, [key]: false }));
     }
@@ -268,6 +239,8 @@ export default function SearchScreen() {
 
         {loading || isRemoteSearching ? (
           <LoadingSection label="Searching players" rows={4} />
+        ) : isLoadingError && !showServerResults ? (
+          <LoadError message="Players could not be loaded." onRetry={refetch} />
         ) : hasSearched && resultCount === 0 ? (
           <View style={styles.emptyResult}>
             <View style={[styles.emptyIcon, { backgroundColor: colors.surfaceSoft }]}>

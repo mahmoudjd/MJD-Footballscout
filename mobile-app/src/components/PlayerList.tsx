@@ -1,6 +1,6 @@
 import Skeleton from "@/src/components/ui/Skeleton";
 import React, { useCallback, useContext, useMemo, useState } from "react";
-import { router, useFocusEffect, useNavigation } from "expo-router";
+import { router, useNavigation } from "expo-router";
 import {
   View,
   Text,
@@ -12,13 +12,20 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Filter from "../components/Filter";
-import { AdvancedSortBy, AdvancedSortOrder, PlayerType } from "../data/Types";
+import { AdvancedPlayersFilters, AdvancedSortBy, AdvancedSortOrder, PlayerType } from "../data/Types";
 import Colors from "../constants/Colors";
 import { AppContext } from "../context/AppContext";
 import Pagination from "../components/Pagination";
-import { getAdvancedPlayers, getAllPlayers, updateAllPlayers } from "@/src/api/players";
 import { useAuth } from "../context/AuthContext";
-import { runAuthorizedRequest } from "@/src/utils/runAuthorizedRequest";
+import {
+  useAllPlayers,
+  usePlayerPage,
+  useRefreshPlayerLists,
+  useUpdateAllPlayers,
+} from "@/src/queries/players";
+import { queryKeys } from "@/src/queries/queryKeys";
+import { useRefreshOnFocus } from "@/src/queries/useRefreshOnFocus";
+import { showError } from "@/src/utils/showError";
 import PlayerItem from "@/src/components/PlayerItem";
 import AppSelect from "@/src/components/ui/AppSelect";
 import FeatureGuide, { GuideSection } from "@/src/components/ui/FeatureGuide";
@@ -99,20 +106,12 @@ function normalizeAgeRange(selectedAgeGroup: AgeGroup, minAgeInput: string, maxA
 export default function PlayerList() {
   const navigation = useNavigation();
   const { isDark } = useContext(AppContext);
-  const { session, isAdmin, refreshSession } = useAuth();
+  const { isAdmin } = useAuth();
 
-  const [players, setPlayers] = useState<PlayerType[]>([]);
-  const [nationalities, setNationalities] = useState<{ label: string; value: string }[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [isPageLoading, setIsPageLoading] = useState(false);
   const [showPageLoadingIndicator, setShowPageLoadingIndicator] = useState(false);
-  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>("");
-  const [isUpdatingAll, setIsUpdatingAll] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [elemsPerPage, setElemsPerPage] = useState(10);
-  const [totalPlayers, setTotalPlayers] = useState(0);
 
   const [selectedPosition, setSelectedPosition] = useState("");
   const [selectedAgeGroup, setSelectedAgeGroup] = useState<AgeGroup>("");
@@ -124,140 +123,48 @@ export default function PlayerList() {
   const [maxValue, setMaxValue] = useState("");
   const [sortBy, setSortBy] = useState<SortByOption>("");
   const [sortOrder, setSortOrder] = useState<SortOrderOption>("");
-  const playersPageCacheRef = React.useRef<Map<string, { items: PlayerType[]; total: number }>>(new Map());
 
+  const ageRange = normalizeAgeRange(selectedAgeGroup, minAge, maxAge);
+  const valueRange = { minValue: parseNumberInput(minValue), maxValue: parseNumberInput(maxValue) };
+  const isRangeInvalid =
+    (ageRange.minAge ?? -Infinity) > (ageRange.maxAge ?? Infinity) ||
+    (valueRange.minValue ?? -Infinity) > (valueRange.maxValue ?? Infinity);
+  const filters: AdvancedPlayersFilters = {
+    position: selectedPosition || undefined,
+    country: selectedNationality || undefined,
+    club: clubQuery || undefined,
+    ...ageRange,
+    ...valueRange,
+    sortBy: sortBy || undefined,
+    order: sortOrder || undefined,
+    limit: elemsPerPage,
+    offset: (currentPage - 1) * elemsPerPage,
+  };
+
+  const page = usePlayerPage(isRangeInvalid ? null : filters);
+  const { data: allPlayers } = useAllPlayers();
+  const { mutate: updateAllPlayers, isPending: isUpdatingAll } = useUpdateAllPlayers();
+  const refreshLists = useRefreshPlayerLists();
+  useRefreshOnFocus(queryKeys.playerLists);
+
+  const players = isRangeInvalid ? [] : (page.data?.items ?? []);
+  const totalPlayers = isRangeInvalid ? 0 : (page.data?.total ?? 0);
   const totalPages = Math.max(1, Math.ceil(totalPlayers / elemsPerPage));
+  const loading = page.isLoading;
+  const isPageLoading = !isRangeInvalid && page.isPlaceholderData;
+  const errorMessage = isRangeInvalid
+    ? "Filter range is invalid."
+    : page.isLoadingError
+      ? "Error: failed to fetch players."
+      : "";
 
-  const fetchNationalities = useCallback(async () => {
-    try {
-      const data = await getAllPlayers();
-      const countries = Array.from(
-        new Set(
-          data
-            .map((player) => (player.country || "").trim())
-            .filter(Boolean),
-        ),
-      ).sort((a, b) => a.localeCompare(b));
-
-      setNationalities(
-        countries.map((country) => ({
-          label: country,
-          value: country,
-        })),
-      );
-    } catch (error) {
-      console.error(error);
-    }
-  }, []);
-
-  const fetchFilteredData = useCallback(async (options?: { force?: boolean }) => {
-    const { minAge: normalizedMinAge, maxAge: normalizedMaxAge } = normalizeAgeRange(
-      selectedAgeGroup,
-      minAge,
-      maxAge,
-    );
-    const minValueAmount = parseNumberInput(minValue);
-    const maxValueAmount = parseNumberInput(maxValue);
-
-    if (
-      (normalizedMinAge !== undefined && normalizedMaxAge !== undefined && normalizedMinAge > normalizedMaxAge) ||
-      (minValueAmount !== undefined && maxValueAmount !== undefined && minValueAmount > maxValueAmount)
-    ) {
-      setPlayers([]);
-      setTotalPlayers(0);
-      setErrorMessage("Filter range is invalid.");
-      setLoading(false);
-      setIsPageLoading(false);
-      return;
-    }
-
-    const requestParams = {
-      position: selectedPosition || undefined,
-      country: selectedNationality || undefined,
-      club: clubQuery || undefined,
-      minAge: normalizedMinAge,
-      maxAge: normalizedMaxAge,
-      minValue: minValueAmount,
-      maxValue: maxValueAmount,
-      sortBy: sortBy || undefined,
-      order: sortOrder || undefined,
-      limit: elemsPerPage,
-      offset: (currentPage - 1) * elemsPerPage,
-    } as const;
-
-    const cacheKey = JSON.stringify({
-      ...requestParams,
-      position: requestParams.position ?? null,
-      country: requestParams.country ?? null,
-      club: requestParams.club ?? null,
-      minAge: requestParams.minAge ?? null,
-      maxAge: requestParams.maxAge ?? null,
-      minValue: requestParams.minValue ?? null,
-      maxValue: requestParams.maxValue ?? null,
-      sortBy: requestParams.sortBy ?? null,
-      order: requestParams.order ?? null,
-    });
-
-    if (!options?.force) {
-      const cachedPage = playersPageCacheRef.current.get(cacheKey);
-      if (cachedPage) {
-        setPlayers(cachedPage.items);
-        setTotalPlayers(cachedPage.total);
-        setErrorMessage("");
-        setLoading(false);
-        setIsPageLoading(false);
-        if (!hasLoadedOnce) {
-          setHasLoadedOnce(true);
-        }
-        return;
-      }
-    }
-
-    try {
-      if (!hasLoadedOnce) {
-        setLoading(true);
-      } else {
-        setIsPageLoading(true);
-      }
-      setErrorMessage("");
-
-      const response = await getAdvancedPlayers(requestParams);
-
-      setPlayers(response.items);
-      setTotalPlayers(response.total);
-      playersPageCacheRef.current.set(cacheKey, {
-        items: response.items,
-        total: response.total,
-      });
-      if (!hasLoadedOnce) {
-        setHasLoadedOnce(true);
-      }
-    } catch (error) {
-      console.error(error);
-      if (!hasLoadedOnce) {
-        setPlayers([]);
-        setTotalPlayers(0);
-      }
-      setErrorMessage("Error: failed to fetch players.");
-    } finally {
-      setLoading(false);
-      setIsPageLoading(false);
-    }
-  }, [
-    hasLoadedOnce,
-    selectedPosition,
-    selectedAgeGroup,
-    selectedNationality,
-    clubQuery,
-    minAge,
-    maxAge,
-    minValue,
-    maxValue,
-    sortBy,
-    sortOrder,
-    elemsPerPage,
-    currentPage,
-  ]);
+  const nationalities = useMemo(
+    () =>
+      [...new Set(allPlayers?.map((player) => (player.country || "").trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b))
+        .map((country) => ({ label: country, value: country })),
+    [allPlayers],
+  );
 
   React.useEffect(() => {
     if (!isPageLoading) {
@@ -274,68 +181,23 @@ export default function PlayerList() {
     };
   }, [isPageLoading]);
 
-  useFocusEffect(
-    useCallback(() => {
-      fetchFilteredData();
-    }, [fetchFilteredData]),
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      fetchNationalities();
-    }, [fetchNationalities]),
-  );
-
-  const handleUpdateAllPlayers = useCallback(async () => {
-    if (!isAdmin) {
-      Alert.alert("Forbidden", "Only admins can update all players.");
-      return;
-    }
-
-    if (!session?.accessToken) {
-      Alert.alert("Login required", "Please sign in first.");
-      return;
-    }
-
-    try {
-      setIsUpdatingAll(true);
-      const response = await runAuthorizedRequest({
-        session,
-        refreshSession,
-        request: (token) => updateAllPlayers(token),
-      });
-      Alert.alert("Success", response.message || "All players were updated.");
-      playersPageCacheRef.current.clear();
-      await fetchNationalities();
-      await fetchFilteredData({ force: true });
-    } catch (error) {
-      console.error(error);
-      const message = error instanceof Error ? error.message : "Update failed";
-      Alert.alert("Error", message);
-    } finally {
-      setIsUpdatingAll(false);
-    }
-  }, [isAdmin, session, refreshSession, fetchNationalities, fetchFilteredData]);
-
-  const confirmUpdateAll = useCallback(() => {
-    if (!isAdmin) {
-      Alert.alert("Forbidden", "Only admins can update all players.");
-      return;
-    }
-
-    Alert.alert(
-      "Update all players",
-      "Do you really want to reload all players?",
-      [
+  const confirmUpdateAll = useCallback(
+    () =>
+      Alert.alert("Update all players", "Do you really want to reload all players?", [
         { text: "Cancel", style: "cancel" },
         {
           text: "Update",
           style: "default",
-          onPress: handleUpdateAllPlayers,
+          onPress: () =>
+            updateAllPlayers(undefined, {
+              onSuccess: ({ message }) =>
+                Alert.alert("Success", message || "All players were updated."),
+              onError: (error) => showError("Error", error),
+            }),
         },
-      ],
-    );
-  }, [isAdmin, handleUpdateAllPlayers]);
+      ]),
+    [updateAllPlayers],
+  );
 
   const resetFilters = useCallback(() => {
     setSelectedPosition("");
@@ -353,13 +215,9 @@ export default function PlayerList() {
 
   const refreshPlayers = useCallback(async () => {
     setIsRefreshing(true);
-    playersPageCacheRef.current.clear();
-    try {
-      await Promise.all([fetchNationalities(), fetchFilteredData({ force: true })]);
-    } finally {
-      setIsRefreshing(false);
-    }
-  }, [fetchFilteredData, fetchNationalities]);
+    await refreshLists();
+    setIsRefreshing(false);
+  }, [refreshLists]);
 
   const renderPlayerOfPage = useCallback((page: number) => {
     if (page < 1 || page > totalPages) return;
@@ -399,9 +257,7 @@ export default function PlayerList() {
             accessibilityRole="button"
             accessibilityLabel="Refresh players"
             hitSlop={10}
-            onPress={async () => {
-              await refreshPlayers();
-            }}
+            onPress={refreshPlayers}
           >
             <Text>
               <Ionicons name="refresh" size={24} color={headerIconColor} />
@@ -414,7 +270,7 @@ export default function PlayerList() {
 
   return (
     <FlatList
-      data={loading && !hasLoadedOnce ? [] : players}
+      data={players}
       renderItem={renderPlayer}
       keyExtractor={(player) => player._id}
       contentInsetAdjustmentBehavior="automatic"
@@ -596,12 +452,12 @@ export default function PlayerList() {
         </>
       )}
       ListEmptyComponent={
-        loading && !hasLoadedOnce ? (
+        loading ? (
           <PlayerListSkeleton />
         ) : (
           <PlayerListEmptyState
             error={errorMessage || undefined}
-            onAction={errorMessage ? refreshPlayers : resetFilters}
+            onAction={page.isLoadingError ? refreshPlayers : resetFilters}
           />
         )
       }
