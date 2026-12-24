@@ -9,6 +9,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "test": "node --test 'src/**/*.test.mjs'",
     "lint": "next typegen && eslint .",
     "lint:fix": "next typegen && eslint . --fix",
     "format": "prettier . --write",
