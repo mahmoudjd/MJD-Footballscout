@@ -186,25 +186,17 @@ function toHighlightPlayer(player: any) {
 }
 
 export async function getPlayerById(context: AppContext, id: string) {
-    try {
-        logger.debug(`Fetching player by ID: ${id}`);
-        if (!ObjectId.isValid(id)) {
-            throw new ApiError(400, "Invalid player id");
-        }
-        const playerId = new ObjectId(id);
-        const player = await context.players.findOne({_id: playerId});
-        if (!player) {
-            logger.warn(`Player not found with ID: ${id}`);
-            return null;
-        }
-        return {...player, website: playerWebsite(player.website), ...profileDetails(player, await getCatalogue()), position: normalizePosition(player.position)};
-    } catch (error: any) {
-        if (error instanceof ApiError) {
-            throw error;
-        }
-        logger.error(`Failed to fetch player by ID ${id}: ${error.stack || error.message}`);
-        throw new Error("Failed to fetch player by ID");
+    logger.debug(`Fetching player by ID: ${id}`);
+    if (!ObjectId.isValid(id)) {
+        throw new ApiError(400, "Invalid player id");
     }
+    const playerId = new ObjectId(id);
+    const player = await context.players.findOne({_id: playerId});
+    if (!player) {
+        logger.warn(`Player not found with ID: ${id}`);
+        return null;
+    }
+    return {...player, website: playerWebsite(player.website), ...profileDetails(player, await getCatalogue()), position: normalizePosition(player.position)};
 }
 
 export async function createPlayer(context: AppContext, player: any) {
@@ -237,30 +229,22 @@ export async function createPlayer(context: AppContext, player: any) {
 }
 
 export async function deletePlayerById(context: AppContext, id: string) {
-    try {
-        logger.info(`Deleting player by ID: ${id}`);
-        if (!ObjectId.isValid(id)) {
-            throw new ApiError(400, "Invalid player id");
-        }
-        const playerId = new ObjectId(id);
-        const player = await context.players.findOne({_id: playerId});
-        if (!player) {
-            logger.warn(`Player not found with ID: ${id}`);
-            return null;
-        }
-        const deletedPlayer = await context.players.deleteOne({_id: playerId});
-        if (!deletedPlayer.acknowledged) {
-            logger.warn(`Failed to delete player with ID (${id})`);
-            return null;
-        }
-        return deletedPlayer;
-    } catch (error: any) {
-        if (error instanceof ApiError) {
-            throw error;
-        }
-        logger.error(`Failed to delete player by ID ${id}: ${error.stack || error.message}`);
-        throw new Error("Failed to delete player by ID");
+    logger.info(`Deleting player by ID: ${id}`);
+    if (!ObjectId.isValid(id)) {
+        throw new ApiError(400, "Invalid player id");
     }
+    const playerId = new ObjectId(id);
+    const player = await context.players.findOne({_id: playerId});
+    if (!player) {
+        logger.warn(`Player not found with ID: ${id}`);
+        return null;
+    }
+    const deletedPlayer = await context.players.deleteOne({_id: playerId});
+    if (!deletedPlayer.acknowledged) {
+        logger.warn(`Failed to delete player with ID (${id})`);
+        return null;
+    }
+    return deletedPlayer;
 }
 
 // Profiles with a provider ID must never fall back to another player by name.
@@ -360,150 +344,135 @@ export async function searchPlayers(context: AppContext, name: string) {
 }
 
 export async function getPlayers(context: AppContext) {
-    try {
-        logger.debug("Fetching all players");
-        // List views never render these per-player arrays; profiles load /players/:id.
-        const players = await context.players
-            .find({}, {projection: PLAYER_LIST_PROJECTION})
-            .toArray();
-        if (players.length === 0) {
-            logger.warn("No players found");
-            return [];
-        }
-        const catalogue = players.some(p => p.transfermarktId) ? await getCatalogue() : undefined;
-        return players.map((player) => ({
-            ...player,
-            website: playerWebsite(player.website) || (player.transfermarktId && catalogue?.website(player.transfermarktId)) || "",
-            position: normalizePosition(player.position),
-        }));
-    } catch (error: any) {
-        logger.error(`Error fetching players: ${error.stack || error.message}`);
-        throw new Error("Failed to fetch players");
+    logger.debug("Fetching all players");
+    // List views never render these per-player arrays; profiles load /players/:id.
+    const players = await context.players
+        .find({}, {projection: PLAYER_LIST_PROJECTION})
+        .toArray();
+    if (players.length === 0) {
+        logger.warn("No players found");
+        return [];
     }
+    const catalogue = players.some(p => p.transfermarktId) ? await getCatalogue() : undefined;
+    return players.map((player) => ({
+        ...player,
+        website: playerWebsite(player.website) || (player.transfermarktId && catalogue?.website(player.transfermarktId)) || "",
+        position: normalizePosition(player.position),
+    }));
 }
 
 export async function getPlayersStats(context: AppContext) {
-    try {
-        logger.debug("Calculating players stats");
-        const players = await context.players.find({}, {
-            projection: {
-                age: 1,
-                elo: 1,
-                position: 1,
-                country: 1,
-                timestamp: 1,
-            },
-        }).toArray();
+    logger.debug("Calculating players stats");
+    const players = await context.players.find({}, {
+        projection: {
+            age: 1,
+            elo: 1,
+            position: 1,
+            country: 1,
+            timestamp: 1,
+        },
+    }).toArray();
 
-        if (players.length === 0) {
-            return {
-                totalPlayers: 0,
-                averageAge: 0,
-                averageElo: 0,
-                positions: [],
-                topCountries: [],
-                latestUpdate: null,
-            };
-        }
-
-        let ageSum = 0;
-        let ageCount = 0;
-        let eloSum = 0;
-        let eloCount = 0;
-        let latestUpdateMs: number | null = null;
-
-        const positionCount = new Map<string, number>();
-        const countryCount = new Map<string, number>();
-
-        for (const player of players) {
-            if (Number.isFinite(player.age) && player.age > 0) {
-                ageSum += player.age;
-                ageCount += 1;
-            }
-
-            if (Number.isFinite(player.elo) && player.elo > 0) {
-                eloSum += player.elo;
-                eloCount += 1;
-            }
-
-            incrementCounter(positionCount, normalizePositionForStats(player.position));
-            incrementCounter(countryCount, player.country || "Unknown");
-
-            const parsedTimestamp = player.timestamp ? new Date(player.timestamp).getTime() : Number.NaN;
-            if (!Number.isNaN(parsedTimestamp) && (latestUpdateMs === null || parsedTimestamp > latestUpdateMs)) {
-                latestUpdateMs = parsedTimestamp;
-            }
-        }
-
-        const positions = Array.from(positionCount.entries())
-            .map(([position, count]) => ({position, count}))
-            .sort((a, b) => b.count - a.count);
-
-        const topCountries = Array.from(countryCount.entries())
-            .map(([country, count]) => ({country, count}))
-            .sort((a, b) => b.count - a.count)
-            .slice(0, 5);
-
+    if (players.length === 0) {
         return {
-            totalPlayers: players.length,
-            averageAge: ageCount > 0 ? Number((ageSum / ageCount).toFixed(1)) : 0,
-            averageElo: eloCount > 0 ? Math.round(eloSum / eloCount) : 0,
-            positions,
-            topCountries,
-            latestUpdate: latestUpdateMs ? new Date(latestUpdateMs).toISOString() : null,
+            totalPlayers: 0,
+            averageAge: 0,
+            averageElo: 0,
+            positions: [],
+            topCountries: [],
+            latestUpdate: null,
         };
-    } catch (error: any) {
-        logger.error(`Error calculating players stats: ${error.stack || error.message}`);
-        throw new Error("Failed to calculate players stats");
     }
+
+    let ageSum = 0;
+    let ageCount = 0;
+    let eloSum = 0;
+    let eloCount = 0;
+    let latestUpdateMs: number | null = null;
+
+    const positionCount = new Map<string, number>();
+    const countryCount = new Map<string, number>();
+
+    for (const player of players) {
+        if (Number.isFinite(player.age) && player.age > 0) {
+            ageSum += player.age;
+            ageCount += 1;
+        }
+
+        if (Number.isFinite(player.elo) && player.elo > 0) {
+            eloSum += player.elo;
+            eloCount += 1;
+        }
+
+        incrementCounter(positionCount, normalizePositionForStats(player.position));
+        incrementCounter(countryCount, player.country || "Unknown");
+
+        const parsedTimestamp = player.timestamp ? new Date(player.timestamp).getTime() : Number.NaN;
+        if (!Number.isNaN(parsedTimestamp) && (latestUpdateMs === null || parsedTimestamp > latestUpdateMs)) {
+            latestUpdateMs = parsedTimestamp;
+        }
+    }
+
+    const positions = Array.from(positionCount.entries())
+        .map(([position, count]) => ({position, count}))
+        .sort((a, b) => b.count - a.count);
+
+    const topCountries = Array.from(countryCount.entries())
+        .map(([country, count]) => ({country, count}))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 5);
+
+    return {
+        totalPlayers: players.length,
+        averageAge: ageCount > 0 ? Number((ageSum / ageCount).toFixed(1)) : 0,
+        averageElo: eloCount > 0 ? Math.round(eloSum / eloCount) : 0,
+        positions,
+        topCountries,
+        latestUpdate: latestUpdateMs ? new Date(latestUpdateMs).toISOString() : null,
+    };
 }
 
 export async function getPlayersHighlights(context: AppContext) {
-    try {
-        logger.debug("Calculating players highlights");
-        const players = await context.players.find({}, {
-            projection: {
-                name: 1,
-                age: 1,
-                country: 1,
-                position: 1,
-                elo: 1,
-                image: 1,
-                currentClub: 1,
-                value: 1,
-                currency: 1,
-            },
-        }).toArray();
+    logger.debug("Calculating players highlights");
+    const players = await context.players.find({}, {
+        projection: {
+            name: 1,
+            age: 1,
+            country: 1,
+            position: 1,
+            elo: 1,
+            image: 1,
+            currentClub: 1,
+            value: 1,
+            currency: 1,
+        },
+    }).toArray();
 
-        if (players.length === 0) {
-            return {
-                topEloPlayers: [],
-                youngTalents: [],
-                marketLeaders: [],
-            };
-        }
-
-        const byEloDesc = [...players].sort((a, b) => (b.elo || 0) - (a.elo || 0));
-        const byMarketValueDesc = [...players].sort(
-            (a, b) => parseCompactCurrency(b.value, b.currency) - parseCompactCurrency(a.value, a.currency),
-        );
-
-        const topEloPlayers = byEloDesc.slice(0, 5).map(toHighlightPlayer);
-        const youngTalents = byEloDesc
-            .filter((p) => p.age > 0 && p.age <= 23)
-            .slice(0, 5)
-            .map(toHighlightPlayer);
-        const marketLeaders = byMarketValueDesc.slice(0, 5).map(toHighlightPlayer);
-
+    if (players.length === 0) {
         return {
-            topEloPlayers,
-            youngTalents,
-            marketLeaders,
+            topEloPlayers: [],
+            youngTalents: [],
+            marketLeaders: [],
         };
-    } catch (error: any) {
-        logger.error(`Error calculating players highlights: ${error.stack || error.message}`);
-        throw new Error("Failed to calculate players highlights");
     }
+
+    const byEloDesc = [...players].sort((a, b) => (b.elo || 0) - (a.elo || 0));
+    const byMarketValueDesc = [...players].sort(
+        (a, b) => parseCompactCurrency(b.value, b.currency) - parseCompactCurrency(a.value, a.currency),
+    );
+
+    const topEloPlayers = byEloDesc.slice(0, 5).map(toHighlightPlayer);
+    const youngTalents = byEloDesc
+        .filter((p) => p.age > 0 && p.age <= 23)
+        .slice(0, 5)
+        .map(toHighlightPlayer);
+    const marketLeaders = byMarketValueDesc.slice(0, 5).map(toHighlightPlayer);
+
+    return {
+        topEloPlayers,
+        youngTalents,
+        marketLeaders,
+    };
 }
 
 export async function updateAllPlayers(context: AppContext) {

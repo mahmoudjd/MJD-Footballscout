@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { MongoServerError } from "mongodb";
 import { AppContext } from "../../context/types";
+import { ApiError } from "../../middleware/customErrors";
 import { User, UserRegisterInput } from "./user.model";
 import { revokeAllUserSessions } from "./auth-sessions";
 
@@ -57,7 +58,7 @@ export async function createUser(
     return { ...newUser, _id: result.insertedId };
   } catch (error: any) {
     if (isDuplicateKeyError(error)) {
-      throw new Error("User already exists");
+      throw new ApiError(409, "This email already has an account. Please log in.");
     }
     throw error;
   }
@@ -86,7 +87,7 @@ export async function createGoogleUser(
     return { ...newUser, _id: result.insertedId };
   } catch (error: any) {
     if (isDuplicateKeyError(error)) {
-      throw new Error("User already exists");
+      throw new ApiError(409, "User already exists");
     }
     throw error;
   }

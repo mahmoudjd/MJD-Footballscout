@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import axios from "axios";
 import bcrypt from "bcryptjs";
-import type { Request, Response } from "express";
+import express from "express";
 import jwt from "jsonwebtoken";
 import { ObjectId } from "mongodb";
 import type { AppContext } from "../../context/types";
+import { errorHandler } from "../../middleware/error-handler";
+import { testRequest } from "../../shared/test-request";
 import createAuthRouter from "./auth.router";
 import { createMfaSecret, encryptMfaSecret, generateTotp } from "./mfa";
 
@@ -91,33 +93,21 @@ function collection() {
 function setup() {
   const users = collection();
   const authSessions = collection();
-  const router = createAuthRouter({
-    config: { env: "development", clientUrl: "*" }, // returns the emailed links in the response
-    users,
-    authSessions,
-  } as unknown as AppContext);
+  const server = express();
+  server.use(express.json());
+  server.use(
+    createAuthRouter({
+      config: { env: "development", clientUrl: "*" }, // returns the emailed links in the response
+      users,
+      authSessions,
+    } as unknown as AppContext),
+  );
+  server.use(errorHandler);
 
   const request = (method: string, url: string, body?: unknown, accessToken?: string) =>
-    new Promise<{ status: number; body: any }>((resolve, reject) => {
-      const headers: Record<string, string> = accessToken ? { authorization: `Bearer ${accessToken}` } : {};
-      const req = { method, url, headers, ip: "127.0.0.1", body, get: (name: string) => headers[name.toLowerCase()] };
-      const res = {
-        statusCode: 200,
-        setHeader() {},
-        status(code: number) {
-          this.statusCode = code;
-          return this;
-        },
-        json(payload: unknown) {
-          resolve({ status: this.statusCode, body: payload });
-        },
-        send(payload?: unknown) {
-          resolve({ status: this.statusCode, body: payload });
-        },
-      };
-      router(req as unknown as Request, res as unknown as Response, (error) =>
-        reject(error ?? new Error(`No route for ${method} ${url}`)),
-      );
+    testRequest(server, method, url, {
+      body,
+      headers: accessToken ? { authorization: `Bearer ${accessToken}` } : {},
     });
 
   return {
@@ -297,6 +287,7 @@ test("refreshing rotates the token and rejects stale, foreign and revoked ones",
   assert.equal((await refresh(first.refreshToken)).status, 401, "after that the old token is dead");
 
   assert.equal((await refresh()).status, 400);
+  assert.equal((await app.post("/refresh")).status, 400, "no body at all");
   assert.equal((await refresh(first.accessToken)).status, 401);
   assert.equal((await refresh(jwt.sign({ userId: user._id.toString(), tokenType: "refresh" }, "other"))).status, 401);
 

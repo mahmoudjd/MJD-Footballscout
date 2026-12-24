@@ -6,6 +6,7 @@ import compression from "compression";
 import cookieParser from "cookie-parser";
 import { createContext } from "./context/context";
 import logger from "./logger/logger";
+import { errorHandler } from "./middleware/error-handler";
 import createPlayersRouter from "./modules/players/players.router";
 import createAuthRouter from "./modules/auth/auth.router";
 import createWatchlistsRouter from "./modules/watchlists/watchlists.router";
@@ -53,6 +54,7 @@ async function startServer() {
     server.use("/shadow-teams", createShadowTeamsRouter(context));
     server.use("/recruitment", createRecruitmentRouter(context));
     server.use("/auth", createAuthRouter(context));
+    server.use(errorHandler);
 
     const stopPlayersAutoUpdateScheduler = startPlayersAutoUpdateScheduler(context);
     const stopOnboardingEmailScheduler = startOnboardingEmailScheduler(context);

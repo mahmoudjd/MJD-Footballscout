@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { Request, Response } from "express";
+import express from "express";
 import jwt from "jsonwebtoken";
 import { ObjectId } from "mongodb";
 import type { AppContext } from "../../context/types";
+import { testRequest } from "../../shared/test-request";
 import { linkGoogleAccount } from "./auth.controller";
 import createAuthRouter from "./auth.router";
 import type { User } from "./user.model";
@@ -47,30 +48,10 @@ async function link(user: User) {
 function post(env: string, path: string, body: unknown, collections: object) {
   process.env.JWT_SECRET = jwtSecret;
   delete process.env.RESEND_API_KEY;
-  const router = createAuthRouter({
-    config: { env },
-    ...collections,
-  } as unknown as AppContext);
-  return new Promise<{ status: number; body: any }>((resolve, reject) => {
-    const req = { method: "POST", url: path, headers: {}, ip: "127.0.0.1", body };
-    const res = {
-      statusCode: 200,
-      setHeader() {},
-      status(code: number) {
-        this.statusCode = code;
-        return this;
-      },
-      json(payload: unknown) {
-        resolve({ status: this.statusCode, body: payload });
-      },
-      send(payload?: unknown) {
-        resolve({ status: this.statusCode, body: payload });
-      },
-    };
-    router(req as unknown as Request, res as unknown as Response, (error) =>
-      reject(error ?? new Error(`No route for ${path}`)),
-    );
-  });
+  const app = express();
+  app.use(express.json());
+  app.use(createAuthRouter({ config: { env }, ...collections } as unknown as AppContext));
+  return testRequest(app, "POST", path, { body });
 }
 
 test("linking Google to an unverified account drops the untrusted password and MFA", async () => {
