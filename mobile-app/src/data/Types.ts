@@ -75,6 +75,19 @@ export interface AuthResponse {
   refreshToken: string;
 }
 
+export interface LoginInput {
+  email: string;
+  password: string;
+  mfaCode?: string;
+  mfaChallengeToken?: string;
+}
+
+/** Sent instead of tokens when the account needs an MFA code. */
+export interface MfaChallengeResponse {
+  mfaRequired: true;
+  mfaChallengeToken: string;
+}
+
 export interface CompareRankingItem {
   playerId: string;
   score: number;
