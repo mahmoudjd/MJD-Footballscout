@@ -8,7 +8,9 @@ import {
   updateRecruitmentWorkspace,
 } from "@/features/recruitment/api/recruitment-api"
 import { queryKeys } from "@/lib/react-query/query-keys"
-import type { RecruitmentCandidateInputType } from "@/lib/types/type"
+import type { RecruitmentCandidateInputType, RecruitmentCandidateType } from "@/lib/types/type"
+
+const updateKey = ["recruitment", "update-candidate"]
 
 export function useRecruitmentCandidates(enabled = true) {
   return useQuery({
@@ -22,12 +24,36 @@ export function useRecruitmentPipelineMutations() {
   const queryClient = useQueryClient()
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: queryKeys.recruitment.candidates })
+  // Same order as the API: last changed first.
+  const showFirst = (changed: RecruitmentCandidateType) =>
+    queryClient.setQueryData<RecruitmentCandidateType[]>(
+      queryKeys.recruitment.candidates,
+      (current) =>
+        current && [changed, ...current.filter((candidate) => candidate._id !== changed._id)],
+    )
   return {
     create: useMutation({ mutationFn: createRecruitmentCandidate, onSuccess: refresh }),
+    // The card moves right away. Changes are sent one after the other.
     update: useMutation({
+      mutationKey: updateKey,
+      scope: { id: updateKey.join() },
       mutationFn: ({ id, payload }: { id: string; payload: RecruitmentCandidateInputType }) =>
         updateRecruitmentCandidate(id, payload),
-      onSuccess: refresh,
+      onMutate: async ({ id, payload }) => {
+        await queryClient.cancelQueries({ queryKey: queryKeys.recruitment.candidates })
+        const previous = queryClient
+          .getQueryData<RecruitmentCandidateType[]>(queryKeys.recruitment.candidates)
+          ?.find((candidate) => candidate._id === id)
+        if (previous) showFirst({ ...previous, ...payload })
+        return previous
+      },
+      onError: (_error, _input, previous) => {
+        if (previous) showFirst(previous)
+      },
+      onSettled: () => {
+        // An earlier list would undo the changes that are still on their way.
+        if (queryClient.isMutating({ mutationKey: updateKey }) === 1) return refresh()
+      },
     }),
     remove: useMutation({ mutationFn: deleteRecruitmentCandidate, onSuccess: refresh }),
   }

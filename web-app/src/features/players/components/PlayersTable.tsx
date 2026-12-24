@@ -1,6 +1,6 @@
 "use client"
 
-import { memo, type ReactNode } from "react"
+import { memo, useState, type ReactNode } from "react"
 import PlayerTableRow, { type PlayerRowData } from "./PlayerTableRow"
 import { Text } from "@/components/ui/text"
 
@@ -14,6 +14,8 @@ interface PlayersTableProps {
   label?: string
   /** One extra column after ELO, e.g. the similarity match on profiles. */
   extraColumn?: { wide?: boolean; header: string; render: (player: PlayerRowData) => ReactNode }
+  /** Lets rows be dragged; a dropped player takes the place of the target. */
+  onReorder?: (playerId: string, targetId: string) => void
 }
 
 export const tableHeadCellClassName =
@@ -29,7 +31,15 @@ const PlayersTable = memo(
     ranked = false,
     label = "Players",
     extraColumn,
+    onReorder,
   }: PlayersTableProps) => {
+    const [draggedId, setDraggedId] = useState("")
+    const [overId, setOverId] = useState("")
+    const endDrag = () => {
+      setDraggedId("")
+      setOverId("")
+    }
+
     if (players.length === 0) {
       return (
         <div className="p-8 text-center">
@@ -110,6 +120,30 @@ const PlayersTable = memo(
                 isAdmin={isAdmin}
                 wideExtra={extraColumn?.wide}
                 extra={extraColumn ? extraColumn.render(player) : undefined}
+                isDropTarget={overId === player._id && draggedId !== player._id}
+                dragProps={
+                  onReorder && {
+                    draggable: true,
+                    onDragStart: (event) => {
+                      event.dataTransfer.effectAllowed = "move"
+                      // Without this, a drag that starts on the name moves its link.
+                      event.dataTransfer.setData("text/plain", player.name)
+                      event.dataTransfer.setDragImage(event.currentTarget, 20, 20)
+                      setDraggedId(player._id)
+                    },
+                    onDragOver: (event) => {
+                      if (!draggedId) return
+                      event.preventDefault()
+                      setOverId(player._id)
+                    },
+                    onDrop: (event) => {
+                      event.preventDefault()
+                      if (draggedId && draggedId !== player._id) onReorder(draggedId, player._id)
+                      endDrag()
+                    },
+                    onDragEnd: endDrag,
+                  }
+                }
               />
             ))}
           </tbody>

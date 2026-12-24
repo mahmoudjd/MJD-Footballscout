@@ -1,10 +1,11 @@
 "use client"
 
-import { memo, useCallback, type ReactNode } from "react"
+import { memo, useCallback, type HTMLAttributes, type ReactNode } from "react"
 import { PlayerPortrait } from "@/components/ui/player-portrait"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { OutlineIcons } from "@/components/icons/outline-icons"
+import { cn } from "@/lib/cn"
 import type { PlayerType } from "@/lib/types/type"
 import { AddToWatchlistMenu } from "@/features/watchlists/components/add-to-watchlist-menu"
 import {
@@ -41,6 +42,8 @@ interface PlayerTableRowProps {
   rank?: number
   extra?: ReactNode
   wideExtra?: boolean
+  dragProps?: HTMLAttributes<HTMLTableRowElement>
+  isDropTarget?: boolean
 }
 
 const cell =
@@ -55,6 +58,8 @@ const PlayerTableRow = memo(
     rank,
     extra,
     wideExtra,
+    dragProps,
+    isDropTarget = false,
   }: PlayerTableRowProps) => {
     const onDelete = useCallback(() => {
       onRequestDelete?.(player._id)
@@ -64,7 +69,14 @@ const PlayerTableRow = memo(
     const profileHref = getProtectedPlayerProfileHref(player._id, isLoggedIn)
 
     return (
-      <tr className="transition-colors hover:bg-[#f7fbf9]">
+      <tr
+        {...dragProps}
+        className={cn(
+          "transition-colors hover:bg-[#f7fbf9]",
+          dragProps && "cursor-grab active:cursor-grabbing",
+          isDropTarget && "bg-emerald-50 outline-2 -outline-offset-2 outline-emerald-700",
+        )}
+      >
         {rank !== undefined ? (
           <td
             className={`${cell} hidden w-8 pl-3 text-[13px] text-stone-500 tabular-nums @2xl:table-cell`}
