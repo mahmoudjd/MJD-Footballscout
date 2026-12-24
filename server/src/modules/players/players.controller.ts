@@ -1,5 +1,6 @@
 import {profileDetails, saveCataloguePlayer} from "./catalogue-search";
 import {PLAYER_LIST_PROJECTION, PlayerTypeSchemaWithoutID} from "./player.model";
+import {clearPlayersCache} from "./players-cache";
 import {AppContext} from "../../context/types";
 import {ObjectId} from "mongodb";
 import logger from "../../logger/logger";
@@ -63,6 +64,7 @@ export async function createPlayer(context: AppContext, player: any) {
 
     // @ts-ignore
     const result = await context.players.insertOne(data);
+    clearPlayersCache(context);
     const inserted = await context.players.findOne({_id: result.insertedId});
 
     logger.info(`Inserted player: ${inserted?.name}`);
@@ -81,6 +83,7 @@ export async function deletePlayerById(context: AppContext, id: string) {
         return null;
     }
     const deletedPlayer = await context.players.deleteOne({_id: playerId});
+    clearPlayersCache(context);
     if (!deletedPlayer.acknowledged) {
         logger.warn(`Failed to delete player with ID (${id})`);
         return null;

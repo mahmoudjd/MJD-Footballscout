@@ -5,6 +5,7 @@ import {
   getPlayerById,
   getPlayers,
 } from "./players.controller";
+import { cachePlayers } from "./players-cache";
 import { searchPlayers } from "./player-search.controller";
 import { getPlayersHighlights, getPlayersStats } from "./player-stats.controller";
 import { updateAllPlayers, updatePlayerFromWebSites } from "./player-update.controller";
@@ -47,17 +48,19 @@ const createPlayersRouter = (context: AppContext) => {
   const refreshRateLimiter = createRateLimiter({ windowMs: 10 * 60 * 1000, max: 30 });
 
   router.get("/players", async (req: Request, res: Response) => {
-    const players = await getPlayers(context);
+    const players = await cachePlayers(context, "list", () => getPlayers(context));
     res.status(200).json(players);
   });
 
   router.get("/players/stats", async (_req: Request, res: Response) => {
-    const stats = await getPlayersStats(context);
+    const stats = await cachePlayers(context, "stats", () => getPlayersStats(context));
     res.status(200).json(stats);
   });
 
   router.get("/players/highlights", async (_req: Request, res: Response) => {
-    const highlights = await getPlayersHighlights(context);
+    const highlights = await cachePlayers(context, "highlights", () =>
+      getPlayersHighlights(context),
+    );
     res.status(200).json(highlights);
   });
 

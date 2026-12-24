@@ -1,6 +1,7 @@
 import {profileDetails} from "./catalogue-search";
 import {playerChanges} from "./player-refresh";
 import {type PlayerType} from "./player.model";
+import {clearPlayersCache} from "./players-cache";
 import {AppContext} from "../../context/types";
 import {ObjectId} from "mongodb";
 import {extractPlayerData} from "../../scraper/scrapingData";
@@ -92,6 +93,7 @@ async function refreshPlayer(context: AppContext, id: ObjectId, catalogue: Catal
         {$set:{...fields, timestamp:new Date()}},
         {returnDocument:"after"},
     );
+    clearPlayersCache(context);
     if (!updated) {
         const latest = await context.players.findOne({_id:id});
         if (!latest) return null;
