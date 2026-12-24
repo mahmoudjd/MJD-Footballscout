@@ -182,13 +182,13 @@ export const faqGroups: FaqGroup[] = [
         id: "security-emails",
         question: "Which security emails will I receive?",
         answer:
-          "The app can notify you when a password is changed or reset, MFA is enabled or disabled, or your account is deactivated. Manage these alerts from your Profile.",
+          "The app can notify you when a password is changed or reset, MFA is enabled or disabled, or your account is deleted. Manage these alerts from your Profile.",
       },
       {
-        id: "deactivate-account",
-        question: "What happens when I deactivate my account?",
+        id: "delete-account",
+        question: "What happens when I delete my account?",
         answer:
-          "Your account remains stored for auditing but is marked as deactivated. Sign-in and authenticated API access are blocked until an administrator reactivates it.",
+          "Your profile, watchlists, squads, scouting reports and recruitment data are permanently deleted, and you are signed out on every device. This cannot be undone.",
       },
       {
         id: "free-tools",

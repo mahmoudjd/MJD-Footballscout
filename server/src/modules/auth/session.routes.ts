@@ -7,10 +7,20 @@ import { errorMessages } from "../../middleware/error-handler";
 import type { UserRole } from "../../shared/auth";
 import type { AuthServices } from "./auth-services";
 import { createAuthSession, revokeAuthSession, rotateAuthSession } from "./auth-sessions";
-import { createGoogleUser, findUserByEmail, linkGoogleAccount } from "./auth.controller";
+import { requestAppleRefreshToken, verifyAppleIdToken } from "./apple-token";
+import {
+  createProviderUser,
+  findUserByEmail,
+  linkProviderAccount,
+  providerIdField,
+  type ProviderIdentity,
+} from "./auth.controller";
 import { verifyGoogleIdToken } from "./google-token";
 import { registerSuccessfulLogin } from "./login-context";
+import { encryptMfaSecret } from "./mfa";
 import {
+  AppleLoginInputSchema,
+  type User,
   UserGoogleLoginInput,
   UserGoogleLoginInputSchema,
   UserLoginInput,
@@ -29,10 +39,9 @@ export function registerSessionRoutes(router: Router, services: AuthServices) {
     verifyMfaCode,
   } = services;
 
-  const GOOGLE_CLIENT_IDS = (process.env.GOOGLE_CLIENT_ID || "")
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
+  const clientIds = (value = "") => value.split(",").map((item) => item.trim()).filter(Boolean);
+  const GOOGLE_CLIENT_IDS = clientIds(process.env.GOOGLE_CLIENT_ID);
+  const APPLE_CLIENT_IDS = clientIds(process.env.APPLE_CLIENT_ID);
 
   const signTokens = (
     user: { _id: ObjectId; email: string; role?: UserRole; authVersion?: number },
@@ -77,6 +86,56 @@ export function registerSessionRoutes(router: Router, services: AuthServices) {
     } catch (error) {
       logger.error("Failed to record successful login context", error);
     }
+  };
+
+  /** Signs in with a verified Google or Apple identity, and links or creates the account if needed. */
+  const signInWithProvider = async (
+    req: Request,
+    res: Response,
+    identity: Omit<ProviderIdentity, "email"> & { email?: string },
+    changes: Partial<User> = {},
+  ) => {
+    const { provider, id, email } = identity;
+    const idField = providerIdField[provider];
+    const label = provider === "google" ? "Google" : "Apple";
+    let user = await context.users.findOne({ [idField]: id });
+    if (!user) {
+      if (!email) {
+        return res.status(400).json({ error: `${label} did not share a verified email address.` });
+      }
+      const userByEmail = await context.users.findOne({ email });
+      if (userByEmail?.isActive === false) {
+        return res.status(403).json({ error: "This account is deactivated" });
+      }
+      if (userByEmail?.[idField]) {
+        return res.status(409).json({
+          error: `This email is already linked to another ${label} account.`,
+        });
+      }
+      user = userByEmail
+        ? await linkProviderAccount(context, userByEmail, { ...identity, email })
+        : await createProviderUser(context, { ...identity, email });
+    }
+
+    if (user?.isActive === false) {
+      return res.status(403).json({ error: "This account is deactivated" });
+    }
+    if (!user) {
+      return res.status(500).json({ error: `Unable to complete ${label} login` });
+    }
+    if (Object.keys(changes).length > 0) {
+      await context.users.updateOne({ _id: user._id }, { $set: changes });
+    }
+
+    const tokens = await startSession(user, req);
+    await recordLoginContext(user, req);
+    return res.status(200).json({
+      ...tokens,
+      name: user.name,
+      email: user.email,
+      id: user._id,
+      role: user.role || "user",
+    });
   };
 
   router.post("/login", loginRateLimiter, loginAccountRateLimiter, errorMessages({ failed: "Login failed" }), async (req: Request, res: Response): Promise<any> => {
@@ -190,61 +249,43 @@ export function registerSessionRoutes(router: Router, services: AuthServices) {
       const input: UserGoogleLoginInput = UserGoogleLoginInputSchema.parse(
         req.body,
       );
-      const verifiedGoogleUser = await verifyGoogleIdToken(input.idToken, GOOGLE_CLIENT_IDS);
+      const { googleId, ...profile } = await verifyGoogleIdToken(input.idToken, GOOGLE_CLIENT_IDS);
+      return signInWithProvider(req, res, { provider: "google", id: googleId, ...profile });
+    },
+  );
 
-      let user = await context.users.findOne({
-        googleId: verifiedGoogleUser.googleId,
-      });
-      if (!user) {
-        const userByEmail = await context.users.findOne({
-          email: verifiedGoogleUser.email,
-        });
-        if (userByEmail) {
-          if (userByEmail.isActive === false) {
-            return res
-              .status(403)
-              .json({ error: "This account is deactivated" });
-          }
-          if (
-            userByEmail.googleId &&
-            userByEmail.googleId !== verifiedGoogleUser.googleId
-          ) {
-            return res.status(409).json({
-              error:
-                "This email is already linked to another Google account.",
-            });
-          }
+  router.post(
+    "/apple-login",
+    loginRateLimiter,
+    errorMessages({ failed: "Apple login failed" }),
+    async (req: Request, res: Response): Promise<any> => {
+      if (APPLE_CLIENT_IDS.length === 0) {
+        logger.error("APPLE_CLIENT_ID is missing. Apple login is disabled.");
+        return res.status(503).json({ error: "Apple login is not configured" });
+      }
 
-          user = await linkGoogleAccount(
-            context,
-            userByEmail,
-            verifiedGoogleUser,
-          );
-        } else {
-          user = await createGoogleUser(context, verifiedGoogleUser);
+      const input = AppleLoginInputSchema.parse(req.body);
+      const { appleId, clientId, email } = await verifyAppleIdToken(input.idToken, APPLE_CLIENT_IDS);
+      // Best effort: without this token, only the automatic revocation on deletion is missing.
+      let revocation = {};
+      if (input.authorizationCode) {
+        try {
+          const refreshToken = await requestAppleRefreshToken(input.authorizationCode, clientId);
+          if (refreshToken)
+            revocation = {
+              appleRefreshTokenEncrypted: encryptMfaSecret(refreshToken),
+              appleClientId: clientId,
+            };
+        } catch (error) {
+          logger.error(`Failed to get an Apple refresh token: ${(error as Error).message}`);
         }
       }
-
-      if (user?.isActive === false) {
-        return res.status(403).json({ error: "This account is deactivated" });
-      }
-
-      if (!user) {
-        return res
-          .status(500)
-          .json({ error: "Unable to complete Google login" });
-      }
-
-      const tokens = await startSession(user, req);
-      await recordLoginContext(user, req);
-
-      return res.status(200).json({
-        ...tokens,
-        name: user.name,
-        email: user.email,
-        id: user._id,
-        role: user.role || "user",
-      });
+      return signInWithProvider(
+        req,
+        res,
+        { provider: "apple", id: appleId, email, name: input.name || "Scout" },
+        revocation,
+      );
     },
   );
 

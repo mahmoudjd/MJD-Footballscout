@@ -1,5 +1,6 @@
 import React, { useContext, useLayoutEffect } from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text } from "@/src/components/ui/Text";
 import { Ionicons } from "@expo/vector-icons";
 import Colors from "../constants/Colors";
 import { AppContext } from "../context/AppContext";
@@ -27,6 +28,9 @@ const Pagination = ({ currentPage, totalPages, renderPlayerOfPage, isLoading = f
   return (
     <View style={styles.pagination}>
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Previous page"
+        accessibilityState={{ disabled: isPrevDisabled }}
         onPress={() => renderPlayerOfPage(currentPage - 1)}
         disabled={isPrevDisabled}
         style={[
@@ -38,25 +42,20 @@ const Pagination = ({ currentPage, totalPages, renderPlayerOfPage, isLoading = f
           isPrevDisabled ? styles.disabled : undefined,
         ]}
       >
-        <Ionicons name="chevron-back" size={16} color={Colors[colorKey].tint} />
-        <Text style={[styles.navButtonText, { color: Colors[colorKey].tint }]}>Prev</Text>
+        <Ionicons name="chevron-back" size={16} color={Colors[colorKey].text} />
+        <Text style={[styles.navButtonText, { color: Colors[colorKey].text }]}>Prev</Text>
       </Pressable>
 
-      <View
-        style={[
-          styles.pageBadge,
-          {
-            borderColor: Colors[colorKey].border,
-            backgroundColor: Colors[colorKey].card,
-          },
-        ]}
-      >
-        <Text style={{ color: Colors[colorKey].text, fontWeight: "700" }}>
-          Page {currentPage} / {totalPages}
+      <View style={styles.page}>
+        <Text style={{ color: Colors[colorKey].notification, fontSize: 13 }}>
+          Page {currentPage} of {totalPages}
         </Text>
       </View>
 
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Next page"
+        accessibilityState={{ disabled: isNextDisabled }}
         onPress={() => renderPlayerOfPage(currentPage + 1)}
         disabled={isNextDisabled}
         style={[
@@ -68,8 +67,8 @@ const Pagination = ({ currentPage, totalPages, renderPlayerOfPage, isLoading = f
           isNextDisabled ? styles.disabled : undefined,
         ]}
       >
-        <Text style={[styles.navButtonText, { color: Colors[colorKey].tint }]}>Next</Text>
-        <Ionicons name="chevron-forward" size={16} color={Colors[colorKey].tint} />
+        <Text style={[styles.navButtonText, { color: Colors[colorKey].text }]}>Next</Text>
+        <Ionicons name="chevron-forward" size={16} color={Colors[colorKey].text} />
       </Pressable>
     </View>
   );
@@ -83,31 +82,23 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
     width: "100%",
-    paddingHorizontal: 4,
-    paddingVertical: 5,
+    paddingVertical: 14,
   },
   navButton: {
-    minWidth: 72,
-    height: 36,
+    minWidth: 88,
+    height: 44,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 9,
     paddingHorizontal: 9,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
     gap: 2,
   },
-  pageBadge: {
-    minWidth: 132,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    alignItems: "center",
-  },
+  page: { flex: 1, alignItems: "center" },
   navButtonText: {
-    fontSize: 12,
-    fontWeight: "700",
+    fontSize: 14,
+    fontWeight: "600",
   },
   disabled: {
     opacity: 0.45,

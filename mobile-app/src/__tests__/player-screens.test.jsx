@@ -1,6 +1,7 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { Alert } from "react-native";
+import { PaperProvider } from "react-native-paper";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import SearchScreen from "@/src/app/(tabs)/search/index";
 import PlayerList from "@/src/components/PlayerList";
@@ -48,6 +49,11 @@ const click = async (node) => {
   await act(async () => node.click());
   await wait();
 };
+/** Waits for an element instead of a fixed time, which slow CI machines exceed. */
+const until = async (find) => {
+  for (let tries = 0; !find() && tries < 150; tries += 1) await wait();
+  return find();
+};
 /** The innermost element with exactly this text; its click reaches the button around it. */
 const byText = (label) => [...host.querySelectorAll("*")].filter((node) => node.textContent === label).pop();
 const press = (label) => click(byText(label));
@@ -63,7 +69,7 @@ const open = async (Screen) => {
     root.render(
       <SafeAreaInsetsContext.Provider value={{ top: 0, right: 0, bottom: 0, left: 0 }}>
         <AuthProvider>
-          <QueryProvider><Screen /></QueryProvider>
+          <QueryProvider><PaperProvider settings={{ icon: () => null }}><Screen /></PaperProvider></QueryProvider>
         </AuthProvider>
       </SafeAreaInsetsContext.Provider>,
     ),
@@ -124,7 +130,7 @@ test("a scouting report draft survives switching tabs and is saved", async () =>
       rating: 7, decision: "watch", strengths: ["pace", "passing"], weaknesses: [], notes: "Strong left foot",
     }],
   ]);
-  expect(text()).toContain("Rating 7/10 • WATCH");
+  expect(text()).toContain("Rating 7/10");
   expect(text()).toContain("Delete my report");
 });
 
@@ -134,17 +140,17 @@ test("the player list loads further pages", async () => {
     total: 11,
   });
   await open(PlayerList);
-  expect(text()).toContain("11 results");
+  expect(text()).toContain("11 players");
   expect(text()).toContain("Anna");
   await press("Next");
   expect(text()).toContain("Ben");
   expect(text()).not.toContain("Anna");
 });
 
-test("players are compared and a changed selection is pointed out", async () => {
-  answers["POST /players/compare"] = () => ({
-    players,
-    ranking: [{ playerId: "b", score: 9 }, { playerId: "a", score: 8 }],
+test("two players face each other, more are ranked", async () => {
+  answers["POST /players/compare"] = ({ ids }) => ({
+    players: players.filter((item) => ids.includes(item._id)),
+    ranking: ids.map((playerId) => ({ playerId, score: 9 })),
     metrics: { highestElo: ["b"], highestMarketValue: [], youngest: [], recentlyUpdated: [] },
   });
   await open(CompareScreen);
@@ -152,13 +158,29 @@ test("players are compared and a changed selection is pointed out", async () => 
   await click(host.querySelector('[aria-label="Ben"]'));
   await press("Compare selected");
   expect(sent).toEqual([["POST /players/compare", { ids: ["a", "b"] }]]);
-  expect(text()).toContain("Applied players: 2");
-  expect(text()).not.toContain("Selection changed.");
+  expect(host.querySelector('[aria-label="ELO: 70 and 70"]')).toBeTruthy();
+  expect(text()).not.toContain("Ranking");
 
-  await press("Selection");
+  await press("Change players");
   await click(host.querySelector('[aria-label="Cara"]'));
-  await press("Results");
-  expect(text()).toContain("Selection changed.");
+  await press("Compare selected");
+  expect(sent.at(-1)[1]).toEqual({ ids: ["a", "b", "c"] });
+  expect(text()).toContain("Ranking");
+});
+
+test("a player can be saved to a watchlist from the profile", async () => {
+  const lists = [{ _id: "w1", name: "Summer", playerIds: [] }];
+  answers["GET /players/a"] = () => players[0];
+  answers["GET /watchlists"] = () => lists;
+  answers["POST /watchlists/w1/players"] = ({ playerId }) => {
+    lists[0] = { ...lists[0], playerIds: [playerId] };
+    return lists[0];
+  };
+  await open(PlayerDetailScreen);
+  await click(await until(() => host.querySelector('[aria-label="Watchlist"]:not([aria-disabled="true"])')));
+  await click(await until(() => [...document.querySelectorAll("*")].filter((node) => node.textContent === "Summer").pop()));
+  await until(() => sent.length);
+  expect(sent).toEqual([["POST /watchlists/w1/players", { playerId: "a" }]]);
 });
 
 test("a found player can be added to the list", async () => {
@@ -166,12 +188,14 @@ test("a found player can be added to the list", async () => {
   answers["POST /players"] = () => player("d", "Dora");
   await open(SearchScreen);
   await type("Search by", "ann");
-  expect(text()).toContain("1 local result");
+  expect(text()).toContain("Saved players · 1");
   await type("Search by", "dora");
-  await click(host.querySelector('[role="button"][aria-label="Search"]'));
-  await press("Add to list");
+  expect(text()).toContain("None of your saved players has this name.");
+  await press("Search online");
+  expect(text()).toContain("Online results · 1");
+  await press("Add");
   expect(Alert.alert).toHaveBeenLastCalledWith("Success", "Dora was added to your list.");
-  expect(text()).not.toContain("Add to list");
+  expect(byText("Add")).toBeUndefined();
 });
 
 test("the squad builder changes the primary player and moves on after deleting a squad", async () => {

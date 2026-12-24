@@ -52,6 +52,11 @@ export function checkEnv(): string[] {
   if ((env.NODE_ENV ?? "production") !== "production") return warnings;
   warnIf(!env.CLIENT_URL, "CLIENT_URL is not set: the web app is blocked and links in emails are wrong");
   warnIf(!env.GOOGLE_CLIENT_ID, "GOOGLE_CLIENT_ID is not set: Google login is off");
+  warnIf(!env.APPLE_CLIENT_ID, "APPLE_CLIENT_ID is not set: Apple login is off");
+  warnIf(
+    Boolean(env.APPLE_CLIENT_ID) && !(env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY),
+    "APPLE_PRIVATE_KEY, APPLE_KEY_ID or APPLE_TEAM_ID is not set: deleting an account does not revoke its Apple access",
+  );
   warnIf(
     !env.RESEND_API_KEY || !(env.EMAIL_FROM || env.PASSWORD_RESET_FROM_EMAIL),
     "RESEND_API_KEY or EMAIL_FROM is not set: no emails are sent, so new users cannot verify their account",

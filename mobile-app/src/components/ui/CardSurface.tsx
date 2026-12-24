@@ -1,43 +1,15 @@
-import React, { PropsWithChildren, useContext } from "react";
-import { StyleProp, StyleSheet, ViewStyle } from "react-native";
-import { AppContext } from "@/src/context/AppContext";
-import GlassSurface from "@/src/components/ui/GlassSurface";
-import { radius as radiusTokens, shadow } from "@/src/constants/Theme";
+import React from "react";
+import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
+import { radius, spacing } from "@/src/constants/Theme";
+import { useColors } from "@/src/utils/useColors";
 
-type Props = PropsWithChildren<{
-  style?: StyleProp<ViewStyle>;
-  padding?: number;
-  radius?: number;
-  withShadow?: boolean;
-}>;
-
-export default function CardSurface({
-  children,
-  style,
-  padding = 16,
-  radius = radiusTokens.xl,
-  withShadow = true,
-}: Props) {
-  const { isDark } = useContext(AppContext);
+export default function CardSurface({ children, style }: React.PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
+  const colors = useColors();
   return (
-    <GlassSurface
-      style={[
-        styles.base,
-        withShadow ? shadow(isDark).md : undefined,
-        {
-          borderRadius: radius,
-          padding,
-        },
-        style,
-      ]}
-    >
-      {children}
-    </GlassSurface>
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }, style]}>{children}</View>
   );
 }
 
 const styles = StyleSheet.create({
-  base: {
-    borderWidth: 1,
-  },
+  card: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.lg },
 });

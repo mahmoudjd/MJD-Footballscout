@@ -2,6 +2,17 @@
 
 Meaningful changes to MJD Football Scout are documented here. The in-app version is available under **Help → What’s New**.
 
+## Unreleased
+
+### Added
+
+- Sign in with Apple in the iOS app.
+
+### Changed
+
+- iOS app navigation: native titles that shrink while scrolling, the system search field, and Compare and Watchlists open in the current tab, so Back returns to the player.
+- Deleting an account now permanently removes it and all of its data; before, it was only deactivated.
+
 ## v3.1 — 2026-11-19
 
 ### Added

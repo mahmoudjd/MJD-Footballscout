@@ -1,11 +1,12 @@
 import Skeleton from "@/src/components/ui/Skeleton";
 import { useContext, useState } from "react";
-import { StyleSheet, View, TextInput, Pressable } from "react-native";
+import { StyleSheet, View, Pressable } from "react-native";
+import { TextInput } from "@/src/components/ui/Text";
 import { Ionicons } from "@expo/vector-icons";
 import { AppContext } from "@/src/context/AppContext";
 import Colors from "@/src/constants/Colors";
 import PressableScale from "@/src/components/ui/PressableScale";
-import { onTint, radius, shadow } from "@/src/constants/Theme";
+import { radius } from "@/src/constants/Theme";
 
 type Props = {
   value: string;
@@ -26,11 +27,9 @@ const SearchField = ({ value, loading = false, autoFocus = false, handleChange, 
         style={[
           styles.inputWrap,
           {
-            backgroundColor: colors.card,
-            borderColor: focused ? colors.tint : colors.border,
-            borderWidth: focused ? 1.5 : 1,
+            backgroundColor: focused ? colors.card : colors.surfaceSoft,
+            borderColor: focused ? colors.tint : colors.surfaceSoft,
           },
-          focused ? shadow(isDark).sm : null,
         ]}
       >
         <Ionicons name="search-outline" size={18} color={focused ? colors.tint : colors.notification} />
@@ -51,7 +50,7 @@ const SearchField = ({ value, loading = false, autoFocus = false, handleChange, 
           onBlur={() => setFocused(false)}
         />
         {value ? (
-          <Pressable onPress={() => handleChange("")} hitSlop={8}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => handleChange("")} hitSlop={14}>
             <Ionicons name="close-circle" size={17} color={colors.notification} />
           </Pressable>
         ) : null}
@@ -62,9 +61,8 @@ const SearchField = ({ value, loading = false, autoFocus = false, handleChange, 
         accessibilityState={{ busy: loading, disabled: loading }}
         style={[
           styles.pressField,
-          shadow(isDark).sm,
           {
-            backgroundColor: colors.tint,
+            backgroundColor: colors.accent,
           },
           loading ? { opacity: 0.7 } : null,
         ]}
@@ -72,9 +70,9 @@ const SearchField = ({ value, loading = false, autoFocus = false, handleChange, 
         onPress={handleSearch}
       >
         {loading ? (
-          <Skeleton height={5} width={22} style={{ backgroundColor: onTint(isDark) }} />
+          <Skeleton height={5} width={22} style={{ backgroundColor: colors.accentText }} />
         ) : (
-          <Ionicons name="arrow-forward" size={18} color={onTint(isDark)} />
+          <Ionicons name="arrow-forward" size={18} color={colors.accentText} />
         )}
       </PressableScale>
     </View>
@@ -83,18 +81,16 @@ const SearchField = ({ value, loading = false, autoFocus = false, handleChange, 
 
 const styles = StyleSheet.create({
   searchField: {
-    width: "92%",
-    marginBottom: 10,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
     gap: 8,
   },
   inputWrap: {
-    height: 50,
+    height: 48,
     flex: 1,
-    borderRadius: 16,
-    borderWidth: 1,
+    borderRadius: radius.md,
+    borderWidth: 2,
     paddingHorizontal: 12,
     flexDirection: "row",
     alignItems: "center",
@@ -102,13 +98,13 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 16,
     paddingVertical: 0,
   },
   pressField: {
-    width: 50,
-    height: 50,
-    borderRadius: 16,
+    width: 48,
+    height: 48,
+    borderRadius: radius.md,
     alignItems: "center",
     justifyContent: "center",
   },

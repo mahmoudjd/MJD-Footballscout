@@ -1,8 +1,10 @@
-import React, { useContext } from "react";
-import { StyleSheet, Text, TextInput, type TextInputProps } from "react-native";
-import Colors from "@/src/constants/Colors";
-import { radius } from "@/src/constants/Theme";
-import { AppContext } from "@/src/context/AppContext";
+import React, { useState } from "react";
+import { StyleSheet, View, type TextInputProps } from "react-native";
+import Field from "@/src/components/ui/Field";
+import IconButton from "@/src/components/ui/IconButton";
+import { Text } from "@/src/components/ui/Text";
+import { typography } from "@/src/constants/Theme";
+import { useColors } from "@/src/utils/useColors";
 
 type Props = TextInputProps & {
   label: string;
@@ -10,36 +12,39 @@ type Props = TextInputProps & {
   spaced?: boolean;
 };
 
-export default function AccountField({ label, spaced, style, ...input }: Props) {
-  const { isDark } = useContext(AppContext);
-  const colors = Colors[isDark ? "dark" : "light"];
+/** A field with a visible label. Passwords get a button that shows them. */
+export default function AccountField({ label, spaced, style, secureTextEntry, placeholder = "", ...input }: Props) {
+  const colors = useColors();
+  const [visible, setVisible] = useState(false);
   return (
-    <>
-      <Text style={[styles.label, { color: colors.text }, spaced ? styles.spaced : undefined]}>
-        {label}
-      </Text>
-      <TextInput
-        placeholderTextColor={colors.notification}
-        style={[
-          styles.input,
-          { color: colors.text, borderColor: colors.border, backgroundColor: colors.card },
-          style,
-        ]}
-        {...input}
-      />
-    </>
+    <View style={[styles.field, spaced && styles.spaced]}>
+      <Text style={[typography.label, { color: colors.text }]}>{label}</Text>
+      <View>
+        <Field
+          accessibilityLabel={label}
+          placeholder={placeholder}
+          {...input}
+          secureTextEntry={secureTextEntry && !visible}
+          style={[secureTextEntry && styles.password, style]}
+        />
+        {secureTextEntry ? (
+          <View style={styles.toggle}>
+            <IconButton
+              icon={visible ? "eye-off-outline" : "eye-outline"}
+              tone="notification"
+              accessibilityLabel={visible ? "Hide password" : "Show password"}
+              onPress={() => setVisible(!visible)}
+            />
+          </View>
+        ) : null}
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  label: { fontSize: 13, fontWeight: "800", marginBottom: 6 },
-  spaced: { marginTop: 12 },
-  input: {
-    minHeight: 48,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
-    fontSize: 14,
-  },
+  field: { gap: 7 },
+  spaced: { marginTop: 6 },
+  password: { paddingRight: 48 },
+  toggle: { position: "absolute", right: 2, top: 2 },
 });

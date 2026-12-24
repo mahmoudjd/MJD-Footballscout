@@ -48,7 +48,7 @@ persisted, and an `expiresAt` TTL index prunes expired sessions automatically.
 - **Rotation on every refresh.** `POST /auth/refresh` issues a **new** refresh
   token and invalidates the old one. Re-using an already-rotated token is
   rejected (`401`) — this detects refresh-token theft/replay.
-- **Revocation.** Password change, password reset and account deactivation call
+- **Revocation.** Password change, password reset and account deletion call
   `revokeAllUserSessions`, logging the user out of every device (in addition to
   the existing `authVersion` bump).
 - **Grace window (60 s).** After a rotation the superseded token is briefly

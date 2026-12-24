@@ -135,14 +135,14 @@ export const emailTemplates = {
     securityNotice: accountSecurityNotice,
   }),
 
-  accountDeactivated: (): EmailTemplate => ({
-    subject: "Account deactivated – MJD Football Scout",
-    preheader: "Your MJD Football Scout account was deactivated.",
-    heading: "Account deactivated",
+  accountDeleted: (): EmailTemplate => ({
+    subject: "Account deleted – MJD Football Scout",
+    preheader: "Your MJD Football Scout account was deleted.",
+    heading: "Account deleted",
     paragraphs: [
-      "Your MJD Football Scout account was deactivated and can no longer be used to sign in.",
+      "Your MJD Football Scout account and the data you created in it were permanently deleted.",
     ],
     securityNotice:
-      `If you did not deactivate your account, contact ${SUPPORT_EMAIL} immediately.`,
+      `If you did not delete your account, contact ${SUPPORT_EMAIL} immediately.`,
   }),
 };

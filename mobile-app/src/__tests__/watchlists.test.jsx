@@ -10,6 +10,7 @@ let mockFocus;
 jest.mock("expo-router", () => ({
   Link: ({ children }) => children,
   router: {},
+  useSegments: () => ["(tabs)", "account"],
   useFocusEffect: (effect) => {
     mockFocus = effect;
     require("react").useEffect(effect, [effect]);
@@ -114,6 +115,7 @@ afterEach(async () => {
 test("players can be sorted, removed and added", async () => {
   expect(shown()).toEqual(["Anna", "Ben"]);
 
+  await press(button("Edit list"));
   await press(all("Move down")[0]);
   expect(lists[0].playerIds).toEqual(["b", "gone", "a"]);
   expect(shown()).toEqual(["Ben", "Anna"]);
@@ -133,6 +135,7 @@ test("a new watchlist opens and after deleting it the first one is shown", async
   await press(all("Winter")[0]);
   expect(shown()).toEqual(["Cara"]);
 
+  await press(all("New watchlist")[0]);
   const input = document.querySelector('[placeholder="Watchlist name"]');
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, "Trial");
@@ -141,6 +144,7 @@ test("a new watchlist opens and after deleting it the first one is shown", async
   await press(button("Create watchlist"));
   expect(text()).toContain("No players in this watchlist.");
 
+  await press(button("Edit list"));
   await press(all("Delete watchlist")[0]);
   const [, , options] = Alert.alert.mock.lastCall;
   await act(async () => options.find((option) => option.text === "Delete").onPress());
@@ -151,6 +155,7 @@ test("a new watchlist opens and after deleting it the first one is shown", async
 
 test("a failed change is reported and changes nothing", async () => {
   failing = true;
+  await press(button("Edit list"));
   await press(all("Move down")[0]);
   expect(Alert.alert).toHaveBeenCalledWith("Error", "Not possible");
   expect(shown()).toEqual(["Anna", "Ben"]);

@@ -62,6 +62,19 @@ EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID=yyy.apps.googleusercontent.com
 5. Rebuild native app after env/config changes:
    - `npx expo run:ios` or `npx expo run:android`
 
+## Sign in with Apple
+
+iOS only. The button needs no app-side variables.
+
+1. In the Apple Developer portal, enable **Sign in with Apple** for the App ID `mjd.football.de` (EAS does this during the build).
+2. Create a key with **Sign in with Apple** enabled and download the `.p8` file. Apple offers the download only once.
+3. In the server environment, set:
+   - `APPLE_CLIENT_ID=mjd.football.de`
+   - `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY` (contents of the `.p8` file; `\n` for line breaks is fine)
+   - `MFA_ENCRYPTION_KEY`, which also encrypts the stored Apple tokens
+4. In the portal under **Services → Sign in with Apple for Email Communication**, register the sender domain `mjd-apps.de`. Otherwise emails to hidden addresses (`@privaterelay.appleid.com`) do not arrive.
+5. For Expo Go only, add `host.exp.Exponent` to `APPLE_CLIENT_ID` on the local server. Never do this in production: every app in Expo Go shares this ID.
+
 ## Notes on Google Errors
 
 - `400 invalid_request` usually means wrong `client_id` or `redirect_uri`.

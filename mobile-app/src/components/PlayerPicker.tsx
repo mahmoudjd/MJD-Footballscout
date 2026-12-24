@@ -1,24 +1,15 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import {
-  Keyboard,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  SectionList,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
-import { Image } from "expo-image";
+import { Keyboard, Modal, Platform, Pressable, ScrollView, SectionList, StyleSheet, View } from "react-native";
+import { Text, TextInput } from "@/src/components/ui/Text";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { suggestPlayers } from "@/src/api/players";
+import { PlayerSummary } from "@/src/components/PlayerItem";
 import AppButton from "@/src/components/ui/AppButton";
+import Chip from "@/src/components/ui/Chip";
 import { LoadingSection } from "@/src/components/ui/LoadingState";
 import Colors from "@/src/constants/Colors";
-import { accentSoft, numeric, onTint, radius, spacing, typography } from "@/src/constants/Theme";
+import { numeric, radius, spacing, typography } from "@/src/constants/Theme";
 import { AppContext } from "@/src/context/AppContext";
 import type { RecruitmentPriority, SearchPlayerType } from "@/src/data/Types";
 import { getPlayerDisplayName } from "@/src/utils/playerDisplay";
@@ -62,38 +53,6 @@ export default function PlayerPicker({ visible, ...props }: PickerProps & { visi
     >
       <PickerBody {...props} onClose={close} saving={saving} setSaving={setSaving} />
     </Modal>
-  );
-}
-
-function FilterChip({
-  label,
-  active,
-  onPress,
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-}) {
-  const { isDark } = useContext(AppContext);
-  const colors = Colors[isDark ? "dark" : "light"];
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      hitSlop={4}
-      onPress={onPress}
-      style={[
-        styles.chip,
-        {
-          backgroundColor: active ? colors.tint : colors.card,
-          borderColor: active ? colors.tint : colors.border,
-        },
-      ]}
-    >
-      <Text style={[styles.chipText, { color: active ? onTint(isDark) : colors.text }]}>
-        {label}
-      </Text>
-    </Pressable>
   );
 }
 
@@ -212,7 +171,7 @@ function PickerBody({
       .filter(Boolean)
       .join(" · ");
     return (
-      <View style={[styles.row, pick ? { backgroundColor: accentSoft(isDark) } : undefined]}>
+      <View style={[styles.row, pick ? { backgroundColor: colors.band } : undefined]}>
         <Pressable
           accessibilityRole="checkbox"
           accessibilityLabel={`${name}, ${details}`}
@@ -226,21 +185,7 @@ function PickerBody({
             size={24}
             color={checked ? colors.tint : colors.notification}
           />
-          <Image
-            source={player.image || undefined}
-            style={[styles.avatar, { backgroundColor: colors.surfaceSoft }]}
-            contentFit="cover"
-            contentPosition="top"
-            cachePolicy="memory-disk"
-          />
-          <View style={styles.grow}>
-            <Text numberOfLines={1} style={[typography.bodyStrong, { color: colors.text }]}>
-              {name}
-            </Text>
-            <Text numberOfLines={1} style={[styles.details, { color: colors.notification }]}>
-              {details}
-            </Text>
-          </View>
+          <PlayerSummary player={player} details={details} />
           <Text style={[typography.label, numeric, { color: colors.notification }]}>
             {taken ? "Added" : player._id ? `ELO ${player.elo || "—"}` : "New"}
           </Text>
@@ -260,13 +205,13 @@ function PickerBody({
                   style={[
                     styles.priority,
                     {
-                      backgroundColor: active ? colors.tint : colors.card,
-                      borderColor: active ? colors.tint : colors.border,
+                      backgroundColor: active ? colors.badge : colors.card,
+                      borderColor: active ? colors.badge : colors.border,
                     },
                   ]}
                 >
                   <Text
-                    style={[styles.priorityText, { color: active ? onTint(isDark) : colors.text }]}
+                    style={[styles.priorityText, { color: active ? colors.badgeText : colors.text }]}
                   >
                     {priority}
                   </Text>
@@ -291,7 +236,7 @@ function PickerBody({
       ]}
     >
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={[typography.heading, styles.grow, { color: colors.text }]}>
+        <Text accessibilityRole="header" style={[typography.h2, styles.grow, { color: colors.text }]}>
           {title}
         </Text>
         <Pressable
@@ -305,7 +250,7 @@ function PickerBody({
         </Pressable>
       </View>
 
-      <View style={[styles.search, { backgroundColor: colors.card, borderColor: colors.border }]}>
+      <View style={[styles.search, { backgroundColor: colors.surfaceSoft }]}>
         <Ionicons name="search-outline" size={18} color={colors.notification} />
         <TextInput
           accessibilityLabel="Search players"
@@ -333,14 +278,14 @@ function PickerBody({
           contentContainerStyle={styles.chips}
         >
           {selected.length ? (
-            <FilterChip
+            <Chip
               label={`Selected ${selected.length}`}
               active={onlySelected}
               onPress={() => setShowSelected(!onlySelected)}
             />
           ) : null}
           {watchlistIds?.size ? (
-            <FilterChip
+            <Chip
               label="From watchlists"
               active={!onlySelected && !showAll}
               onPress={() => {
@@ -350,7 +295,7 @@ function PickerBody({
             />
           ) : null}
           {pickerPositions.map((value) => (
-            <FilterChip
+            <Chip
               key={value}
               label={`${value}s`}
               active={!onlySelected && position === value}
@@ -416,7 +361,7 @@ function PickerBody({
         ]}
       >
         {error ? (
-          <Text accessibilityRole="alert" style={styles.error}>
+          <Text accessibilityRole="alert" style={{ color: colors.danger }}>
             {error}
           </Text>
         ) : null}
@@ -446,7 +391,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.sm,
     minHeight: 48,
-    borderWidth: 1,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     marginHorizontal: spacing.lg,
@@ -454,14 +398,6 @@ const styles = StyleSheet.create({
   },
   input: { flex: 1, minWidth: 0, fontSize: 16, paddingVertical: spacing.md },
   chips: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
-  chip: {
-    minHeight: 36,
-    justifyContent: "center",
-    borderWidth: 1,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.md,
-  },
-  chipText: { fontSize: 13, fontWeight: "700" },
   list: { paddingHorizontal: spacing.sm, paddingBottom: spacing.lg },
   row: { borderRadius: radius.md },
   rowMain: {
@@ -473,8 +409,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   taken: { opacity: 0.55 },
-  avatar: { width: 42, height: 42, borderRadius: 21 },
-  details: { fontSize: 12, marginTop: 1 },
   priorities: {
     flexDirection: "row",
     gap: 6,
@@ -483,15 +417,14 @@ const styles = StyleSheet.create({
   },
   priority: {
     flex: 1,
-    minHeight: 36,
+    minHeight: 40,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
     borderRadius: radius.sm,
   },
-  priorityText: { fontSize: 12, fontWeight: "700", textTransform: "capitalize" },
+  priorityText: { fontSize: 13, fontWeight: "600", textTransform: "capitalize" },
   sectionTitle: { paddingHorizontal: spacing.sm, paddingTop: spacing.lg, paddingBottom: spacing.xs },
   message: { alignItems: "center", gap: spacing.md, paddingVertical: spacing.xxxl },
   footer: { borderTopWidth: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.sm },
-  error: { color: "#ef4444", fontSize: 13 },
 });

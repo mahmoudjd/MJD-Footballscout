@@ -1,5 +1,6 @@
 import React, { useContext } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "@/src/components/ui/Text";
 import AppButton from "@/src/components/ui/AppButton";
 import Colors from "@/src/constants/Colors";
 import { spacing } from "@/src/constants/Theme";

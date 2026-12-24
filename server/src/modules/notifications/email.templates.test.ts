@@ -12,7 +12,7 @@ test("provides a dedicated template for every authentication email", () => {
     emailTemplates.passwordChanged(),
     emailTemplates.mfaEnabled(),
     emailTemplates.mfaDisabled(),
-    emailTemplates.accountDeactivated(),
+    emailTemplates.accountDeleted(),
   ];
 
   assert.equal(templates.length, 8);

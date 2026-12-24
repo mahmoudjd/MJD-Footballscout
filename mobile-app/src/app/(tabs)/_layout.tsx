@@ -2,6 +2,7 @@ import React from "react";
 import { DynamicColorIOS, Platform } from "react-native";
 import { NativeTabs } from "expo-router/unstable-native-tabs";
 import Colors from "@/src/constants/Colors";
+import { fonts } from "@/src/constants/Theme";
 import { AppContext } from "@/src/context/AppContext";
 
 /**
@@ -14,36 +15,35 @@ export default function TabLayout() {
   const { isDark } = React.useContext(AppContext);
   const colors = Colors[isDark ? "dark" : "light"];
   const adaptiveTint = Platform.OS === "ios"
-    ? DynamicColorIOS({ light: Colors.light.primary, dark: Colors.dark.accent })
+    ? DynamicColorIOS({ light: Colors.light.tint, dark: Colors.dark.tint })
     : colors.tint;
 
   return (
     <NativeTabs
       backgroundColor={Platform.OS === "android" ? colors.card : undefined}
-      iconColor={{ default: colors.tabIconDefault, selected: adaptiveTint }}
+      iconColor={{ default: colors.notification, selected: adaptiveTint }}
       labelStyle={{
-        default: { color: colors.tabIconDefault },
-        selected: { color: adaptiveTint, fontWeight: "700" },
+        default: { color: colors.notification, fontFamily: fonts.semibold },
+        selected: { color: adaptiveTint, fontFamily: fonts.semibold },
       }}
       labelVisibilityMode="selected"
       minimizeBehavior="onScrollDown"
-      rippleColor={Platform.OS === "android" ? "rgba(215,255,69,0.16)" : undefined}
+      indicatorColor={Platform.OS === "android" ? colors.badge : undefined}
+      rippleColor={Platform.OS === "android" ? colors.badge : undefined}
       shadowColor={colors.border}
       tabBarRespectsIMEInsets
     >
-      {/* Order follows priority: Search is the app's primary function, so it sits
-          right after the Home overview. Then find (Players) → build (Squad Builder,
-          i.e. the shadow-team route) → more. Analysis (Compare), Recruitment and
-          Watchlists live in the More hub. */}
+      {/* Discover → search → find (Players) → build (Squad) → more. With its role,
+          iOS 26 shows Search as a separate glass button that opens the search field. */}
       <NativeTabs.Trigger name="(home)">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Discover</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          sf={{ default: "house", selected: "house.fill" }}
-          md={{ default: "home", selected: "home" }}
+          sf={{ default: "square.grid.2x2", selected: "square.grid.2x2.fill" }}
+          md={{ default: "grid_view", selected: "grid_view" }}
         />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="search">
+      <NativeTabs.Trigger name="search" role="search">
         <NativeTabs.Trigger.Label>Search</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={{ default: "magnifyingglass", selected: "magnifyingglass" }}
@@ -71,11 +71,6 @@ export default function TabLayout() {
         <NativeTabs.Trigger.Label>More</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="ellipsis.circle" md="more_horiz" />
       </NativeTabs.Trigger>
-
-      {/* Compare, Recruitment and Watchlists are root-level stack screens
-          pushed OVER the tabs (see src/app/_layout.tsx) and surfaced in the
-          More hub. Hidden NativeTabs triggers were tried first, but pushing a
-          route whose trigger is not part of the native bar fails silently. */}
     </NativeTabs>
   );
 }

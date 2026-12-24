@@ -1,20 +1,11 @@
 import Skeleton from "@/src/components/ui/Skeleton";
-import React, { useCallback, useContext, useMemo, useState } from "react";
-import { router, useNavigation } from "expo-router";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  FlatList,
-  RefreshControl,
-  Alert,
-} from "react-native";
+import React, { useCallback, useMemo, useState } from "react";
+import { router } from "expo-router";
+import { View, StyleSheet, Pressable, FlatList, RefreshControl, ScrollView, Alert } from "react-native";
+import { Text } from "@/src/components/ui/Text";
 import { Ionicons } from "@expo/vector-icons";
-import Filter from "../components/Filter";
-import { AdvancedPlayersFilters, AdvancedSortBy, AdvancedSortOrder, PlayerType } from "../data/Types";
-import Colors from "../constants/Colors";
-import { AppContext } from "../context/AppContext";
+import Filter, { getActiveFilters, noFilters, sortLabel, type PlayerFilters } from "../components/Filter";
+import { AdvancedPlayersFilters, PlayerType } from "../data/Types";
 import Pagination from "../components/Pagination";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -27,14 +18,13 @@ import { queryKeys } from "@/src/queries/queryKeys";
 import { useRefreshOnFocus } from "@/src/queries/useRefreshOnFocus";
 import { showError } from "@/src/utils/showError";
 import PlayerItem from "@/src/components/PlayerItem";
-import AppSelect from "@/src/components/ui/AppSelect";
+import Chip from "@/src/components/ui/Chip";
+import IconButton from "@/src/components/ui/IconButton";
+import { radius, spacing, typography } from "@/src/constants/Theme";
+import { useColors } from "@/src/utils/useColors";
 import FeatureGuide, { GuideSection } from "@/src/components/ui/FeatureGuide";
-import PageHeaderCard from "@/src/components/ui/PageHeaderCard";
+import ScreenHeader from "@/src/components/nav/ScreenHeader";
 import { PlayerListEmptyState, PlayerListSkeleton } from "@/src/components/PlayerListStates";
-
-type SortByOption = AdvancedSortBy | "";
-type SortOrderOption = AdvancedSortOrder | "";
-type AgeGroup = "" | "<20" | "20-30" | "30-40" | ">40";
 
 const playerFiltersGuideSections: GuideSection[] = [
   {
@@ -52,9 +42,9 @@ const playerFiltersGuideSections: GuideSection[] = [
     title: "Pagination",
     description: "Adjust visible rows for faster scanning.",
     steps: [
-      "Change items per page from select dropdown.",
+      "Set the players per page in the filters.",
       "Use Prev and Next to navigate result pages.",
-      "Wait for Updating page indicator before next action.",
+      "Pull down to refresh the list.",
     ],
   },
   {
@@ -63,7 +53,7 @@ const playerFiltersGuideSections: GuideSection[] = [
     description: "Admin and user roles have different capabilities.",
     steps: [
       "All users can search, filter, and open profiles.",
-      "Only admins can run update-all action from top bar.",
+      "Only admins can update all players from the top of the list.",
       "Delete action remains admin-only on player profile.",
     ],
   },
@@ -76,36 +66,8 @@ function parseNumberInput(value: string) {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-function normalizeAgeRange(selectedAgeGroup: AgeGroup, minAgeInput: string, maxAgeInput: string) {
-  let ageGroupMin: number | undefined;
-  let ageGroupMax: number | undefined;
-
-  if (selectedAgeGroup === "<20") ageGroupMax = 19;
-  if (selectedAgeGroup === "20-30") {
-    ageGroupMin = 20;
-    ageGroupMax = 30;
-  }
-  if (selectedAgeGroup === "30-40") {
-    ageGroupMin = 31;
-    ageGroupMax = 40;
-  }
-  if (selectedAgeGroup === ">40") ageGroupMin = 41;
-
-  const customMin = parseNumberInput(minAgeInput);
-  const customMax = parseNumberInput(maxAgeInput);
-
-  const minCandidates = [ageGroupMin, customMin].filter((value): value is number => typeof value === "number");
-  const maxCandidates = [ageGroupMax, customMax].filter((value): value is number => typeof value === "number");
-
-  const minAge = minCandidates.length > 0 ? Math.max(...minCandidates) : undefined;
-  const maxAge = maxCandidates.length > 0 ? Math.min(...maxCandidates) : undefined;
-
-  return { minAge, maxAge };
-}
-
 export default function PlayerList() {
-  const navigation = useNavigation();
-  const { isDark } = useContext(AppContext);
+  const colors = useColors();
   const { isAdmin } = useAuth();
 
   const [showPageLoadingIndicator, setShowPageLoadingIndicator] = useState(false);
@@ -113,35 +75,30 @@ export default function PlayerList() {
   const [currentPage, setCurrentPage] = useState(1);
   const [elemsPerPage, setElemsPerPage] = useState(10);
 
-  const [selectedPosition, setSelectedPosition] = useState("");
-  const [selectedAgeGroup, setSelectedAgeGroup] = useState<AgeGroup>("");
-  const [selectedNationality, setSelectedNationality] = useState("");
-  const [clubQuery, setClubQuery] = useState("");
-  const [minAge, setMinAge] = useState("");
-  const [maxAge, setMaxAge] = useState("");
-  const [minValue, setMinValue] = useState("");
-  const [maxValue, setMaxValue] = useState("");
-  const [sortBy, setSortBy] = useState<SortByOption>("");
-  const [sortOrder, setSortOrder] = useState<SortOrderOption>("");
+  const [filters, setFilters] = useState<PlayerFilters>(noFilters);
+  const [showFilters, setShowFilters] = useState(false);
 
-  const ageRange = normalizeAgeRange(selectedAgeGroup, minAge, maxAge);
-  const valueRange = { minValue: parseNumberInput(minValue), maxValue: parseNumberInput(maxValue) };
+  const minAge = parseNumberInput(filters.minAge);
+  const maxAge = parseNumberInput(filters.maxAge);
+  const minValue = parseNumberInput(filters.minValue);
+  const maxValue = parseNumberInput(filters.maxValue);
   const isRangeInvalid =
-    (ageRange.minAge ?? -Infinity) > (ageRange.maxAge ?? Infinity) ||
-    (valueRange.minValue ?? -Infinity) > (valueRange.maxValue ?? Infinity);
-  const filters: AdvancedPlayersFilters = {
-    position: selectedPosition || undefined,
-    country: selectedNationality || undefined,
-    club: clubQuery || undefined,
-    ...ageRange,
-    ...valueRange,
-    sortBy: sortBy || undefined,
-    order: sortOrder || undefined,
+    (minAge ?? -Infinity) > (maxAge ?? Infinity) || (minValue ?? -Infinity) > (maxValue ?? Infinity);
+  const query: AdvancedPlayersFilters = {
+    position: filters.position || undefined,
+    country: filters.country || undefined,
+    club: filters.club || undefined,
+    minAge,
+    maxAge,
+    minValue,
+    maxValue,
+    sortBy: filters.sortBy || undefined,
+    order: filters.order || undefined,
     limit: elemsPerPage,
     offset: (currentPage - 1) * elemsPerPage,
   };
 
-  const page = usePlayerPage(isRangeInvalid ? null : filters);
+  const page = usePlayerPage(isRangeInvalid ? null : query);
   const { data: allPlayers } = useAllPlayers();
   const { mutate: updateAllPlayers, isPending: isUpdatingAll } = useUpdateAllPlayers();
   const refreshLists = useRefreshPlayerLists();
@@ -199,19 +156,11 @@ export default function PlayerList() {
     [updateAllPlayers],
   );
 
-  const resetFilters = useCallback(() => {
-    setSelectedPosition("");
-    setSelectedAgeGroup("");
-    setSelectedNationality("");
-    setClubQuery("");
-    setMinAge("");
-    setMaxAge("");
-    setMinValue("");
-    setMaxValue("");
-    setSortBy("");
-    setSortOrder("");
+  const changeFilters = useCallback((changes: Partial<PlayerFilters>) => {
+    setFilters((current) => ({ ...current, ...changes }));
     setCurrentPage(1);
   }, []);
+  const resetFilters = useCallback(() => changeFilters(noFilters), [changeFilters]);
 
   const refreshPlayers = useCallback(async () => {
     setIsRefreshing(true);
@@ -224,349 +173,167 @@ export default function PlayerList() {
     setCurrentPage(page);
   }, [totalPages]);
 
-  const renderPlayer = useCallback(({ item }: { item: PlayerType }) => <PlayerItem player={item} />, []);
-
-  const pageSizeOptions = useMemo(
-    () => [
-      { label: "5", value: "5" },
-      { label: "10", value: "10" },
-      { label: "25", value: "25" },
-    ],
-    [],
+  const renderPlayer = useCallback(
+    ({ item, index }: { item: PlayerType; index: number }) => (
+      <PlayerItem player={item} last={index === players.length - 1} />
+    ),
+    [players.length],
   );
 
-  React.useEffect(() => {
-    const headerIconColor = Colors[isDark ? "dark" : "light"].text;
-
-    navigation.setOptions({
-      headerRight: () => (
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginRight: 8 }}>
-          {isAdmin ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Update all players"
-              accessibilityState={{ disabled: isUpdatingAll }}
-              disabled={isUpdatingAll}
-              hitSlop={10}
-              onPress={confirmUpdateAll}
-            >
-              <Ionicons name="cloud-download-outline" size={24} color={headerIconColor} />
-            </Pressable>
-          ) : null}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Refresh players"
-            hitSlop={10}
-            onPress={refreshPlayers}
-          >
-            <Text>
-              <Ionicons name="refresh" size={24} color={headerIconColor} />
-            </Text>
-          </Pressable>
-        </View>
-      ),
-    });
-  }, [navigation, confirmUpdateAll, isAdmin, isUpdatingAll, isDark, refreshPlayers]);
+  const activeFilters = getActiveFilters(filters);
 
   return (
-    <FlatList
-      data={players}
-      renderItem={renderPlayer}
-      keyExtractor={(player) => player._id}
-      contentInsetAdjustmentBehavior="automatic"
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      initialNumToRender={8}
-      maxToRenderPerBatch={8}
-      windowSize={7}
-      removeClippedSubviews
-      refreshControl={
-        <RefreshControl
-          refreshing={isRefreshing}
-          onRefresh={refreshPlayers}
-          tintColor={Colors[isDark ? "dark" : "light"].tint}
-          colors={[Colors[isDark ? "dark" : "light"].tint]}
-        />
-      }
-      ListHeaderComponent={(
-        <>
-          <PageHeaderCard
-        icon="people-outline"
-        title="Player Directory"
-        subtitle={`${
-          totalPlayers
-        } result${totalPlayers === 1 ? "" : "s"} in the current filtered dataset.`}
-        style={styles.pageHeader}
-      >
-        <View style={styles.headerActionsRow}>
-          <View
-            style={[
-              styles.countBadge,
-              {
-                borderColor: Colors[isDark ? "dark" : "light"].border,
-                backgroundColor: isDark ? "rgba(201,226,101,0.11)" : "rgba(215,255,69,0.24)",
-              },
-            ]}
-          >
-            <Ionicons name="funnel-outline" size={12} color={Colors[isDark ? "dark" : "light"].tint} />
-            <Text style={[styles.countBadgeText, { color: Colors[isDark ? "dark" : "light"].text }]}>
-              Active filters supported
-            </Text>
-          </View>
-        </View>
-        <FeatureGuide
-          guideId="players-filters"
-          title="Players Guide"
-          description="Learn how to filter, sort, and manage players efficiently."
-          sections={playerFiltersGuideSections}
-          triggerLabel="Filter help"
-        />
-          </PageHeaderCard>
+    <>
+      <FlatList
+        data={players}
+        renderItem={renderPlayer}
+        keyExtractor={(player) => player._id}
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={refreshPlayers}
+            tintColor={colors.tint}
+            colors={[colors.tint]}
+          />
+        }
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <ScreenHeader title="Players">
+              {isAdmin ? (
+                <IconButton
+                  icon="cloud-download-outline"
+                  accessibilityLabel="Update all players"
+                  accessibilityState={{ disabled: isUpdatingAll }}
+                  disabled={isUpdatingAll}
+                  onPress={confirmUpdateAll}
+                />
+              ) : null}
+              <FeatureGuide
+                guideId="players-filters"
+                title="Players Guide"
+                description="Learn how to filter, sort, and manage players efficiently."
+                sections={playerFiltersGuideSections}
+                triggerLabel="Filter help"
+              />
+            </ScreenHeader>
 
-          <Pressable
-            accessibilityRole="search"
-            accessibilityLabel="Search players or add new ones"
-            onPress={() => router.push("/search")}
-            style={({ pressed }) => [
-              styles.searchEntry,
-              {
-                borderColor: Colors[isDark ? "dark" : "light"].border,
-                backgroundColor: Colors[isDark ? "dark" : "light"].card,
-                opacity: pressed ? 0.75 : 1,
-              },
-            ]}
-          >
-            <Ionicons name="search" size={18} color={Colors[isDark ? "dark" : "light"].notification} />
-            <Text style={[styles.searchEntryText, { color: Colors[isDark ? "dark" : "light"].notification }]}>
-              Search players or add new…
-            </Text>
-            <View
-              style={[
-                styles.searchEntryBadge,
-                { backgroundColor: isDark ? "rgba(201,226,101,0.14)" : "rgba(215,255,69,0.30)" },
+            <Pressable
+              accessibilityRole="search"
+              accessibilityLabel="Search or add players"
+              onPress={() => router.push("/search")}
+              style={({ pressed }) => [
+                styles.search,
+                { backgroundColor: colors.surfaceSoft, opacity: pressed ? 0.7 : 1 },
               ]}
             >
-              <Ionicons name="add" size={15} color={Colors[isDark ? "dark" : "light"].tint} />
-            </View>
-          </Pressable>
+              <Ionicons name="search" size={19} color={colors.notification} />
+              <Text style={[styles.searchText, { color: colors.notification }]}>Search or add players</Text>
+            </Pressable>
 
-          <Filter
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.chipBar}
+              contentContainerStyle={styles.chips}
+            >
+              <Chip
+                icon="options-outline"
+                label={activeFilters.length ? `Filters · ${activeFilters.length}` : "Filters"}
+                onPress={() => setShowFilters(true)}
+              />
+              {activeFilters.map(({ label, reset }) => (
+                <Chip
+                  key={label}
+                  active
+                  label={label}
+                  trailingIcon="close"
+                  accessibilityLabel={`Remove filter ${label}`}
+                  onPress={() => changeFilters(reset)}
+                />
+              ))}
+              <Chip
+                icon="swap-vertical-outline"
+                label={sortLabel(filters)}
+                accessibilityLabel={`${sortLabel(filters)}, change sorting`}
+                onPress={() => setShowFilters(true)}
+              />
+            </ScrollView>
+
+            {showPageLoadingIndicator ? (
+              <View accessible accessibilityLabel="Updating page" accessibilityRole="progressbar">
+                <Skeleton height={4} />
+              </View>
+            ) : null}
+
+            {!loading && !errorMessage && players.length > 0 ? (
+              <View style={styles.count}>
+                <Text style={[typography.small, { color: colors.notification }]}>
+                  {totalPlayers.toLocaleString("en-GB")} player{totalPlayers === 1 ? "" : "s"}
+                </Text>
+                <Text style={[typography.small, { color: colors.notification }]}>
+                  Page {currentPage} of {totalPages}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        }
+        ListEmptyComponent={
+          loading ? (
+            <PlayerListSkeleton />
+          ) : (
+            <PlayerListEmptyState
+              error={errorMessage || undefined}
+              onAction={page.isLoadingError ? refreshPlayers : resetFilters}
+            />
+          )
+        }
+        ListFooterComponent={
+          players.length > 0 && !errorMessage ? (
+            <Pagination
+              renderPlayerOfPage={renderPlayerOfPage}
+              totalPages={totalPages}
+              currentPage={currentPage}
+              isLoading={isPageLoading}
+            />
+          ) : undefined
+        }
+      />
+      <Filter
+        visible={showFilters}
+        filters={filters}
         nationalities={nationalities}
-        selectedPosition={selectedPosition}
-        selectedAgeGroup={selectedAgeGroup}
-        selectedNationality={selectedNationality}
-        clubQuery={clubQuery}
-        minAge={minAge}
-        maxAge={maxAge}
-        minValue={minValue}
-        maxValue={maxValue}
-        sortBy={sortBy}
-        sortOrder={sortOrder}
-        onPositionChange={(value) => {
-          setSelectedPosition(value);
-          setCurrentPage(1);
-        }}
-        onAgeGroupChange={(value) => {
-          setSelectedAgeGroup(value);
-          setCurrentPage(1);
-        }}
-        onNationalityChange={(value) => {
-          setSelectedNationality(value);
-          setCurrentPage(1);
-        }}
-        onClubQueryChange={(value) => {
-          setClubQuery(value);
-          setCurrentPage(1);
-        }}
-        onMinAgeChange={(value) => {
-          setMinAge(value);
-          setCurrentPage(1);
-        }}
-        onMaxAgeChange={(value) => {
-          setMaxAge(value);
-          setCurrentPage(1);
-        }}
-        onMinValueChange={(value) => {
-          setMinValue(value);
-          setCurrentPage(1);
-        }}
-        onMaxValueChange={(value) => {
-          setMaxValue(value);
-          setCurrentPage(1);
-        }}
-        onSortByChange={(value) => {
-          setSortBy(value);
-          setCurrentPage(1);
-        }}
-        onSortOrderChange={(value) => {
-          setSortOrder(value as SortOrderOption);
+        pageSize={elemsPerPage}
+        total={errorMessage ? undefined : totalPlayers}
+        error={isRangeInvalid ? errorMessage : undefined}
+        onChange={changeFilters}
+        onPageSizeChange={(size) => {
+          setElemsPerPage(size);
           setCurrentPage(1);
         }}
         onReset={resetFilters}
-          />
-
-          <View
-        style={[
-          styles.pageSizeRow,
-          {
-            borderColor: Colors[isDark ? "dark" : "light"].border,
-            backgroundColor: Colors[isDark ? "dark" : "light"].card,
-          },
-        ]}
-      >
-        <Text style={{ color: Colors[isDark ? "dark" : "light"].notification, fontSize: 12, fontWeight: "600" }}>
-          Items per page
-        </Text>
-        <AppSelect
-          icon="list-outline"
-          compact
-          style={styles.pageSizeSelect}
-          placeholder="Items"
-          options={pageSizeOptions}
-          value={String(elemsPerPage)}
-          disabled={loading || isPageLoading}
-          onChange={(value) => {
-            const parsed = Number(value);
-            if (parsed === 5 || parsed === 10 || parsed === 25) {
-              setElemsPerPage(parsed);
-              setCurrentPage(1);
-            }
-          }}
-        />
-          </View>
-
-          {showPageLoadingIndicator ? (
-            <View accessible accessibilityLabel="Updating page" accessibilityRole="progressbar" style={styles.pageLoadingRow}>
-              <Skeleton height={4} />
-            </View>
-          ) : null}
-
-          {!loading && !errorMessage && players.length > 0 ? <View style={styles.playerTable}>
-            <View style={styles.tableHeading}>
-              <Text style={[styles.tableTitle, { color: Colors[isDark ? "dark" : "light"].text }]}>Players</Text>
-              <Text style={[styles.tableCount, { color: Colors[isDark ? "dark" : "light"].notification }]}>Page {currentPage} · {players.length} rows</Text>
-            </View>
-          </View> : null}
-        </>
-      )}
-      ListEmptyComponent={
-        loading ? (
-          <PlayerListSkeleton />
-        ) : (
-          <PlayerListEmptyState
-            error={errorMessage || undefined}
-            onAction={page.isLoadingError ? refreshPlayers : resetFilters}
-          />
-        )
-      }
-      ListFooterComponent={players.length > 0 && !errorMessage ? (
-        <Pagination
-            renderPlayerOfPage={renderPlayerOfPage}
-            totalPages={totalPages}
-            currentPage={currentPage}
-            isLoading={isPageLoading}
-          />
-      ) : undefined}
-    />
+        onClose={() => setShowFilters(false)}
+      />
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    width: "100%",
-    flex: 1,
-  },
-  content: {
-    paddingHorizontal: 8,
-    paddingBottom: 28,
-  },
-  pageHeader: {
-    marginBottom: 8,
-  },
-  searchEntry: {
-    borderWidth: 1,
-    borderRadius: 14,
-    paddingLeft: 12,
-    paddingRight: 8,
-    minHeight: 46,
+  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: 28 },
+  header: { gap: 14, paddingBottom: spacing.xs },
+  search: {
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    marginBottom: 8,
+    gap: 9,
+    borderRadius: radius.md,
+    paddingHorizontal: 14,
   },
-  searchEntryText: {
-    flex: 1,
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  searchEntryBadge: {
-    width: 30,
-    height: 30,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  headerActionsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  countBadge: {
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    alignItems: "center",
-    justifyContent: "center",
-    flexDirection: "row",
-    gap: 5,
-  },
-  countBadgeText: {
-    fontSize: 11,
-    fontWeight: "700",
-  },
-  pageSizeRow: {
-    marginTop: 7,
-    marginBottom: 7,
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  pageSizeSelect: {
-    maxWidth: 120,
-    minWidth: 96,
-    flex: 0,
-  },
-  pageLoadingRow: {
-    marginTop: 6,
-    marginBottom: 4,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  playerTable: {
-    width: "100%",
-    marginTop: 5,
-  },
-  tableHeading: {
-    minHeight: 42,
-    paddingHorizontal: 4,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  tableTitle: {
-    fontSize: 18,
-    fontWeight: "900",
-  },
-  tableCount: {
-    fontSize: 11,
-    fontWeight: "700",
-  },
+  searchText: { fontSize: 16 },
+  chipBar: { marginHorizontal: -spacing.lg },
+  chips: { gap: spacing.sm, paddingHorizontal: spacing.lg },
+  count: { flexDirection: "row", justifyContent: "space-between" },
 });

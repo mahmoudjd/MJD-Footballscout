@@ -9,9 +9,10 @@ import QueryProvider from "../queries/QueryProvider";
 import Colors from "../constants/Colors";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
-import { useColorScheme } from "react-native";
+import { Appearance, useColorScheme } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { MD3DarkTheme, MD3LightTheme, PaperProvider } from "react-native-paper";
+import { configureFonts, MD3DarkTheme, MD3LightTheme, PaperProvider } from "react-native-paper";
+import { fonts } from "../constants/Theme";
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -29,6 +30,11 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const [loaded, error] = useFonts({
     SpaceMono: require("../../assets/fonts/SpaceMono-Regular.ttf"),
+    Archivo_400Regular: require("../../assets/fonts/Archivo_400Regular.ttf"),
+    Archivo_500Medium: require("../../assets/fonts/Archivo_500Medium.ttf"),
+    Archivo_600SemiBold: require("../../assets/fonts/Archivo_600SemiBold.ttf"),
+    Archivo_700Bold: require("../../assets/fonts/Archivo_700Bold.ttf"),
+    BarlowCondensed_700Bold: require("../../assets/fonts/BarlowCondensed_700Bold.ttf"),
     ...FontAwesome.font,
   });
 
@@ -63,6 +69,8 @@ function RootLayoutNav() {
   // falls back to the default black window (showed as a black bar at the bottom).
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(Colors[isDark ? "dark" : "light"].background);
+    // Native chrome (tab bar glass, keyboard, alerts) follows the in-app switch.
+    Appearance.setColorScheme?.(isDark ? "dark" : "light");
   }, [isDark]);
   const paperTheme = useMemo(() => {
     const colorKey = isDark ? "dark" : "light";
@@ -70,13 +78,14 @@ function RootLayoutNav() {
 
     return {
       ...baseTheme,
+      fonts: configureFonts({ config: { fontFamily: fonts.regular } }),
       colors: {
         ...baseTheme.colors,
         primary: Colors[colorKey].tint,
-        secondary: "#65a30d",
+        secondary: Colors[colorKey].tint,
         background: Colors[colorKey].background,
         surface: Colors[colorKey].card,
-        surfaceVariant: isDark ? "#263445" : "#e7eef2",
+        surfaceVariant: Colors[colorKey].surfaceSoft,
         onSurface: Colors[colorKey].text,
         outline: Colors[colorKey].border,
       },
@@ -96,7 +105,7 @@ function RootLayoutNav() {
         card: Colors[colorKey].card,
         text: Colors[colorKey].text,
         border: Colors[colorKey].border,
-        notification: Colors[colorKey].accent,
+        notification: Colors[colorKey].tint,
       },
     };
   }, [isDark]);
@@ -120,12 +129,8 @@ function RootLayoutNav() {
                   name="(tabs)"
                   options={{ title: "Back", headerShown: false }}
                 />
-                {/* Everything else (player detail, Compare, Recruitment, Watchlists,
-                    Help, Profile, Settings) now lives inside the tab stacks so the
-                    native bottom tab bar stays visible. Only the auth screens remain
-                    at the root — on-demand gated flows shown without the tab bar.
-                    They render their own branded card with an in-card back button,
-                    so the native header is intentionally hidden. */}
+                {/* Everything else lives inside the tab stacks, so the native tab bar stays
+                    visible. The sign-in screens have their own back button. */}
                 <Stack.Screen name="login" options={{ headerShown: false }} />
                 <Stack.Screen name="signup" options={{ headerShown: false }} />
                 <Stack.Screen name="forgot-password" options={{ headerShown: false }} />

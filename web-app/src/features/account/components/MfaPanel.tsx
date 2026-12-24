@@ -8,6 +8,7 @@ import {
   disableMfa,
   type AccountProfile,
   type MfaSetupResponse,
+  managedByProvider,
 } from "@/features/account/accountApi"
 import { FormError } from "@/features/account/components/FormError"
 import { QrCode } from "@/features/account/components/QrCode"
@@ -22,6 +23,7 @@ import { useToast } from "@/lib/hooks/useToast"
 import { queryKeys } from "@/lib/react-query/query-keys"
 
 export function MfaPanel({ profile }: { profile?: AccountProfile }) {
+  const managedBy = managedByProvider(profile?.authProvider)
   const queryClient = useQueryClient()
   const toast = useToast()
   const [mfaPassword, setMfaPassword] = useState("")
@@ -80,11 +82,11 @@ export function MfaPanel({ profile }: { profile?: AccountProfile }) {
         title="Multi-Factor Authentication"
         description="Add an authenticator app as a second sign-in step."
       />
-      {profile?.authProvider === "google" ? (
+      {managedBy ? (
         <StatusState
           tone="empty"
-          title="MFA Managed by Google"
-          description="Configure two-step verification in your Google Account. Your MJD sign-in inherits that protection."
+          title={`MFA Managed by ${managedBy}`}
+          description={`Configure two-step verification in your ${managedBy} Account. Your MJD sign-in inherits that protection.`}
         />
       ) : mfaRecoveryCodes.length > 0 ? (
         <div className="space-y-4 rounded-xl border border-lime-300 bg-lime-50 p-4">

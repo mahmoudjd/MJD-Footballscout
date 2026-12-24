@@ -21,6 +21,13 @@ export async function googleLoginUser(input: { idToken: string }) {
   });
 }
 
+export async function appleLoginUser(input: { idToken: string; authorizationCode?: string; name?: string }) {
+  return requestJson<AuthResponse>("/auth/apple-login", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
 export async function registerUser(input: {
   name: string;
   email: string;

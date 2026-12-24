@@ -36,6 +36,6 @@ body {
 }
 @media (prefers-color-scheme: dark) {
   body {
-    background-color: #000;
+    background-color: #0f1413;
   }
 }`;

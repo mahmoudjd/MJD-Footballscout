@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { useSession } from "next-auth/react"
 import { useQuery } from "@tanstack/react-query"
 import { getAccountProfile } from "@/features/account/accountApi"
-import { DeactivatePanel } from "@/features/account/components/DeactivatePanel"
+import { DeleteAccountPanel } from "@/features/account/components/DeleteAccountPanel"
 import { MfaPanel } from "@/features/account/components/MfaPanel"
 import { NotificationPanel } from "@/features/account/components/NotificationPanel"
 import { PasswordPanel } from "@/features/account/components/PasswordPanel"
@@ -98,7 +98,7 @@ export function AccountProfilePageView() {
           <PasswordPanel provider={provider} />
         </TabsContent>
         <TabsContent value="danger" {...tabContentProps}>
-          <DeactivatePanel provider={provider} />
+          <DeleteAccountPanel provider={provider} />
         </TabsContent>
       </Tabs>
     </PageContainer>

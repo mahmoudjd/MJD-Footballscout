@@ -93,7 +93,7 @@ export function createEmailService(environment: string) {
       send(to, emailTemplates.passwordChanged()),
     sendMfaEnabled: (to: string) => send(to, emailTemplates.mfaEnabled()),
     sendMfaDisabled: (to: string) => send(to, emailTemplates.mfaDisabled()),
-    sendAccountDeactivated: (to: string) =>
-      send(to, emailTemplates.accountDeactivated()),
+    sendAccountDeleted: (to: string) =>
+      send(to, emailTemplates.accountDeleted()),
   };
 }

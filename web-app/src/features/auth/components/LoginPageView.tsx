@@ -52,8 +52,8 @@ export function LoginPageView() {
     ? "Your email is verified. You can now sign in."
     : searchParams.get("passwordChanged")
       ? "Your password was changed. Sign in with your new password."
-      : searchParams.get("accountDeactivated")
-        ? "Your account has been deactivated and can no longer be used to sign in."
+      : searchParams.get("accountDeleted")
+        ? "Your account and its data have been deleted."
         : ""
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {

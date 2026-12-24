@@ -1,8 +1,10 @@
-import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useContext, useEffect, useState } from "react";
+import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "@/src/components/ui/Text";
 import { Ionicons } from "@expo/vector-icons";
 import Colors from "@/src/constants/Colors";
-import { onTint } from "@/src/constants/Theme";
+import { radius, typography } from "@/src/constants/Theme";
+import IconButton from "@/src/components/ui/IconButton";
 import { AppContext } from "@/src/context/AppContext";
 import { hasSeenHelpGuide, markHelpGuideAsSeen } from "@/src/utils/helpGuideStorage";
 
@@ -33,7 +35,6 @@ export default function FeatureGuide({
   const { isDark } = useContext(AppContext);
   const colorKey = isDark ? "dark" : "light";
   const [isVisible, setIsVisible] = useState(false);
-  const [isSeen, setIsSeen] = useState(false);
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
@@ -43,7 +44,6 @@ export default function FeatureGuide({
       try {
         const seen = await hasSeenHelpGuide(guideId);
         if (!isMounted) return;
-        setIsSeen(seen);
         if (!seen && autoOpen) {
           setIsVisible(true);
         }
@@ -60,36 +60,20 @@ export default function FeatureGuide({
     };
   }, [guideId, autoOpen]);
 
+  // However it is closed: a guide never opens by itself twice.
   const handleClose = useCallback(() => {
     setIsVisible(false);
-  }, []);
-
-  const handleMarkSeen = useCallback(async () => {
-    await markHelpGuideAsSeen(guideId);
-    setIsSeen(true);
-    setIsVisible(false);
+    void markHelpGuideAsSeen(guideId);
   }, [guideId]);
-
-  const triggerText = useMemo(
-    () => (isSeen ? `${triggerLabel}` : `${triggerLabel} • New`),
-    [isSeen, triggerLabel],
-  );
 
   return (
     <>
-      <Pressable
+      <IconButton
+        icon="help-circle-outline"
+        tone="notification"
+        accessibilityLabel={triggerLabel}
         onPress={() => setIsVisible(true)}
-        style={[
-          styles.triggerButton,
-          {
-            borderColor: Colors[colorKey].border,
-            backgroundColor: Colors[colorKey].background,
-          },
-        ]}
-      >
-        <Ionicons name="help-circle-outline" size={14} color={Colors[colorKey].tint} />
-        <Text style={[styles.triggerText, { color: Colors[colorKey].notification }]}>{triggerText}</Text>
-      </Pressable>
+      />
 
       {isReady ? (
         <Modal
@@ -114,7 +98,7 @@ export default function FeatureGuide({
                   <Ionicons name="information-circle-outline" size={20} color={Colors[colorKey].tint} />
                   <Text style={[styles.modalTitle, { color: Colors[colorKey].text }]}>{title}</Text>
                 </View>
-                <Pressable onPress={handleClose} style={styles.closeButton}>
+                <Pressable accessibilityRole="button" accessibilityLabel="Close guide" hitSlop={8} onPress={handleClose} style={styles.closeButton}>
                   <Ionicons name="close" size={18} color={Colors[colorKey].notification} />
                 </Pressable>
               </View>
@@ -151,26 +135,11 @@ export default function FeatureGuide({
 
               <View style={styles.footerRow}>
                 <Pressable
+                  accessibilityRole="button"
                   onPress={handleClose}
-                  style={[
-                    styles.secondaryButton,
-                    {
-                      borderColor: Colors[colorKey].border,
-                      backgroundColor: Colors[colorKey].background,
-                    },
-                  ]}
+                  style={[styles.primaryButton, { backgroundColor: Colors[colorKey].accent }]}
                 >
-                  <Text style={[styles.secondaryButtonText, { color: Colors[colorKey].notification }]}>
-                    Close
-                  </Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => {
-                    void handleMarkSeen();
-                  }}
-                  style={[styles.primaryButton, { backgroundColor: Colors[colorKey].tint }]}
-                >
-                  <Text style={[styles.primaryButtonText, { color: onTint(isDark) }]}>Got it</Text>
+                  <Text style={[styles.primaryButtonText, { color: Colors[colorKey].accentText }]}>Got it</Text>
                 </Pressable>
               </View>
             </View>
@@ -182,23 +151,9 @@ export default function FeatureGuide({
 }
 
 const styles = StyleSheet.create({
-  triggerButton: {
-    alignSelf: "flex-start",
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  triggerText: {
-    fontSize: 12,
-    fontWeight: "700",
-  },
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(6,28,19,0.48)",
+    backgroundColor: "rgba(11,15,14,0.5)",
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 16,
@@ -208,7 +163,7 @@ const styles = StyleSheet.create({
     maxWidth: 520,
     maxHeight: "86%",
     borderWidth: 1,
-    borderRadius: 24,
+    borderRadius: radius.sheet,
     padding: 18,
   },
   headerRow: {
@@ -231,8 +186,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   modalTitle: {
-    fontSize: 18,
-    fontWeight: "800",
+    ...typography.h2,
     flex: 1,
   },
   modalDescription: {
@@ -259,7 +213,7 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
   sectionDescription: {
-    fontSize: 12,
+    fontSize: 13,
     marginTop: 2,
     marginBottom: 5,
   },
@@ -275,7 +229,7 @@ const styles = StyleSheet.create({
   },
   stepText: {
     flex: 1,
-    fontSize: 12,
+    fontSize: 13,
     lineHeight: 17,
   },
   footerRow: {
@@ -284,20 +238,11 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
     gap: 8,
   },
-  secondaryButton: {
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-  },
-  secondaryButtonText: {
-    fontSize: 13,
-    fontWeight: "700",
-  },
   primaryButton: {
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
+    borderRadius: radius.md,
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 16,
   },
   primaryButtonText: {
     fontWeight: "700",

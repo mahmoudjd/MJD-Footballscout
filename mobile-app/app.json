@@ -2,7 +2,7 @@
   "expo": {
     "name": "MJD-FootballScout",
     "slug": "MJD-FootballScout",
-    "version": "2.0.0",
+    "version": "1.0",
     "orientation": "portrait",
     "icon": "./assets/images/mjd-icon.png",
     "scheme": "mjd-football-scout",
@@ -13,6 +13,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "mjd.football.de",
+      "usesAppleSignIn": true,
       "buildNumber": "1",
       "associatedDomains": [
         "applinks:mjd-football-scout.vercel.app"
@@ -23,16 +24,22 @@
         "CFBundleURLTypes": [
           {
             "CFBundleURLSchemes": [
+              "mjd-football-scout",
               "com.googleusercontent.apps.987915428075-cch1jb13c5i0ee98dia4qgudeoni6t0n"
             ]
           }
         ]
+      },
+      "icon": {
+        "light": "./assets/images/mjd-icon.png",
+        "dark": "./assets/images/mjd-icon-dark.png"
       }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/mjd-android.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#006c49",
+        "monochromeImage": "./assets/images/mjd-android.png"
       },
       "package": "mjd.football.de",
       "versionCode": 1,
@@ -76,10 +83,16 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash.png",
+          "imageWidth": 160,
           "resizeMode": "contain",
-          "backgroundColor": "#f4f6fb"
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "image": "./assets/images/splash-dark.png",
+            "backgroundColor": "#0f1413"
+          }
         }
       ],
+      "expo-apple-authentication",
       "expo-image",
       "expo-secure-store",
       "expo-status-bar"

@@ -5,11 +5,15 @@ import { ApiError } from "../../middleware/customErrors";
 import { User, UserRegisterInput } from "./user.model";
 import { revokeAllUserSessions } from "./auth-sessions";
 
-type GoogleUserInput = {
+/** Who Google or Apple says the user is. The email address is verified. */
+export type ProviderIdentity = {
+  provider: "google" | "apple";
+  id: string;
   email: string;
   name: string;
-  googleId: string;
 };
+
+export const providerIdField = { google: "googleId", apple: "appleId" } as const;
 
 function isDuplicateKeyError(error: unknown) {
   if (error instanceof MongoServerError && error.code === 11000) {
@@ -64,15 +68,15 @@ export async function createUser(
   }
 }
 
-export async function createGoogleUser(
+export async function createProviderUser(
   context: AppContext,
-  input: GoogleUserInput,
+  input: ProviderIdentity,
 ): Promise<User> {
   try {
     const newUser: Omit<User, "_id"> = {
       email: input.email.trim().toLowerCase(),
       name: input.name,
-      authProvider: "google",
+      authProvider: input.provider,
       role: "user",
       isActive: true,
       emailVerifiedAt: new Date(),
@@ -81,7 +85,7 @@ export async function createGoogleUser(
       onboardingStartedAt: new Date(),
       authVersion: 0,
       createdAt: new Date(),
-      googleId: input.googleId,
+      [providerIdField[input.provider]]: input.id,
     };
     const result = await context.users.insertOne(newUser as any);
     return { ...newUser, _id: result.insertedId };
@@ -94,16 +98,16 @@ export async function createGoogleUser(
 }
 
 /**
- * Links a Google identity to the account that already uses its email address.
+ * Links a Google or Apple identity to the account that already uses its email address.
  *
  * Anyone can register someone else's address with a password of their own. If
  * the address was never verified, that password (and any MFA) is untrusted: it is
- * removed and every session ended, so only the proven Google owner gets in.
+ * removed and every session ended, so only the proven owner gets in.
  */
-export async function linkGoogleAccount(
+export async function linkProviderAccount(
   context: AppContext,
   account: User,
-  google: GoogleUserInput,
+  identity: ProviderIdentity,
 ) {
   const ownershipProven = Boolean(account.emailVerifiedAt);
   const now = new Date();
@@ -111,14 +115,14 @@ export async function linkGoogleAccount(
     { _id: account._id },
     {
       $set: {
-        googleId: google.googleId,
+        [providerIdField[identity.provider]]: identity.id,
         emailVerifiedAt: account.emailVerifiedAt ?? now,
         emailVerificationRequired: false,
         updatedAt: now,
-        ...(account.name?.trim() ? {} : { name: google.name }),
-        ...(ownershipProven && account.password
+        ...(account.name?.trim() ? {} : { name: identity.name }),
+        ...(ownershipProven && (account.password || account.googleId || account.appleId)
           ? {}
-          : { authProvider: "google" as const }),
+          : { authProvider: identity.provider }),
       },
       ...(ownershipProven
         ? {}

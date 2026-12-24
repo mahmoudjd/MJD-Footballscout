@@ -1,12 +1,15 @@
 import type { Request, Response, Router } from "express";
 import bcrypt from "bcryptjs";
 import { ObjectId } from "mongodb";
+import logger from "../../logger/logger";
 import { errorMessages, firstIssue } from "../../middleware/error-handler";
 import type { AuthenticatedRequest } from "../../shared/auth";
+import { revokeAppleAccess } from "./apple-token";
 import type { AuthServices } from "./auth-services";
 import { revokeAllUserSessions } from "./auth-sessions";
+import { decryptMfaSecret } from "./mfa";
 import {
-  DeactivateAccountInputSchema,
+  DeleteAccountInputSchema,
   NotificationPreferencesInputSchema,
   UpdateProfileInputSchema,
 } from "./user.model";
@@ -105,12 +108,12 @@ export function registerProfileRoutes(router: Router, services: AuthServices) {
     "/me",
     activeAuthMiddleware,
     accountActionRateLimiter,
-    errorMessages({ invalid: firstIssue, failed: "Account could not be deactivated" }),
+    errorMessages({ invalid: firstIssue, failed: "Account could not be deleted" }),
     async (req: Request, res: Response): Promise<any> => {
       const userId = (req as AuthenticatedRequest).user?.userId;
       if (!userId || !ObjectId.isValid(userId))
         return res.status(401).json({ error: "Unauthorized" });
-      const { password, reason } = DeactivateAccountInputSchema.parse(
+      const { password } = DeleteAccountInputSchema.parse(
         req.body || {},
       );
       const user = await context.users.findOne({
@@ -123,32 +126,34 @@ export function registerProfileRoutes(router: Router, services: AuthServices) {
         (!password || !(await bcrypt.compare(password, user.password)))
       ) {
         return res.status(400).json({
-          error: "Enter your current password to deactivate the account",
+          error: "Enter your current password to delete the account",
         });
       }
 
-      await sendSecurityEmail(
-        user,
-        "account deactivated",
-        () => emailService.sendAccountDeactivated(user.email),
+      // The account goes last: if a step fails, the user can still sign in and try again.
+      await Promise.all([
+        context.watchlists.deleteMany({ userId }),
+        context.shadowTeams.deleteMany({ userId }),
+        context.scoutingReports.deleteMany({ userId }),
+        context.recruitmentCandidates.deleteMany({ userId }),
+        context.recruitmentWorkspaces.deleteMany({ userId }),
+        revokeAllUserSessions(context, userId),
+      ]);
+      await context.users.deleteOne({ _id: user._id });
+      if (user.appleRefreshTokenEncrypted && user.appleClientId) {
+        try {
+          await revokeAppleAccess(decryptMfaSecret(user.appleRefreshTokenEncrypted), user.appleClientId);
+        } catch (error) {
+          // The data is gone either way. The user can still remove the app in the Apple account settings.
+          logger.error(`Failed to revoke Apple access: ${(error as Error).message}`);
+        }
+      }
+      await sendSecurityEmail(user, "account deleted", () =>
+        emailService.sendAccountDeleted(user.email),
       );
-      await context.users.updateOne(
-        { _id: user._id },
-        {
-          $set: {
-            isActive: false,
-            deactivatedAt: new Date(),
-            deactivationReason: reason || "Deactivated by user",
-            updatedAt: new Date(),
-          },
-          $unset: { passwordResetTokenHash: "", passwordResetExpiresAt: "" },
-          $inc: { authVersion: 1 },
-        },
-      );
-      await revokeAllUserSessions(context, user._id.toString());
       return res
         .status(200)
-        .json({ message: "Account deactivated successfully" });
+        .json({ message: "Account deleted successfully" });
     },
   );
 }

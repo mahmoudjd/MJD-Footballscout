@@ -47,7 +47,7 @@ and sent as responsive HTML plus a plain-text fallback through the Resend API.
 - Password changed alert
 - MFA enabled alert
 - MFA disabled alert
-- Account deactivation alert
+- Account deletion confirmation
 - New device or location sign-in alert
 - Watchlist onboarding guide (after 1 day)
 - Recruitment onboarding guide (after 4 days)

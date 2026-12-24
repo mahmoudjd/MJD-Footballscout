@@ -1,35 +1,26 @@
-import React, { useContext, useMemo, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Image } from "expo-image";
+import React, { useMemo, useState } from "react";
+import { Alert, Pressable, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import PlayerItem, { PlayerSummary } from "@/src/components/PlayerItem";
 import PlayerPicker from "@/src/components/PlayerPicker";
-import AnimatedEntrance from "@/src/components/ui/AnimatedEntrance";
 import AppButton from "@/src/components/ui/AppButton";
+import IconButton from "@/src/components/ui/IconButton";
+import ListRow from "@/src/components/ui/ListRow";
 import LoadError from "@/src/components/ui/LoadError";
 import { LoadingSection } from "@/src/components/ui/LoadingState";
-import PressableScale from "@/src/components/ui/PressableScale";
-import Colors from "@/src/constants/Colors";
-import { AppContext } from "@/src/context/AppContext";
+import { Text } from "@/src/components/ui/Text";
+import { numeric, typography } from "@/src/constants/Theme";
 import { useWatchlist, useWatchlistMutations } from "@/src/queries/watchlists";
 import { getPlayerDisplayName } from "@/src/utils/playerDisplay";
 import { showError } from "@/src/utils/showError";
-
-// Position-colour ring for player avatars — matches the PlayerItem tones.
-function positionColor(position?: string) {
-  const p = position || "";
-  if (p.includes("Forward")) return "#f43f5e";
-  if (p.includes("Midfielder")) return "#10b981";
-  if (p.includes("Defender")) return "#0ea5e9";
-  if (p.includes("Goalkeeper")) return "#f59e0b";
-  return "#94a3b8";
-}
+import { useColors } from "@/src/utils/useColors";
 
 export default function WatchlistPlayers({ watchlistId }: { watchlistId: string }) {
-  const { isDark } = useContext(AppContext);
-  const colors = Colors[isDark ? "dark" : "light"];
+  const colors = useColors();
   const query = useWatchlist(watchlistId);
   const watchlist = query.data;
   const mutations = useWatchlistMutations();
+  const [isEditing, setIsEditing] = useState(false);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const takenIds = useMemo(() => new Set(watchlist?.playerIds), [watchlist?.playerIds]);
   const isMutating =
@@ -57,178 +48,70 @@ export default function WatchlistPlayers({ watchlistId }: { watchlistId: string 
     mutations.reorder.mutate({ watchlistId, playerIds }, { onError });
   };
 
+  if (query.isLoading) return <LoadingSection layout="players" label="Loading watchlist details" rows={3} />;
+  if (query.isLoadingError) return <LoadError message="This watchlist could not be loaded." onRetry={query.refetch} />;
+  if (!watchlist) return null;
+
   return (
     <>
-      <View
-        style={[
-          styles.detailsBox,
-          { backgroundColor: colors.card, borderColor: colors.border },
-        ]}
-      >
-        {query.isLoading ? (
-          <LoadingSection layout="players" label="Loading watchlist details" rows={3} />
-        ) : query.isLoadingError ? (
-          <LoadError message="This watchlist could not be loaded." onRetry={query.refetch} />
-        ) : !watchlist ? (
-          <Text style={{ color: colors.notification }}>Select a watchlist.</Text>
-        ) : (
-          <>
-            <View style={styles.detailsHeader}>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.watchlistName, { color: colors.text }]}>
-                  {watchlist.name}
-                </Text>
-                {watchlist.description ? (
-                  <Text style={{ color: colors.notification, fontSize: 12 }}>
-                    {watchlist.description}
-                  </Text>
-                ) : null}
-                <View style={styles.activeBadgeRow}>
-                  <View
-                    style={[
-                      styles.activeBadge,
-                      {
-                        borderColor: colors.border,
-                        backgroundColor: colors.background,
-                      },
-                    ]}
-                  >
-                    <Ionicons name="radio-button-on-outline" size={11} color={colors.tint} />
-                    <Text style={[styles.activeBadgeText, { color: colors.notification }]}>
-                      Active board
-                    </Text>
-                  </View>
-                </View>
+      <View>
+        <View style={styles.header}>
+          <Text style={[styles.grow, numeric, { color: colors.notification }]}>
+            {watchlist.players.length} {watchlist.players.length === 1 ? "player" : "players"}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={8}
+            onPress={() => setIsEditing(!isEditing)}
+            style={styles.edit}
+          >
+            <Ionicons name={isEditing ? "checkmark" : "pencil-outline"} size={17} color={colors.tint} />
+            <Text style={[typography.label, { color: colors.tint }]}>{isEditing ? "Done" : "Edit list"}</Text>
+          </Pressable>
+        </View>
+        {watchlist.description ? (
+          <Text style={[typography.small, { color: colors.notification }]}>{watchlist.description}</Text>
+        ) : null}
+        {watchlist.players.length === 0 ? (
+          <Text style={[styles.empty, { color: colors.notification }]}>No players in this watchlist.</Text>
+        ) : null}
+        {watchlist.players.map((player, index, { length }) =>
+          isEditing ? (
+            <ListRow key={player._id} last={index === length - 1}>
+              <PlayerSummary player={player} />
+              <View style={styles.actions}>
+                <IconButton
+                  icon="arrow-up"
+                  tone="notification"
+                  accessibilityLabel={`Move up ${getPlayerDisplayName(player)}`}
+                  disabled={isMutating || index === 0}
+                  onPress={() => swap(player._id, watchlist.players[index - 1]._id)}
+                />
+                <IconButton
+                  icon="arrow-down"
+                  tone="notification"
+                  accessibilityLabel={`Move down ${getPlayerDisplayName(player)}`}
+                  disabled={isMutating || index === length - 1}
+                  onPress={() => swap(player._id, watchlist.players[index + 1]._id)}
+                />
+                <IconButton
+                  icon="trash-outline"
+                  tone="danger"
+                  accessibilityLabel={`Remove player ${getPlayerDisplayName(player)}`}
+                  disabled={isMutating}
+                  onPress={() => removePlayer(player._id)}
+                />
               </View>
-              <PressableScale
-                scaleTo={0.92}
-                accessibilityRole="button"
-                accessibilityLabel="Delete watchlist"
-                onPress={confirmDelete}
-                style={[
-                  styles.deleteButton,
-                  {
-                    backgroundColor: colors.card,
-                  },
-                  isMutating ? styles.disabled : undefined,
-                ]}
-                disabled={isMutating}
-              >
-                <Ionicons name="trash-outline" size={16} color="#ef4444" />
-              </PressableScale>
-            </View>
-
-            <AppButton
-              label="Add players"
-              icon="person-add"
-              size="md"
-              disabled={isMutating}
-              onPress={() => setIsPickerOpen(true)}
-            />
-
-            <View style={[styles.detailsDivider, { backgroundColor: colors.border }]} />
-
-            <View style={[styles.sectionTitleRow, { marginTop: 10 }]}>
-              <Ionicons name="people-outline" size={16} color={colors.tint} />
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                Players ({watchlist.players.length})
-              </Text>
-            </View>
-            {watchlist.players.length === 0 ? (
-              <Text style={{ color: colors.notification }}>
-                No players in this watchlist.
-              </Text>
-            ) : (
-              <ScrollView
-                style={styles.playersListScroll}
-                contentContainerStyle={styles.playersListContent}
-                showsVerticalScrollIndicator
-                nestedScrollEnabled
-              >
-                {watchlist.players.map((item, index) => (
-                  <AnimatedEntrance key={item._id} delay={index * 55}>
-                  <View
-                    style={[
-                      styles.playerRow,
-                      {
-                        borderColor: colors.border,
-                        backgroundColor: colors.background,
-                      },
-                    ]}
-                  >
-                    <View style={styles.playerIdentity}>
-                      <Image
-                        source={item.image || undefined}
-                        style={[styles.playerAvatar, { borderColor: positionColor(item.position) }]}
-                        contentFit="cover"
-                        cachePolicy="memory-disk"
-                        transition={160}
-                      />
-                      <View style={{ flex: 1 }}>
-                        <Text style={{ color: colors.text, fontWeight: "700" }} numberOfLines={1}>
-                          {getPlayerDisplayName(item)}
-                        </Text>
-                        <Text style={{ color: colors.notification, fontSize: 12 }} numberOfLines={1}>
-                          {item.currentClub || item.country}
-                        </Text>
-                      </View>
-                    </View>
-                    <PressableScale
-                      scaleTo={0.9}
-                      accessibilityRole="button"
-                      accessibilityLabel="Remove player"
-                      onPress={() => removePlayer(item._id)}
-                      disabled={isMutating}
-                      style={[
-                        styles.removeButton,
-                        {
-                          backgroundColor: colors.card,
-                        },
-                        isMutating ? styles.disabled : undefined,
-                      ]}
-                    >
-                      <Ionicons name="trash-outline" size={14} color="#ef4444" />
-                    </PressableScale>
-                    <View style={styles.reorderActions}>
-                      <PressableScale
-                        scaleTo={0.9}
-                        accessibilityRole="button"
-                        accessibilityLabel="Move up"
-                        disabled={isMutating || index === 0}
-                        onPress={() => swap(item._id, watchlist.players[index - 1]._id)}
-                        style={[
-                          styles.reorderButton,
-                          (isMutating || index === 0) ? styles.disabled : undefined,
-                          { borderColor: colors.border, backgroundColor: colors.card },
-                        ]}
-                      >
-                        <Ionicons name="arrow-up" size={14} color={colors.notification} />
-                      </PressableScale>
-                      <PressableScale
-                        scaleTo={0.9}
-                        accessibilityRole="button"
-                        accessibilityLabel="Move down"
-                        disabled={isMutating || index === watchlist.players.length - 1}
-                        onPress={() => swap(item._id, watchlist.players[index + 1]._id)}
-                        style={[
-                          styles.reorderButton,
-                          (isMutating || index === watchlist.players.length - 1)
-                            ? styles.disabled
-                            : undefined,
-                          { borderColor: colors.border, backgroundColor: colors.card },
-                        ]}
-                      >
-                        <Ionicons name="arrow-down" size={14} color={colors.notification} />
-                      </PressableScale>
-                    </View>
-                  </View>
-                  </AnimatedEntrance>
-                ))}
-              </ScrollView>
-            )}
-          </>
+            </ListRow>
+          ) : (
+            <PlayerItem key={player._id} player={player} last={index === length - 1} />
+          ),
         )}
       </View>
+      <AppButton label="Add players" icon="add" variant="ghost" disabled={isMutating} onPress={() => setIsPickerOpen(true)} />
+      {isEditing ? (
+        <AppButton label="Delete watchlist" variant="danger" disabled={isMutating} onPress={confirmDelete} />
+      ) : null}
       <PlayerPicker
         visible={isPickerOpen}
         title={`Add to ${watchlist?.name ?? "watchlist"}`}
@@ -242,116 +125,9 @@ export default function WatchlistPlayers({ watchlistId }: { watchlistId: string 
 }
 
 const styles = StyleSheet.create({
-  sectionTitleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    marginBottom: 8,
-  },
-  sectionTitle: {
-    fontSize: 15,
-    fontWeight: "700",
-  },
-  detailsBox: {
-    borderWidth: 1,
-    borderRadius: 14,
-    padding: 12,
-    marginBottom: 12,
-  },
-  detailsHeader: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    marginBottom: 10,
-    gap: 10,
-  },
-  watchlistName: {
-    fontSize: 18,
-    fontWeight: "800",
-  },
-  activeBadgeRow: {
-    marginTop: 8,
-  },
-  activeBadge: {
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    alignSelf: "flex-start",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  activeBadgeText: {
-    fontSize: 11,
-    fontWeight: "600",
-  },
-  deleteButton: {
-    borderWidth: 1,
-    borderColor: "#ef4444",
-    borderRadius: 10,
-    width: 40,
-    height: 36,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  detailsDivider: {
-    width: "100%",
-    height: 1,
-    marginTop: 10,
-    marginBottom: 2,
-    opacity: 0.6,
-  },
-  playerRow: {
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 9,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  playersListScroll: {
-    maxHeight: 296,
-  },
-  playersListContent: {
-    gap: 8,
-    paddingBottom: 2,
-  },
-  playerIdentity: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  playerAvatar: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 2,
-    backgroundColor: "#dbe4ec",
-  },
-  removeButton: {
-    borderWidth: 1,
-    borderColor: "#ef4444",
-    borderRadius: 10,
-    width: 34,
-    height: 30,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  reorderActions: {
-    marginLeft: 8,
-    gap: 6,
-  },
-  reorderButton: {
-    borderWidth: 1,
-    borderRadius: 8,
-    width: 28,
-    height: 24,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  disabled: {
-    opacity: 0.6,
-  },
+  header: { minHeight: 44, flexDirection: "row", alignItems: "center" },
+  grow: { flex: 1 },
+  edit: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6 },
+  empty: { paddingVertical: 12 },
+  actions: { flexDirection: "row", marginRight: -10 },
 });

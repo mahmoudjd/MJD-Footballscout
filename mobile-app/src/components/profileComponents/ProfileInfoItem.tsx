@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/src/components/ui/Text";
 import Colors from "@/src/constants/Colors";
 import { useContext } from "react";
 import { AppContext } from "@/src/context/AppContext";

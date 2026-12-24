@@ -26,7 +26,7 @@ The monorepo contains:
 | Scouting reports      | Record ratings, decisions, strengths, weaknesses, and notes for individual players.                                                                                          |
 | Shadow Team           | Build a `4-3-3`, `4-2-3-1`, `4-4-2`, or `3-5-2`; manage positional shortlists; identify gaps and duplicate assignments; and review squad metrics.                            |
 | Recruitment Workspace | Move candidates through seven stages, assign ownership and deadlines, create evaluation templates, plan replacements, save searches, and calculate club-specific fit scores. |
-| Accounts and security | Use credentials or Google sign-in, email verification, password recovery, TOTP MFA, recovery codes, notification preferences, and reversible account deactivation.           |
+| Accounts and security | Use credentials or Google sign-in, email verification, password recovery, TOTP MFA, recovery codes, notification preferences, and permanent account deletion.               |
 
 ## Architecture
 
@@ -159,6 +159,9 @@ Configure `server/.env.development.local` for local development and production e
 | `CLIENT_URL`                         | Production      | Exact web origin allowed by CORS.                              |
 | `PORT`                               | No              | API port; defaults to `8080`.                                  |
 | `GOOGLE_CLIENT_ID`                   | Google login    | Accepted Google OAuth audience or comma-separated audiences.   |
+| `APPLE_CLIENT_ID`                    | Apple login     | Accepted bundle IDs, comma-separated: `mjd.football.de`.       |
+| `APPLE_TEAM_ID`, `APPLE_KEY_ID`      | Apple login     | Identify the key below in the Apple Developer portal.          |
+| `APPLE_PRIVATE_KEY`                  | Apple login     | `.p8` key; revokes Apple access when an account is deleted.    |
 | `RESEND_API_KEY`                     | Email delivery  | Sends verification, password recovery, and security emails.    |
 | `EMAIL_FROM`                         | Email delivery  | Verified sender identity.                                      |
 | `MFA_ENCRYPTION_KEY`                 | MFA             | Encrypts stored TOTP secrets. Generate a 32-byte key.          |
