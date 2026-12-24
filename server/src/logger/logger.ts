@@ -5,8 +5,10 @@ const logger = winston.createLogger({
     format: winston.format.combine(
         winston.format.colorize(),
         winston.format.timestamp(),
-        winston.format.printf(({level, message, timestamp}) => {
-            return `${timestamp} [${level}]: ${message}`;
+        winston.format.printf(({level, message, timestamp, stack}) => {
+            // winston copies the stack of an error passed as second argument. Print only that:
+            // other error fields can hold request headers or keys.
+            return `${timestamp} [${level}]: ${message}${stack ? `\n${stack}` : ""}`;
         })
     ),
     transports: [

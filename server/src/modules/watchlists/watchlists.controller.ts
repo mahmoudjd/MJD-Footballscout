@@ -1,7 +1,7 @@
-import {ObjectId} from "mongodb";
+import {ObjectId, type UpdateFilter} from "mongodb";
 import {z} from "zod";
 import {AppContext} from "../../context/types";
-import {WatchlistInputSchema} from "./watchlist.model";
+import {type Watchlist, WatchlistInputSchema} from "./watchlist.model";
 import {ApiError} from "../../middleware/customErrors";
 
 const WatchlistPlayerMutationSchema = z.object({
@@ -30,6 +30,29 @@ async function ensureWatchlist(context: AppContext, watchlistId: string, userId:
     }
 
     return watchlist;
+}
+
+/** Changes the user's watchlist in one atomic step, so parallel requests cannot overwrite each other. */
+async function applyToWatchlist(
+    context: AppContext,
+    watchlistId: string,
+    userId: string,
+    update: UpdateFilter<Watchlist>,
+) {
+    if (!ObjectId.isValid(watchlistId)) {
+        throw new ApiError(400, "Invalid watchlist id");
+    }
+
+    const updated = await context.watchlists.findOneAndUpdate(
+        {_id: new ObjectId(watchlistId), userId},
+        update,
+        {returnDocument: "after"},
+    );
+    if (!updated) {
+        throw new ApiError(404, "Watchlist not found");
+    }
+
+    return toSerializedWatchlist(updated);
 }
 
 function uniqueIds(ids: string[]) {
@@ -84,25 +107,13 @@ export async function createWatchlist(context: AppContext, userId: string, paylo
 
 export async function updateWatchlist(context: AppContext, watchlistId: string, userId: string, payload: unknown) {
     const parsed = WatchlistInputSchema.parse(payload);
-    const watchlist = await ensureWatchlist(context, watchlistId, userId);
-
-    const updated = await context.watchlists.findOneAndUpdate(
-        {_id: watchlist._id},
-        {
-            $set: {
-                name: parsed.name,
-                description: parsed.description || "",
-                updatedAt: new Date(),
-            },
+    return applyToWatchlist(context, watchlistId, userId, {
+        $set: {
+            name: parsed.name,
+            description: parsed.description || "",
+            updatedAt: new Date(),
         },
-        {returnDocument: "after"},
-    );
-
-    if (!updated) {
-        throw new ApiError(500, "Failed to update watchlist");
-    }
-
-    return toSerializedWatchlist(updated);
+    });
 }
 
 export async function deleteWatchlist(context: AppContext, watchlistId: string, userId: string) {
@@ -129,35 +140,17 @@ export async function addPlayerToWatchlist(
         throw new ApiError(404, "Player not found");
     }
 
-    const watchlist = await ensureWatchlist(context, watchlistId, userId);
-    const updatedPlayerIds = uniqueIds([...(watchlist.playerIds || []), parsed.playerId]);
-    const updated = await context.watchlists.findOneAndUpdate(
-        {_id: watchlist._id},
-        {$set: {playerIds: updatedPlayerIds, updatedAt: new Date()}},
-        {returnDocument: "after"},
-    );
-
-    if (!updated) {
-        throw new ApiError(500, "Failed to add player to watchlist");
-    }
-
-    return toSerializedWatchlist(updated);
+    return applyToWatchlist(context, watchlistId, userId, {
+        $addToSet: {playerIds: parsed.playerId},
+        $set: {updatedAt: new Date()},
+    });
 }
 
 export async function removePlayerFromWatchlist(context: AppContext, watchlistId: string, userId: string, playerId: string) {
-    const watchlist = await ensureWatchlist(context, watchlistId, userId);
-    const updatedPlayerIds = (watchlist.playerIds || []).filter((id) => id !== playerId);
-    const updated = await context.watchlists.findOneAndUpdate(
-        {_id: watchlist._id},
-        {$set: {playerIds: updatedPlayerIds, updatedAt: new Date()}},
-        {returnDocument: "after"},
-    );
-
-    if (!updated) {
-        throw new ApiError(500, "Failed to remove player from watchlist");
-    }
-
-    return toSerializedWatchlist(updated);
+    return applyToWatchlist(context, watchlistId, userId, {
+        $pull: {playerIds: playerId},
+        $set: {updatedAt: new Date()},
+    });
 }
 
 export async function reorderWatchlistPlayers(
@@ -167,21 +160,22 @@ export async function reorderWatchlistPlayers(
     payload: unknown,
 ) {
     const parsed = WatchlistReorderSchema.parse(payload);
-    const watchlist = await ensureWatchlist(context, watchlistId, userId);
-    const currentSet = new Set(watchlist.playerIds || []);
-    const uniqueOrdered = uniqueIds(parsed.playerIds).filter((id) => currentSet.has(id));
-    const missingTail = (watchlist.playerIds || []).filter((id) => !uniqueOrdered.includes(id));
-    const playerIds = [...uniqueOrdered, ...missingTail];
+    const requested = uniqueIds(parsed.playerIds);
 
-    const updated = await context.watchlists.findOneAndUpdate(
-        {_id: watchlist._id},
-        {$set: {playerIds, updatedAt: new Date()}},
-        {returnDocument: "after"},
-    );
+    // The new order depends on the stored list: write only if it is still the one we read.
+    for (let attempt = 0; attempt < 5; attempt++) {
+        const watchlist = await ensureWatchlist(context, watchlistId, userId);
+        const current = watchlist.playerIds || [];
+        const ordered = requested.filter((id) => current.includes(id));
+        const missingTail = current.filter((id) => !ordered.includes(id));
 
-    if (!updated) {
-        throw new ApiError(500, "Failed to reorder watchlist");
+        const updated = await context.watchlists.findOneAndUpdate(
+            {_id: watchlist._id, userId, playerIds: watchlist.playerIds},
+            {$set: {playerIds: [...ordered, ...missingTail], updatedAt: new Date()}},
+            {returnDocument: "after"},
+        );
+        if (updated) return toSerializedWatchlist(updated);
     }
 
-    return toSerializedWatchlist(updated);
+    throw new ApiError(409, "Watchlist was changed at the same time. Please try again.");
 }

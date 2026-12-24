@@ -209,38 +209,31 @@ export async function getPlayerById(context: AppContext, id: string) {
 
 export async function createPlayer(context: AppContext, player: any) {
     if (player?.transfermarktId !== undefined) return saveCataloguePlayer(context, player.transfermarktId);
-    try {
-        logger.debug(`Creating player with name: ${player?.name}`);
-        player.timestamp = new Date();
+    const data = PlayerTypeSchemaWithoutID.parse({
+        ...player,
+        timestamp: new Date(),
+        performance: undefined,
+        playerElo: undefined,
+    });
 
-        const safeData = PlayerTypeSchemaWithoutID.safeParse({...player, performance: undefined, playerElo: undefined});
-        if (!safeData.success) {
-            throw new Error(`Failed to parse player data: ${JSON.stringify(safeData.error.issues, null, 2)}`);
-        }
+    // Query with the validated data: raw input could carry operators like {$ne: null}.
+    const existing = await context.players.findOne({
+        fullName: data.fullName,
+        born: data.born,
+        country: data.country,
+    });
 
-        // Query with the validated data: raw input could carry operators like {$ne: null}.
-        const existing = await context.players.findOne({
-            fullName: safeData.data.fullName,
-            born: safeData.data.born,
-            country: safeData.data.country,
-        });
-
-        if (existing) {
-            logger.warn(`Player already exists: ${player.fullName}, born ${player.born}`);
-            return existing;
-        }
-
-        // @ts-ignore
-        const result = await context.players.insertOne(safeData.data);
-        const inserted = await context.players.findOne({_id: result.insertedId});
-
-        logger.info(`Inserted player: ${inserted?.name}`);
-        return inserted;
-
-    } catch (error: any) {
-        logger.error(`Failed to insert player: ${error.message}`);
-        throw new Error("Failed to insert player: " + error.message);
+    if (existing) {
+        logger.warn(`Player already exists: ${data.fullName}, born ${data.born}`);
+        return existing;
     }
+
+    // @ts-ignore
+    const result = await context.players.insertOne(data);
+    const inserted = await context.players.findOne({_id: result.insertedId});
+
+    logger.info(`Inserted player: ${inserted?.name}`);
+    return inserted;
 }
 
 export async function deletePlayerById(context: AppContext, id: string) {
