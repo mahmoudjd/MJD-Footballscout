@@ -9,6 +9,7 @@ import { createContext } from "./context/context";
 import logger from "./logger/logger";
 import { getCatalogue } from "./scraper/transfermarkt";
 import { errorHandler } from "./middleware/error-handler";
+import { licensedPhotosOnly } from "./middleware/licensed-photos";
 import createPlayersRouter from "./modules/players/players.router";
 import createAuthRouter from "./modules/auth/auth.router";
 import createWatchlistsRouter from "./modules/watchlists/watchlists.router";
@@ -30,6 +31,8 @@ async function startServer() {
     // Render terminates TLS in front of us: trust exactly that one hop so req.ip
     // is the real client and a client-supplied X-Forwarded-For can't override it.
     server.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS ?? 1));
+
+    server.set("json replacer", licensedPhotosOnly);
 
     server.use(cors({
         origin: process.env.NODE_ENV === "production" ? (process.env.CLIENT_URL || "_") : "*",
