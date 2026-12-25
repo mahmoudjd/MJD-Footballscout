@@ -52,10 +52,11 @@ export default function PrivacyPolicyPage() {
         </p>
         <p>
           The mobile app contacts our API server directly, which processes the same kind of
-          technical data. It loads player photos directly from Wikimedia Commons (Wikimedia
-          Foundation, Inc., USA), which receives your IP address and technical request data. Legal
-          basis: Art. 6(1)(f) GDPR (legitimate interest in showing freely licensed photos).
-          Wikimedia&apos;s own privacy policy applies:{" "}
+          technical data. It loads player photos directly from the original image source, which
+          receives your IP address and technical request data. Sources are Transfermarkt, BeSoccer,
+          Playmakerstats, API-Football and Wikimedia Commons (Wikimedia Foundation, Inc., USA).
+          Legal basis: Art. 6(1)(f) GDPR (legitimate interest in showing player photos). The
+          privacy policy of each source applies, for Wikimedia:{" "}
           <a
             href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy"
             target="_blank"
@@ -203,7 +204,7 @@ export default function PrivacyPolicyPage() {
           <li>
             <strong>Data:</strong> name, date of birth, nationality, height, weight, position, club,
             career and transfer history, awards, match statistics, estimated market value, official
-            website, ratings and, where freely licensed, a photo.
+            website, ratings and, where available, a photo.
           </li>
           <li>
             <strong>Sources:</strong> publicly available sports data: a public dataset based on

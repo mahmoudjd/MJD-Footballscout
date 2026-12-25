@@ -51,7 +51,6 @@ Die Transfermarkt-Tabelle beginnt mit der Saison 2012/13. Bekannte Spieler, die 
 
 - Aufgenommen werden Fußballer mit Transfermarkt-ID, die vor 1985 geboren sind und in mindestens 25 Wikipedia-Sprachen einen Artikel haben. Bei gleicher Transfermarkt-ID gilt der Eintrag aus der Transfermarkt-Tabelle.
 - Marktwert und Elo bleiben leer. Beim Durchschnittsalter zählen Legenden nicht mit.
-- Der Server gibt nur Fotos von Wikimedia Commons aus (`src/middleware/licensed-photos.ts`). Für alle anderen Spieler zeigen Website und App die Initialen. Die gespeicherten Adressen bleiben in der Datenbank.
 - Fotos stammen von Wikimedia Commons. Urheber und Lizenz stehen in `imageCredit` und müssen im Profil sichtbar bleiben.
 
 ### Offizielle Spielerwebsites
