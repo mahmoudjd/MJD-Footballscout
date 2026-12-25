@@ -24,7 +24,8 @@ export const metadata: Metadata = {
   description:
     "Discover, compare, and shortlist football talent with player intelligence, Squad Builder, and structured recruitment workflows.",
   icons: {
-    icon: "/favicon.ico",
+    icon: "/favicon/favicon-96x96.png",
+    apple: "/favicon/apple-touch-icon-180x180.png",
   },
 }
 
