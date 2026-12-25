@@ -8,7 +8,7 @@ export const LEGAL = {
   // Data-protection / support contact shown in the policies (store requirement).
   contactEmail: "support@mjd-apps.de",
   // Last substantive update to the policies (YYYY-MM-DD).
-  effectiveDate: "2026-12-24",
+  effectiveDate: "2026-12-25",
 } as const
 
 // Impressum / legal-notice details (§ 5 DDG, § 18 MStV — mandatory in Germany).
