@@ -47,8 +47,23 @@ export default function PrivacyPolicyPage() {
           </li>
         </ul>
         <p>
-          Player photos and club images are delivered through our own server (image optimisation),
-          so your browser does not connect directly to the original image sources.
+          Player photos on the website are delivered through our own server (image optimisation), so
+          your browser does not connect directly to the original image source.
+        </p>
+        <p>
+          The mobile app contacts our API server directly, which processes the same kind of
+          technical data. It loads player photos directly from Wikimedia Commons (Wikimedia
+          Foundation, Inc., USA), which receives your IP address and technical request data. Legal
+          basis: Art. 6(1)(f) GDPR (legitimate interest in showing freely licensed photos).
+          Wikimedia&apos;s own privacy policy applies:{" "}
+          <a
+            href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy"
+            target="_blank"
+            rel="noreferrer"
+          >
+            foundation.wikimedia.org
+          </a>
+          .
         </p>
       </section>
 
@@ -70,6 +85,12 @@ export default function PrivacyPolicyPage() {
         <ul>
           <li>
             Watchlists, recruitment pipelines, shadow-team boards, scouting reports and notes.
+          </li>
+          <li>
+            <strong>Visible to others:</strong> scouting reports you save on a player profile can be
+            read by other signed-in users. They are linked to your internal user ID, not to your
+            name or email address. Do not include private information in them. Everything else is
+            visible only to you.
           </li>
         </ul>
         <ul>
@@ -173,7 +194,44 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section>
-        <h2>8. Service providers (processors)</h2>
+        <h2>8. Football player data</h2>
+        <p>
+          The app contains information about professional football players. If you are one of them,
+          this section is for you (Art. 14 GDPR).
+        </p>
+        <ul>
+          <li>
+            <strong>Data:</strong> name, date of birth, nationality, height, weight, position, club,
+            career and transfer history, awards, match statistics, estimated market value, official
+            website, ratings and, where freely licensed, a photo.
+          </li>
+          <li>
+            <strong>Sources:</strong> publicly available sports data: a public dataset based on
+            Transfermarkt, BeSoccer, Wikidata, Wikimedia Commons, TheSportsDB, API-Football and
+            PlayerElo.
+          </li>
+          <li>
+            <strong>Purpose and legal basis:</strong> information about professional sport and
+            comparison of players, Art. 6(1)(f) GDPR (legitimate interest of us and our users).
+          </li>
+          <li>
+            <strong>Recipients:</strong> users of the website and apps, and our hosting providers.
+          </li>
+          <li>
+            <strong>Retention:</strong> as long as the profile is relevant for this purpose, or
+            until a justified objection.
+          </li>
+        </ul>
+        <p>
+          You can ask us to correct or delete your data, or object to its use, at{" "}
+          <a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a>. Your other rights are
+          listed in section 12. Users can also write their own scouting reports about players. Other
+          signed-in users can read them.
+        </p>
+      </section>
+
+      <section>
+        <h2>9. Service providers (processors)</h2>
         <p>
           We use the following providers, bound by data processing agreements under Art. 28 GDPR:
         </p>
@@ -209,10 +267,16 @@ export default function PrivacyPolicyPage() {
             .
           </li>
         </ul>
+        <p>
+          <strong>Player search:</strong> if our own database has no clear match, our server sends
+          the name you searched for to sports data providers (TheSportsDB, API-Football, PlayerElo).
+          They receive only the search text, not your account data or IP address. Legal basis: Art.
+          6(1)(b) GDPR.
+        </p>
       </section>
 
       <section>
-        <h2>9. Transfers outside the EU</h2>
+        <h2>10. Transfers outside the EU</h2>
         <p>
           Some providers above are based in the USA or may process data there. Transfers are based
           on the EU Commission&apos;s adequacy decision for the EU–US Data Privacy Framework (Art.
@@ -222,7 +286,7 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section>
-        <h2>10. Cookies and local storage</h2>
+        <h2>11. Cookies and local storage</h2>
         <p>
           We only use strictly necessary cookies and storage (sign-in, security, remembering
           dismissed guides). No consent banner is required for these (§ 25(2) TDDDG). Details are in
@@ -231,7 +295,7 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section>
-        <h2>11. Your rights</h2>
+        <h2>12. Your rights</h2>
         <p>Under the GDPR you have the right to:</p>
         <ul>
           <li>access your data (Art. 15),</li>
@@ -268,7 +332,7 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section>
-        <h2>12. No automated decision-making</h2>
+        <h2>13. No automated decision-making</h2>
         <p>
           We do not use automated decision-making or profiling within the meaning of Art. 22 GDPR.
           Player ratings and scores in the app relate to football players, not to you.
@@ -276,7 +340,7 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section>
-        <h2>13. Children</h2>
+        <h2>14. Children</h2>
         <p>
           {LEGAL.appName} is not directed to children under 16, and we do not knowingly collect
           their data. If you believe a child has given us personal data, please contact us and we
@@ -285,7 +349,7 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section>
-        <h2>14. Security</h2>
+        <h2>15. Security</h2>
         <p>
           We use TLS encryption in transit, hashed passwords, encrypted 2FA secrets, rate limiting
           and secure on-device token storage. No system is perfectly secure, but we work to protect
@@ -294,7 +358,7 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section>
-        <h2>15. Changes to this policy</h2>
+        <h2>16. Changes to this policy</h2>
         <p>
           We update this policy when our service or the law changes. The current version always
           shows the &quot;Last updated&quot; date above; material changes are also announced in the
